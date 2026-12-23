@@ -1,0 +1,475 @@
+// Static checks for the あは iOS project (no macOS required).
+//   npm test
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import YAML from 'yaml';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel));
+const text = (rel) => read(rel).toString('utf8');
+const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+
+const PKG = JSON.parse(text('package.json'));
+const CAP = JSON.parse(text('capacitor.config.json'));
+const PBXPROJ = text('ios/App/App.xcodeproj/project.pbxproj');
+const INFO = text('ios/App/App/Info.plist');
+const PRIVACY = text('ios/App/App/PrivacyInfo.xcprivacy');
+const WORKFLOW = text('docs/ios-testflight.yml');
+
+const EXPECTED_SECRETS = [
+  'APP_STORE_CONNECT_KEY_ID',
+  'APP_STORE_CONNECT_ISSUER_ID',
+  'APP_STORE_CONNECT_PRIVATE_KEY',
+  'IOS_TEAM_ID',
+  'IOS_DIST_CERT_P12_BASE64',
+  'IOS_DIST_CERT_PASSWORD',
+  'IOS_PROVISIONING_PROFILE_NAME',
+  'IOS_PROVISIONING_PROFILE_BASE64',
+];
+
+function pngHeader(rel) {
+  const data = read(rel);
+  assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${rel}: PNG signature`);
+  const width = data.readUInt32BE(16);
+  const height = data.readUInt32BE(20);
+  const depth = data[24];
+  const colorType = data[25];
+  return { data, width, height, depth, colorType };
+}
+
+function hasPngChunk(data, name) {
+  let off = 8;
+  while (off + 8 <= data.length) {
+    const len = data.readUInt32BE(off);
+    const type = data.subarray(off + 4, off + 8).toString('ascii');
+    if (type === name) return true;
+    off += 12 + len;
+    if (type === 'IEND') break;
+  }
+  return false;
+}
+
+function walkFiles(dir, base = dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const p = path.join(dir, d.name);
+    return d.isDirectory() ? walkFiles(p, base) : [path.relative(base, p).split(path.sep).join('/')];
+  });
+}
+
+// ---------------------------------------------------------------- web bundle
+
+test('www/ matches tests/www-manifest.json byte for byte', () => {
+  const manifest = JSON.parse(text('tests/www-manifest.json'));
+  assert.ok(manifest.files.length >= 20, 'manifest should list the full web bundle');
+  const listed = new Set();
+  for (const f of manifest.files) {
+    assert.ok(exists(`www/${f.path}`), `missing www/${f.path}`);
+    const data = read(`www/${f.path}`);
+    assert.equal(data.length, f.bytes, `${f.path}: bytes`);
+    assert.equal(sha256(data), f.sha256, `${f.path}: sha256`);
+    listed.add(f.path);
+  }
+  const actual = walkFiles(path.join(ROOT, 'www')).sort();
+  assert.deepEqual(actual, [...listed].sort(), 'www/ has no unlisted or missing files');
+});
+
+test('www/ is a byte-identical copy of work/aha-mvp when the source is beside this repo', () => {
+  const src = path.resolve(ROOT, '../aha-mvp');
+  if (!fs.existsSync(path.join(src, 'index.html'))) return; // CI checkout has no ../aha-mvp
+  const manifest = JSON.parse(text('tests/www-manifest.json'));
+  for (const f of manifest.files) {
+    const source = path.join(src, f.path);
+    assert.ok(fs.existsSync(source), `aha-mvp is missing ${f.path} — run npm run www:sync`);
+    assert.equal(sha256(fs.readFileSync(source)), f.sha256, `${f.path} differs from aha-mvp — run npm run www:sync`);
+  }
+});
+
+test('www/ carries the あは app and its offline assets', () => {
+  const html = text('www/index.html');
+  assert.match(html, /<title>あは \| AHA/);
+  assert.match(html, /id="opening"/);
+  assert.match(html, /id="filePhoto"[^>]*accept="image\/\*"/);
+  assert.match(html, /id="fileVideo"[^>]*accept="video\/\*"/);
+  assert.match(html, /data-i18n="app.name"/);
+  for (const rel of [
+    'css/app.css',
+    'js/analyze.js',
+    'js/app.js',
+    'js/audio.js',
+    'js/i18n.js',
+    'js/render.js',
+    'js/share.js',
+    'js/store.js',
+    'vendor/qrcode-generator.js',
+    'assets/fonts/mplus-rounded-1c-700.woff2',
+    'assets/fonts/mplus-rounded-1c-800.woff2',
+    'assets/fonts/mplus-rounded-1c-900.woff2',
+    'assets/samples/cafe.webp',
+    'assets/samples/beach.webp',
+    'assets/samples/room.webp',
+    'assets/samples/street.webp',
+    'assets/samples/harbor.webp',
+    'assets/samples/demo-video.webm',
+    'assets/icon-aha.png',
+    'assets/icon-192.png',
+    'assets/favicon-32.png',
+    'favicon.ico',
+  ]) {
+    assert.ok(exists(`www/${rel}`), `missing www/${rel}`);
+    assert.ok(read(`www/${rel}`).length > 0, `empty www/${rel}`);
+  }
+  // No remote script/style/font dependency: the app must run offline in WKWebView.
+  assert.doesNotMatch(html, /<script[^>]+src=["']https?:\/\//);
+  assert.doesNotMatch(html, /<link[^>]+href=["']https?:\/\//);
+});
+
+test('www/ ships all 20 language dictionaries (identical key sets) and Info.plist lists them', () => {
+  const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi', 'id', 'ms', 'ar', 'tr', 'nl', 'pl', 'hi', 'fil'];
+  // Info.plist declares the 20 localizations for system UI / App Store language listing
+  const block = INFO.match(/<key>CFBundleLocalizations<\/key>\s*<array>([\s\S]*?)<\/array>/);
+  assert.ok(block, 'CFBundleLocalizations must exist');
+  const plistLangs = [...block[1].matchAll(/<string>([^<]+)<\/string>/g)].map((m) => m[1]);
+  assert.deepEqual(plistLangs, LANGS);
+  assert.equal(plistLangs.length, 20);
+  // index.html loads every language dictionary offline (local js/i18n/<code>.js)
+  const html = text('www/index.html');
+  for (const code of LANGS) {
+    assert.ok(html.includes(`src="js/i18n/${code}.js"`), `index.html should load js/i18n/${code}.js`);
+    assert.ok(exists(`www/js/i18n/${code}.js`), `missing www/js/i18n/${code}.js`);
+  }
+  // runtime check: engine + 20 dictionaries evaluate and have identical key sets
+  const sandbox = { window: {}, navigator: { language: 'ja' } };
+  vm.createContext(sandbox);
+  vm.runInContext(text('www/js/i18n.js'), sandbox);
+  for (const code of LANGS) vm.runInContext(text(`www/js/i18n/${code}.js`), sandbox);
+  const W = sandbox.window;
+  assert.deepEqual(Array.from(W.I18N_LANGS, (l) => l.code), LANGS);
+  assert.equal(Array.from(W.I18N_LANGS, (l) => l.code + ':' + l.dir).filter((s) => s.endsWith(':rtl')).join(','), 'ar:rtl');
+  const jaKeys = Object.keys(W.I18N.ja).sort();
+  assert.ok(jaKeys.length >= 253, `expected >=253 keys, got ${jaKeys.length}`);
+  for (const code of LANGS) {
+    const d = W.I18N[code];
+    assert.ok(d, `dictionary ${code} missing`);
+    assert.deepEqual(Object.keys(d).sort(), jaKeys, `${code}: key set must match ja`);
+    for (const k of jaKeys) assert.ok(String(d[k] ?? '').trim().length > 0, `${code}: empty value for ${k}`);
+    assert.ok(/<h2>/.test(d['howto.body']) && /<h2>/.test(d['privacy.body']), `${code}: howto/privacy body`);
+  }
+  // auto-detection: navigator.language → one of the 20 (unsupported → en)
+  assert.equal(W.detectLang('ja-JP'), 'ja');
+  assert.equal(W.detectLang('zh-TW'), 'zh-Hant');
+  assert.equal(W.detectLang('zh-CN'), 'zh-Hans');
+  assert.equal(W.detectLang('in-ID'), 'id');
+  assert.equal(W.detectLang('tl-PH'), 'fil');
+  assert.equal(W.detectLang('ar-EG'), 'ar');
+  assert.equal(W.detectLang('ru-RU'), 'en');
+});
+
+test('www/ references only files that exist (case-sensitive)', () => {
+  const refs = new Set();
+  const html = text('www/index.html');
+  for (const m of html.matchAll(/(?:src|href)="([^"#?:]+)"/g)) refs.add(m[1]);
+  const scan = (dir) => {
+    for (const rel of walkFiles(path.join(ROOT, 'www', dir))) {
+      const css = text(`www/${dir}/${rel}`);
+      for (const m of css.matchAll(/url\(["']?([^"')?#]+)["']?\)/g)) {
+        if (m[1].startsWith('data:')) continue;
+        refs.add(path.posix.normalize(path.posix.join(dir, m[1])));
+      }
+    }
+  };
+  scan('css');
+  for (const ref of refs) {
+    if (ref.startsWith('mailto:') || ref === 'favicon.ico') continue;
+    assert.ok(exists(`www/${ref}`), `index/css references missing file: ${ref}`);
+  }
+});
+
+// ------------------------------------------------------ package / Capacitor
+
+test('package.json pins Capacitor 7.6.11 and the iOS scripts', () => {
+  assert.equal(PKG.dependencies['@capacitor/core'], '7.6.11');
+  assert.equal(PKG.dependencies['@capacitor/ios'], '7.6.11');
+  assert.equal(PKG.devDependencies['@capacitor/cli'], '7.6.11');
+  assert.match(PKG.dependencies['@capacitor/core'], /^7\./);
+  assert.ok(PKG.devDependencies.yaml, 'yaml parser for the workflow test');
+  assert.equal(PKG.scripts.test, 'node --test tests/*.test.mjs');
+  assert.match(PKG.scripts['ios:sync'], /capacitor sync ios/);
+  assert.ok(PKG.scripts['ios:sync'].includes('tools/cap-shim.cjs'));
+  const lock = JSON.parse(text('package-lock.json'));
+  assert.equal(lock.packages[''].dependencies['@capacitor/core'], '7.6.11');
+  assert.equal(lock.packages[''].devDependencies['@capacitor/cli'], '7.6.11');
+  assert.ok(lock.packages['node_modules/@capacitor/ios'], 'package-lock resolves @capacitor/ios');
+});
+
+test('capacitor.config.json uses the あは identity', () => {
+  assert.equal(CAP.appId, 'jp.tmaks.aha');
+  assert.equal(CAP.appName, 'あは');
+  assert.equal(CAP.webDir, 'www');
+  assert.equal(CAP.ios.backgroundColor, '#ffd9e8');
+  assert.equal(CAP.ios.contentInset, 'never');
+});
+
+test('CapApp-SPM package points at capacitor-swift-pm 7.6.11', () => {
+  const pkg = text('ios/App/CapApp-SPM/Package.swift');
+  assert.match(pkg, /capacitor-swift-pm\.git", exact: "7\.6\.11"/);
+  assert.match(pkg, /name: "CapApp-SPM"/);
+  assert.equal(text('ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift').trim(), 'public let isCapacitorApp = true');
+  assert.equal(exists('ios/App/Podfile'), false, 'SPM project must not carry a Podfile');
+});
+
+// ------------------------------------------------------------ Xcode project
+
+test('project.pbxproj carries the あは identity and version 1.0 (101)', () => {
+  assert.equal((PBXPROJ.match(/PRODUCT_BUNDLE_IDENTIFIER = jp\.tmaks\.aha;/g) || []).length, 2);
+  assert.equal((PBXPROJ.match(/MARKETING_VERSION = 1\.0;/g) || []).length, 2);
+  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 101;/g) || []).length, 2);
+  assert.doesNotMatch(PBXPROJ, /MARKETING_VERSION = 1\.0\.0;/);
+  assert.equal((PBXPROJ.match(/IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/g) || []).length, 4);
+  assert.match(PBXPROJ, /PRODUCT_NAME = "\$\(TARGET_NAME\)";/);
+  assert.match(PBXPROJ, /ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/);
+  assert.match(PBXPROJ, /XCLocalSwiftPackageReference "CapApp-SPM"/);
+  assert.match(PBXPROJ, /relativePath = "CapApp-SPM";/);
+  assert.match(PBXPROJ, /developmentRegion = ja;/);
+});
+
+test('the workflow version-read logic returns 1.0 and 101 from project.pbxproj', () => {
+  const pbx = read('ios/App/App.xcodeproj/project.pbxproj').toString('utf8');
+  const mv = pbx.match(/^(.*)$/m);
+  assert.ok(mv);
+  const marketingMatch = pbx.split('\n').find((l) => /MARKETING_VERSION = [0-9.]+;/.test(l));
+  const buildMatch = pbx.split('\n').find((l) => /CURRENT_PROJECT_VERSION = [0-9]+;/.test(l));
+  const marketing = marketingMatch.match(/MARKETING_VERSION = ([0-9.]+);/)[1];
+  const build = buildMatch.match(/CURRENT_PROJECT_VERSION = ([0-9]+);/)[1];
+  assert.equal(marketing, '1.0');
+  assert.equal(build, '101');
+  assert.ok(WORKFLOW.includes(`'MARKETING_VERSION = [0-9.]+;'`));
+  assert.ok(WORKFLOW.includes(`'CURRENT_PROJECT_VERSION = [0-9]+;'`));
+});
+
+test('PrivacyInfo.xcprivacy is a project resource and states no data collection', () => {
+  assert.equal((PBXPROJ.match(/PrivacyInfo\.xcprivacy/g) || []).length >= 3, true);
+  assert.match(PBXPROJ, /PrivacyInfo\.xcprivacy in Resources/);
+  const block = PBXPROJ.match(/\/\* Begin PBXResourcesBuildPhase section \*\/[\s\S]*?\/\* End PBXResourcesBuildPhase section \*\//)[0];
+  assert.match(block, /A1A000000000000000000002 \/\* PrivacyInfo\.xcprivacy in Resources \*\//);
+  assert.ok(exists('ios/App/App/PrivacyInfo.xcprivacy'));
+  assert.match(PRIVACY, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
+  assert.match(PRIVACY, /<key>NSPrivacyTrackingDomains<\/key>\s*<array\/>/);
+  assert.match(PRIVACY, /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/);
+  assert.match(PRIVACY, /NSPrivacyAccessedAPICategoryUserDefaults[\s\S]*CA92\.1/);
+  assert.match(PRIVACY, /NSPrivacyAccessedAPICategorySystemBootTime[\s\S]*C617\.1/);
+  assert.doesNotMatch(PRIVACY, /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array>\s*<dict>/);
+});
+
+test('shared App scheme drives the App target used by the workflow', () => {
+  const scheme = text('ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme');
+  assert.match(scheme, /BlueprintIdentifier = "504EC3031FED79650016851F"/);
+  assert.match(scheme, /BuildableName = "App\.app"/);
+  assert.match(scheme, /ReferencedContainer = "container:App\.xcodeproj"/);
+  assert.match(PBXPROJ, /504EC3031FED79650016851F \/\* App \*\/ = \{\s*isa = PBXNativeTarget;/);
+  assert.ok(exists('ios/App/App/AppDelegate.swift'));
+  assert.ok(exists('ios/App/App/Base.lproj/Main.storyboard'));
+  assert.ok(exists('ios/App/App/Base.lproj/LaunchScreen.storyboard'));
+});
+
+// ---------------------------------------------------------------- Info.plist
+
+test('Info.plist names the app あは and derives both versions from the project', () => {
+  assert.match(INFO, /<key>CFBundleDisplayName<\/key>\s*<string>あは<\/string>/);
+  assert.match(INFO, /<key>CFBundleShortVersionString<\/key>\s*<string>\$\(MARKETING_VERSION\)<\/string>/);
+  assert.match(INFO, /<key>CFBundleVersion<\/key>\s*<string>\$\(CURRENT_PROJECT_VERSION\)<\/string>/);
+  assert.match(INFO, /<key>CFBundleIdentifier<\/key>\s*<string>\$\(PRODUCT_BUNDLE_IDENTIFIER\)<\/string>/);
+  assert.match(INFO, /<key>CFBundleDevelopmentRegion<\/key>\s*<string>ja<\/string>/);
+  assert.match(INFO, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/);
+  assert.match(INFO, /<key>UIRequiredDeviceCapabilities<\/key>\s*<array>\s*<string>arm64<\/string>\s*<\/array>/);
+  assert.doesNotMatch(INFO, /armv7/);
+  assert.match(INFO, /<string>UIInterfaceOrientationLandscapeLeft<\/string>/);
+});
+
+test('Info.plist explains camera, photo library and microphone in Japanese and English', () => {
+  const keys = {
+    NSCameraUsageDescription: /カメラ/,
+    NSPhotoLibraryUsageDescription: /写真/,
+    NSPhotoLibraryAddUsageDescription: /保存/,
+    NSMicrophoneUsageDescription: /マイク/,
+  };
+  for (const [key, ja] of Object.entries(keys)) {
+    const m = INFO.match(new RegExp(`<key>${key}</key>\\s*<string>([^<]+)</string>`));
+    assert.ok(m, `${key} is missing`);
+    const value = m[1];
+    assert.match(value, ja, `${key}: Japanese text`);
+    assert.match(value, / \/ [A-Z]/, `${key}: English text after " / "`);
+    assert.match(value, /[A-Za-z]{4,}/, `${key}: English words`);
+    assert.ok(value.length <= 200, `${key}: keep the purpose short`);
+  }
+});
+
+// -------------------------------------------------------------------- icons
+
+test('AppIcon is the selected 03-text-hiragana-aha-pink icon as 1024×1024 RGB without alpha', () => {
+  const icon = pngHeader('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png');
+  assert.equal(icon.width, 1024);
+  assert.equal(icon.height, 1024);
+  assert.equal(icon.depth, 8);
+  assert.equal(icon.colorType, 2, 'colour type 2 = truecolour RGB (no alpha channel)');
+  assert.equal(hasPngChunk(icon.data, 'tRNS'), false, 'no tRNS transparency chunk');
+  assert.equal(sha256(icon.data), sha256(read('assets/icon-1024.png')));
+  const source = path.resolve(ROOT, '../../downloads/aha-icons/03-text-hiragana-aha-pink.png');
+  if (fs.existsSync(source)) {
+    assert.equal(sha256(icon.data), sha256(fs.readFileSync(source)), 'matches the chosen source icon');
+  }
+  const contents = JSON.parse(text('ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json'));
+  assert.equal(contents.images.length, 1);
+  assert.equal(contents.images[0].filename, 'AppIcon-512@2x.png');
+  assert.equal(contents.images[0].size, '1024x1024');
+  assert.equal(contents.images[0].idiom, 'universal');
+});
+
+test('Splash images exist as 2732×2732 RGB PNGs', () => {
+  for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) {
+    const p = `ios/App/App/Assets.xcassets/Splash.imageset/${name}`;
+    const img = pngHeader(p);
+    assert.equal(img.width, 2732, p);
+    assert.equal(img.height, 2732, p);
+    assert.equal(img.colorType, 2, `${p}: RGB`);
+    assert.equal(hasPngChunk(img.data, 'tRNS'), false, `${p}: no tRNS`);
+  }
+  const contents = JSON.parse(text('ios/App/App/Assets.xcassets/Splash.imageset/Contents.json'));
+  assert.equal(contents.images.length, 3);
+});
+
+// ----------------------------------------------------------------- workflow
+
+test('docs/ios-testflight.yml and .github/workflows/ios-testflight.yml are identical', () => {
+  assert.equal(sha256(read('docs/ios-testflight.yml')), sha256(read('.github/workflows/ios-testflight.yml')));
+  assert.equal(WORKFLOW.includes('\t'), false, 'YAML must not contain tab indentation');
+});
+
+test('workflow parses as YAML and is manual-only', () => {
+  const doc = YAML.parse(WORKFLOW);
+  assert.equal(typeof doc.on, 'object');
+  assert.deepEqual(Object.keys(doc.on), ['workflow_dispatch']);
+  assert.equal('push' in doc.on, false);
+  assert.equal(doc.permissions.contents, 'read');
+  assert.equal(doc.concurrency.group, 'ios-testflight-aha');
+  assert.equal(doc.jobs.archive['runs-on'], 'macos-26');
+  assert.equal(doc.jobs.archive.env.PROJECT, 'ios/App/App.xcodeproj');
+  assert.equal(doc.jobs.archive.env.SCHEME, 'App');
+  assert.equal(doc.jobs.archive.env.PBXPROJ, 'ios/App/App.xcodeproj/project.pbxproj');
+  assert.equal(doc.jobs.archive.env.DEFAULT_BUNDLE_ID, 'jp.tmaks.aha');
+  assert.equal(doc.jobs.archive.env.APP_NAME, 'あは');
+});
+
+test('workflow defaults avoid the past signing and upload traps', () => {
+  const doc = YAML.parse(WORKFLOW);
+  const inputs = doc.on.workflow_dispatch.inputs;
+  assert.deepEqual(inputs.signing.options, ['manual', 'automatic', 'none']);
+  assert.equal(inputs.signing.default, 'manual', 'development-certificate limit → manual by default');
+  assert.deepEqual(inputs.upload.options, ['yes', 'no']);
+  assert.equal(inputs.upload.default, 'yes', 'a normal run delivers to TestFlight without extra toggles');
+  assert.equal('upload_to_testflight' in inputs, false, 'old boolean input is gone');
+  for (const k of ['bundle_id', 'marketing_version', 'build_number']) {
+    assert.equal(inputs[k].required, false, `${k} is optional (empty = pbxproj value)`);
+  }
+  const steps = doc.jobs.archive.steps.map((s) => [s.name || '', s.uses || '', s.run || ''].join(' ')).join('\n');
+  assert.match(steps, /npm ci/);
+  assert.match(steps, /npm test/);
+  assert.match(steps, /Capacitor sync/);
+  assert.match(steps, /Resolve version and bundle ID/);
+});
+
+test('workflow reads version from pbxproj instead of hard-coding 1.0.0', () => {
+  assert.doesNotMatch(WORKFLOW, /1\.0\.0/);
+  assert.doesNotMatch(WORKFLOW, /agvtool new-marketing-version/);
+  assert.doesNotMatch(WORKFLOW, /agvtool new-version/);
+  const doc = YAML.parse(WORKFLOW);
+  const resolve = doc.jobs.archive.steps.find((s) => (s.name || '').startsWith('Resolve version'));
+  assert.ok(resolve);
+  assert.ok(resolve.run.includes(`grep -m1 -E 'MARKETING_VERSION = [0-9.]+;' "$PBXPROJ"`));
+  assert.ok(resolve.run.includes(`grep -m1 -E 'CURRENT_PROJECT_VERSION = [0-9]+;' "$PBXPROJ"`));
+  const archive = doc.jobs.archive.steps.find((s) => s.name === 'Archive');
+  assert.ok(archive.run.includes('MARKETING_VERSION="$MARKETING_VERSION"'));
+  assert.ok(archive.run.includes('CURRENT_PROJECT_VERSION="$BUILD_NUMBER"'));
+  assert.ok(archive.run.includes('PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID"'));
+  const verify = doc.jobs.archive.steps.find((s) => (s.name || '').startsWith('Verify the archive'));
+  assert.ok(verify.run.includes(`test "$VER" = "$MARKETING_VERSION"`));
+  assert.ok(verify.run.includes(`test "$BLD" = "$BUILD_NUMBER"`));
+  assert.ok(verify.run.includes(`test "$DISP" = "$APP_NAME"`));
+  assert.ok(verify.run.includes(`test "$ENC" = "false"`));
+  const ipa = doc.jobs.archive.steps.find((s) => s.name === 'Check the IPA before uploading');
+  assert.ok(ipa.run.includes(`test "$VER" = "$MARKETING_VERSION"`));
+  assert.ok(ipa.run.includes(`test "$DISP" = "$APP_NAME"`));
+});
+
+test('workflow uses the same eight secret names as the other T-maks iOS repos', () => {
+  const used = new Set([...WORKFLOW.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]));
+  assert.deepEqual([...used].sort(), [...EXPECTED_SECRETS].sort());
+  assert.match(WORKFLOW, /A3HP7J8LCK/);
+  assert.match(WORKFLOW, /a88c4a38-fcf8-44b6-afe8-0719ff0a8b2b/);
+  assert.match(WORKFLOW, /TGBNH8WJV6/);
+});
+
+test('workflow signs manually with the distribution certificate and checks the IPA before upload', () => {
+  const doc = YAML.parse(WORKFLOW);
+  const archive = doc.jobs.archive.steps.find((s) => s.name === 'Archive');
+  assert.ok(archive.run.includes('CODE_SIGN_STYLE=Manual'));
+  assert.ok(archive.run.includes('CODE_SIGN_IDENTITY="Apple Distribution"'));
+  assert.ok(archive.run.includes('PROVISIONING_PROFILE_SPECIFIER="$IOS_PROVISIONING_PROFILE_NAME"'));
+  assert.ok(archive.run.includes('OTHER_CODE_SIGN_FLAGS="${SIGNING_KEYCHAIN:+--keychain $SIGNING_KEYCHAIN}"'));
+  assert.ok(archive.run.includes('-allowProvisioningUpdates'));
+  const names = doc.jobs.archive.steps.map((s) => s.name);
+  assert.ok(names.indexOf('Check the IPA before uploading') < names.indexOf('Upload to TestFlight (internal only)'));
+  const upload = doc.jobs.archive.steps.find((s) => s.name === 'Upload to TestFlight (internal only)');
+  assert.equal(upload.if, "inputs.upload == 'yes' && inputs.signing != 'none'");
+  assert.ok(upload.run.includes('xcrun altool --upload-app --type ios'));
+  assert.ok(upload.run.includes('--apiKey "$APP_STORE_CONNECT_KEY_ID"'));
+  assert.ok(upload.run.includes('--apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"'));
+  const exportStep = doc.jobs.archive.steps.find((s) => s.name === 'Export options');
+  assert.ok(exportStep.run.includes('<key>method</key><string>app-store-connect</string>'));
+  assert.ok(exportStep.run.includes('<key>signingStyle</key><string>$STYLE</string>'));
+  assert.ok(exportStep.run.includes('<key>$BUNDLE_ID</key><string>${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}</string>'));
+});
+
+test('workflow verifies synced assets and the privacy manifest', () => {
+  const doc = YAML.parse(WORKFLOW);
+  const sync = doc.jobs.archive.steps.find((s) => s.name === 'Verify the synced web assets');
+  assert.ok(sync.run.includes('ios/App/App/public/index.html'));
+  assert.ok(sync.run.includes(`'"appId": "jp.tmaks.aha"'`));
+  assert.ok(sync.run.includes(`'"7.6.11"'`));
+  const verify = doc.jobs.archive.steps.find((s) => (s.name || '').startsWith('Verify the archive'));
+  for (const key of [
+    'NSCameraUsageDescription',
+    'NSPhotoLibraryUsageDescription',
+    'NSPhotoLibraryAddUsageDescription',
+    'NSMicrophoneUsageDescription',
+  ]) {
+    assert.ok(verify.run.includes(key), `archive check should require ${key}`);
+  }
+  assert.ok(verify.run.includes('PrivacyInfo.xcprivacy'));
+});
+
+// ------------------------------------------------------------------ docs
+
+test('SETUP_SAFARI.md and README.md exist and name the settled values', () => {
+  for (const rel of ['SETUP_SAFARI.md', 'README.md']) {
+    assert.ok(exists(rel), `missing ${rel}`);
+  }
+  const setup = text('SETUP_SAFARI.md');
+  for (const needle of [
+    'jp.tmaks.aha',
+    'aha-game',
+    'あは',
+    'AHA - Aha Experience Maker',
+    'APP_STORE_CONNECT_KEY_ID',
+    'IOS_PROVISIONING_PROFILE_NAME',
+    'ios-testflight.yml',
+    'blob/main/docs/ios-testflight.yml',
+  ]) {
+    assert.ok(setup.includes(needle), `SETUP_SAFARI.md should mention ${needle}`);
+  }
+});

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ja" data-size="std">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd9e8">
+<title>あは | AHA — Aha Experience Maker</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== Opening ===== -->
+  <div id="opening" role="dialog" aria-label="opening">
+    <img class="op-icon" src="assets/icon-aha.png" alt="">
+    <div class="op-logo" data-i18n="app.name">あは</div>
+    <div class="op-sub" data-i18n="opening.sub"></div>
+    <button id="btnOpeningStart" class="btn primary big" data-i18n="opening.tap"></button>
+    <p class="hint center" data-i18n="opening.note"></p>
+  </div>
+
+  <!-- ===== Top bar ===== -->
+  <header id="topbar">
+    <button id="btnBack" class="icon-btn" aria-label="back">‹</button>
+    <div id="topTitle"></div>
+    <button id="btnTopSettings" class="icon-btn" aria-label="settings">⚙</button>
+  </header>
+
+  <main id="main">
+
+    <!-- ===== HOME ===== -->
+    <section id="scr-home" class="screen active">
+      <div class="hero">
+        <img class="hero-icon" src="assets/icon-aha.png" alt="">
+        <div class="logo" data-i18n="app.name"></div>
+        <div class="logo-sub" data-i18n="app.tagline"></div>
+        <div class="hero-pill" data-i18n="home.free"></div>
+      </div>
+      <div class="menu">
+        <button id="btnSample" class="card-btn warm">
+          <span class="cb-ico">🖼️</span>
+          <span class="cb-txt"><b data-i18n="home.playSample"></b><small data-i18n="home.playSampleSub"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+        <button id="btnCreate" class="card-btn teal">
+          <span class="cb-ico">📷</span>
+          <span class="cb-txt"><b data-i18n="home.create"></b><small data-i18n="home.createSub"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+        <button id="btnReceive" class="card-btn purple">
+          <span class="cb-ico">💌</span>
+          <span class="cb-txt"><b data-i18n="home.receive"></b><small data-i18n="home.receiveSub"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+        <button id="btnLibrary" class="card-btn mint">
+          <span class="cb-ico">⭐</span>
+          <span class="cb-txt"><b data-i18n="home.library"></b><small data-i18n="home.librarySub"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+        <button id="btnFriends" class="card-btn berry">
+          <span class="cb-ico">👥</span>
+          <span class="cb-txt"><b data-i18n="home.friends"></b><small data-i18n="home.friendsSub"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+        <button id="btnPro" class="card-btn pro">
+          <span class="cb-ico">👑</span>
+          <span class="cb-txt"><b><span class="pro-tag">PRO</span> <span data-i18n="home.proTitle"></span></b><small data-i18n="home.proSub"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+      </div>
+      <div id="mineSec" class="mine-sec hidden">
+        <div class="mine-head"><h3 data-i18n="home.mine"></h3><button id="btnMineAll" class="link-btn" data-i18n="home.mineAll"></button></div>
+        <div id="mineList" class="mine-list"></div>
+      </div>
+      <footer class="home-foot">
+        <button class="link-btn" data-goto="howto" data-i18n="home.howto"></button>
+        <span class="dot">・</span>
+        <button class="link-btn" data-goto="privacy" data-i18n="home.privacy"></button>
+        <span class="dot">・</span>
+        <a class="link-btn" href="mailto:t.maks.ts@gmail.com">t.maks.ts@gmail.com</a>
+      </footer>
+    </section>
+
+    <!-- ===== GALLERY ===== -->
+    <section id="scr-gallery" class="screen">
+      <p class="lead" data-i18n="gallery.sub"></p>
+      <div class="diff-row">
+        <span class="lbl" data-i18n="gallery.diff"></span>
+        <div class="chips" id="diffChips">
+          <button class="chip active" data-diff="easy" data-i18n="diff.easy"></button>
+          <button class="chip" data-diff="normal" data-i18n="diff.normal"></button>
+          <button class="chip" data-diff="hard" data-i18n="diff.hard"></button>
+        </div>
+      </div>
+      <div id="sceneGrid" class="scene-grid"></div>
+      <p class="hint center" data-i18n="gallery.autoNote"></p>
+    </section>
+
+    <!-- ===== CREATE ===== -->
+    <section id="scr-create" class="screen">
+      <div id="createEmpty" class="panel center">
+        <div class="big-emoji">📷</div>
+        <p class="hint" data-i18n="create.pickHint"></p>
+        <label class="btn primary big" for="filePhoto" data-i18n="create.pick"></label>
+        <input id="filePhoto" type="file" accept="image/*" hidden>
+      </div>
+      <div id="createEditor" class="hidden">
+        <div class="editor-top">
+          <div class="seg" id="createModeSeg">
+            <button data-mode="auto" class="seg-btn active" data-i18n="create.auto"></button>
+            <button data-mode="manual" class="seg-btn" data-i18n="create.manual"></button>
+          </div>
+          <label class="chip" for="filePhoto2" data-i18n="create.changePhoto"></label>
+          <input id="filePhoto2" type="file" accept="image/*" hidden>
+          <button id="btnFavCreate" class="chip fav-chip" aria-label="favorite">☆</button>
+        </div>
+        <div class="canvas-wrap"><canvas id="editCanvas"></canvas></div>
+        <p id="createHint" class="hint center"></p>
+        <div id="manualTools">
+          <div class="tool-row">
+            <span class="lbl" data-i18n="create.type"></span>
+            <div class="chips" id="typeChips">
+              <button class="chip type-chip active" data-type="hue"><i class="tdot t-hue"></i><span data-i18n="type.hue"></span></button>
+              <button class="chip type-chip" data-type="vanish"><i class="tdot t-vanish"></i><span data-i18n="type.vanish"></span></button>
+              <button class="chip type-chip" data-type="grow"><i class="tdot t-grow"></i><span data-i18n="type.grow"></span></button>
+              <button class="chip type-chip" data-type="rotate"><i class="tdot t-rotate"></i><span data-i18n="type.rotate"></span></button>
+              <button class="chip type-chip" data-type="blur"><i class="tdot t-blur"></i><span data-i18n="type.blur"></span></button>
+              <button class="chip type-chip" data-type="bright"><i class="tdot t-bright"></i><span data-i18n="type.bright"></span></button>
+            </div>
+          </div>
+          <div class="tool-row">
+            <span class="lbl" data-i18n="create.brush"></span>
+            <input type="range" id="brushRange" min="45" max="130" value="75">
+            <span id="spotCount" class="count-pill"></span>
+            <button id="btnUndoSpot" class="chip" data-i18n="common.undo"></button>
+            <button id="btnClearSpots" class="chip" data-i18n="common.clear"></button>
+          </div>
+        </div>
+        <div id="autoTools" class="tool-row center">
+          <button id="btnReroll" class="chip" data-i18n="create.autoRerun"></button>
+        </div>
+        <div class="input-wrap"><input id="titleInput" maxlength="30" data-i18n-ph="create.titleLabel"></div>
+        <div class="btn-row">
+          <button id="btnCreatePlay" class="btn primary" data-i18n="create.play"></button>
+          <button id="btnCreateShare" class="btn secondary" data-i18n="create.share"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLAY ===== -->
+    <section id="scr-play" class="screen">
+      <div class="play-head">
+        <div class="play-head-row">
+          <div id="playTitle" class="play-title"></div>
+          <button id="btnFavPlay" class="fav-btn" aria-label="favorite">☆</button>
+        </div>
+        <div class="play-meta"><span id="playProgressLabel"></span><span id="playSpotChips" class="pips"></span></div>
+      </div>
+      <div class="canvas-wrap play-wrap">
+        <canvas id="playCanvas"></canvas>
+        <div id="playWrongFlash" class="flash"></div>
+        <div id="playToast" class="burst hidden"></div>
+      </div>
+      <div class="progress"><div id="playBar" class="progress-fill"></div></div>
+      <p id="playMsg" class="hint center"></p>
+      <div id="playLadder" class="ladder hidden">
+        <p id="playLadderMsg" class="ladder-msg"></p>
+        <p id="playLadderSub" class="hint center"></p>
+        <button id="btnPlayFaster" class="btn primary hide"></button>
+      </div>
+      <div id="playControlsReady">
+        <div class="speed-row">
+          <span class="lbl" data-i18n="play.speed"></span>
+          <div class="chips" id="speedChips">
+            <button class="chip active" data-sec="30" data-i18n="play.sec30"></button>
+            <button class="chip" data-sec="20" data-i18n="play.sec20"></button>
+            <button class="chip" data-sec="10" data-i18n="play.sec10"></button>
+          </div>
+        </div>
+        <div class="speed-row" id="customSecRow">
+          <span class="lbl"><span class="pro-tag">PRO</span> <span data-i18n="play.customSec"></span></span>
+          <input type="range" id="customSecRange" min="5" max="60" value="30">
+          <span id="customSecVal" class="count-pill">30</span>
+        </div>
+        <button id="btnPlayStart" class="btn primary big" data-i18n="play.tapStart"></button>
+      </div>
+      <div class="btn-row hidden" id="playControlsDuring">
+        <button id="btnHint" class="btn ghost" data-i18n="play.hint"></button>
+        <button id="btnReveal" class="btn ghost" data-i18n="play.reveal"></button>
+      </div>
+      <div class="btn-row hidden" id="playControlsDone">
+        <button id="btnPlayAgain" class="btn secondary" data-i18n="play.again"></button>
+        <button id="btnPlayShare2" class="btn ghost" data-i18n="play.shareProblem"></button>
+      </div>
+      <div id="playResult" class="result hidden"></div>
+    </section>
+
+    <!-- ===== SHARE ===== -->
+    <section id="scr-share" class="screen">
+      <p id="shareLead" class="lead" data-i18n="share.lead"></p>
+      <div class="qr-box" id="qrBox">
+        <canvas id="qrCanvas" width="220" height="220"></canvas>
+        <p id="qrNote" class="hint center"></p>
+      </div>
+      <label class="lbl" data-i18n="share.code"></label>
+      <textarea id="shareCode" class="code-area" readonly></textarea>
+      <div class="btn-row">
+        <button id="btnCopyCode" class="btn primary" data-i18n="share.copy"></button>
+        <button id="btnNativeShare" class="btn secondary" data-i18n="share.shareBtn"></button>
+      </div>
+      <div class="send-box">
+        <label class="lbl" data-i18n="share.toFriend"></label>
+        <div id="shareFriendChips" class="chips friend-chips"></div>
+        <textarea id="shareMsg" class="msg-area" maxlength="200" data-i18n-ph="share.msgPh"></textarea>
+        <div class="btn-row">
+          <button id="btnSendCopy" class="btn primary" data-i18n="share.sendCopy"></button>
+          <button id="btnShareAddFriend" class="btn ghost" data-i18n="share.addFriend"></button>
+        </div>
+      </div>
+      <p class="hint" data-i18n="share.note"></p>
+      <div class="btn-row">
+        <button id="btnSaveMine" class="btn ghost" data-i18n="share.saveMine"></button>
+      </div>
+    </section>
+
+    <!-- ===== RECEIVE ===== -->
+    <section id="scr-receive" class="screen">
+      <p class="lead" data-i18n="receive.lead"></p>
+      <textarea id="receiveCode" class="code-area" data-i18n-ph="receive.placeholder"></textarea>
+      <div class="btn-row">
+        <button id="btnReceiveLoad" class="btn primary" data-i18n="receive.load"></button>
+        <button id="btnReceiveDemo" class="btn ghost" data-i18n="receive.demo"></button>
+      </div>
+      <p id="receiveMsg" class="hint center"></p>
+    </section>
+
+    <!-- ===== PRO ===== -->
+    <section id="scr-pro" class="screen">
+      <div class="pro-hero">
+        <div class="crown">👑</div>
+        <h2><span class="pro-tag">PRO</span> <span data-i18n="pro.title"></span></h2>
+        <p class="hint" data-i18n="pro.note"></p>
+      </div>
+      <div class="menu">
+        <button id="btnGoVideo" class="card-btn sunset">
+          <span class="cb-ico">🎬</span>
+          <span class="cb-txt"><b data-i18n="pro.video"></b><small data-i18n="pro.videoDesc"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+        <button id="btnGoBattle" class="card-btn berry">
+          <span class="cb-ico">⚡</span>
+          <span class="cb-txt"><b data-i18n="pro.battle"></b><small data-i18n="pro.battleDesc"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+        <button id="btnGoExport" class="card-btn teal">
+          <span class="cb-ico">📱</span>
+          <span class="cb-txt"><b data-i18n="pro.export"></b><small data-i18n="pro.exportDesc"></small></span>
+          <span class="cb-arrow">›</span>
+        </button>
+        <button id="btnGoRoom" class="card-btn locked">
+          <span class="cb-ico">🛰️</span>
+          <span class="cb-txt"><b data-i18n="pro.room"></b><small data-i18n="pro.roomDesc"></small></span>
+          <span class="soon" data-i18n="pro.soon"></span>
+        </button>
+      </div>
+      <div class="price-note">
+        <b data-i18n="pro.plan"></b>
+        <p class="price-after" data-i18n="pro.planAfter"></p>
+        <p class="hint" data-i18n="pro.planNote"></p>
+      </div>
+    </section>
+
+    <!-- ===== VIDEO ===== -->
+    <section id="scr-video" class="screen">
+      <div id="videoPick" class="panel center">
+        <div class="big-emoji">🎬</div>
+        <p class="hint" data-i18n="video.note"></p>
+        <div class="btn-col">
+          <button id="btnVideoDemo" class="btn primary" data-i18n="video.demo"></button>
+          <label class="btn secondary" for="fileVideo" data-i18n="video.pick"></label>
+          <input id="fileVideo" type="file" accept="video/*" hidden>
+        </div>
+      </div>
+      <div id="videoStage" class="hidden">
+        <div class="canvas-wrap play-wrap">
+          <canvas id="videoCanvas"></canvas>
+          <div id="videoToast" class="burst hidden"></div>
+          <button id="btnFavVideo" class="fav-btn overlay" aria-label="favorite">☆</button>
+          <button id="btnVideoSound" class="sound-btn hidden" data-i18n="video.soundOn"></button>
+        </div>
+        <p id="videoMsg" class="hint center"></p>
+        <div class="btn-row" id="videoPickControls">
+          <button id="btnVideoAuto" class="btn ghost" data-i18n="video.auto"></button>
+          <button id="btnVideoStart" class="btn primary" data-i18n="video.spotSet"></button>
+        </div>
+        <div class="btn-row hidden" id="videoPlayControls">
+          <button id="btnVideoReveal" class="btn ghost" data-i18n="play.reveal"></button>
+          <button id="btnVideoAgain" class="btn secondary" data-i18n="play.again"></button>
+        </div>
+        <video id="videoEl" playsinline muted loop class="hidden"></video>
+      </div>
+    </section>
+
+    <!-- ===== BATTLE ===== -->
+    <section id="scr-battle" class="screen">
+      <div id="battleIntro" class="panel center">
+        <div class="big-emoji">⚡</div>
+        <p class="lead" data-i18n="battle.sub"></p>
+        <ul class="rule-list">
+          <li data-i18n="battle.rule1"></li>
+          <li data-i18n="battle.rule2"></li>
+          <li data-i18n="battle.rule3"></li>
+        </ul>
+        <button id="btnBattleStart" class="btn primary big" data-i18n="battle.start"></button>
+      </div>
+      <div id="battleStage" class="hidden">
+        <div class="score-row">
+          <div class="score p1"><span class="sp-name">1P</span><span id="scoreP1" class="sp-num">0</span></div>
+          <div id="battleRound" class="round-pill"></div>
+          <div class="score p2"><span id="scoreP2" class="sp-num">0</span><span class="sp-name">2P</span></div>
+        </div>
+        <div class="canvas-wrap play-wrap">
+          <canvas id="battleCanvas"></canvas>
+        </div>
+        <div class="progress"><div id="battleBar" class="progress-fill"></div></div>
+        <p id="battleMsg" class="hint center"></p>
+        <div class="battle-btns">
+          <button id="btnBuzz1" class="buzz-btn b1">1P<br><small data-i18n="battle.press"></small></button>
+          <button id="btnBuzz2" class="buzz-btn b2">2P<br><small data-i18n="battle.press"></small></button>
+        </div>
+        <div class="btn-row hidden" id="battleOverRow">
+          <button id="btnBattleAgain" class="btn primary" data-i18n="battle.again"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EXPORT (vertical SNS video, PRO) ===== -->
+    <section id="scr-export" class="screen">
+      <p class="lead" data-i18n="export.lead"></p>
+      <div class="export-grid" id="exportScenes"></div>
+      <div class="phone-preview"><canvas id="exportCanvas" width="540" height="960"></canvas></div>
+      <div class="tool-row center">
+        <span class="lbl" data-i18n="export.sec"></span>
+        <input type="range" id="exportSec" min="3" max="15" value="8">
+        <span id="exportSecVal" class="count-pill">8</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnExportStart" class="btn primary" data-i18n="export.start"></button>
+      </div>
+      <p id="exportMsg" class="hint center"></p>
+      <div id="exportResult" class="hidden">
+        <video id="exportVideo" controls playsinline></video>
+        <a id="exportDownload" class="btn secondary" download="aha-vertical.webm" data-i18n="export.download"></a>
+      </div>
+    </section>
+
+    <!-- ===== LIBRARY (favorites / my library) ===== -->
+    <section id="scr-library" class="screen">
+      <p class="lead" data-i18n="library.lead"></p>
+      <div id="libList" class="lib-list"></div>
+      <p id="libEmpty" class="hint center" data-i18n="library.empty"></p>
+      <div class="btn-row">
+        <button id="btnLibHome" class="btn ghost" data-i18n="library.backHome"></button>
+      </div>
+    </section>
+
+    <!-- ===== FRIENDS (simple local list) ===== -->
+    <section id="scr-friends" class="screen">
+      <p class="lead" data-i18n="friends.lead"></p>
+      <div class="set-card">
+        <div class="input-wrap"><input id="friendName" maxlength="20" data-i18n-ph="friends.namePh"></div>
+        <div class="input-wrap"><input id="friendMemo" maxlength="60" data-i18n-ph="friends.memoPh"></div>
+        <div class="btn-row">
+          <button id="btnFriendSave" class="btn primary" data-i18n="friends.add"></button>
+          <button id="btnFriendCancel" class="btn ghost hidden" data-i18n="common.cancel"></button>
+        </div>
+      </div>
+      <div id="friendList" class="friend-list"></div>
+      <p id="friendEmpty" class="hint center" data-i18n="friends.empty"></p>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section id="scr-settings" class="screen">
+      <div class="set-card">
+        <div class="set-row lang-row">
+          <span data-i18n="settings.language"></span>
+          <span class="lang-count" id="langCount">20</span>
+        </div>
+        <div id="langSeg" class="lang-grid" role="group" aria-label="Language"></div>
+        <div class="set-row">
+          <span data-i18n="settings.textSize"></span>
+          <div class="seg" id="sizeSeg">
+            <button data-size="std" class="seg-btn" data-i18n="settings.textStd"></button>
+            <button data-size="large" class="seg-btn" data-i18n="settings.textLarge"></button>
+            <button data-size="xlarge" class="seg-btn" data-i18n="settings.textXL"></button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span data-i18n="settings.bgm"></span>
+          <button class="toggle" id="tgBgm" aria-pressed="false"><span></span></button>
+        </div>
+        <div class="set-row">
+          <span data-i18n="settings.bgmVol"></span>
+          <input type="range" id="rgBgm" min="0" max="100" value="50">
+        </div>
+        <div class="set-row">
+          <span data-i18n="settings.se"></span>
+          <button class="toggle" id="tgSe" aria-pressed="true"><span></span></button>
+        </div>
+        <div class="set-row">
+          <span data-i18n="settings.seVol"></span>
+          <input type="range" id="rgSe" min="0" max="100" value="60">
+        </div>
+        <div class="set-row">
+          <span data-i18n="settings.vib"></span>
+          <button class="toggle" id="tgVib" aria-pressed="true"><span></span></button>
+        </div>
+        <div class="set-row">
+          <span><span data-i18n="settings.fx"></span><small class="hint block" data-i18n="settings.fxDesc"></small></span>
+          <button class="toggle" id="tgFx" aria-pressed="true"><span></span></button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnResetSettings" class="btn ghost" data-i18n="settings.reset"></button>
+      </div>
+      <p class="hint center" data-i18n="settings.privacyNote"></p>
+    </section>
+
+    <!-- ===== HOW TO ===== -->
+    <section id="scr-howto" class="screen">
+      <div class="set-card prose" id="howtoBody"></div>
+    </section>
+
+    <!-- ===== PRIVACY ===== -->
+    <section id="scr-privacy" class="screen">
+      <div class="set-card prose" id="privacyBody"></div>
+    </section>
+
+  </main>
+  <div id="proModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="crown">👑</div>
+      <h3><span class="pro-tag">PRO</span> <span data-i18n="promodal.title"></span></h3>
+      <p id="proModalLead" class="hint"></p>
+      <ul class="pro-list" id="proModalList"></ul>
+      <p class="price-line" data-i18n="promodal.price"></p>
+      <div class="btn-col">
+        <button id="btnProTry" class="btn primary" data-i18n="promodal.try"></button>
+        <button id="btnProClose" class="btn ghost" data-i18n="common.close"></button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="vendor/qrcode-generator.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/ja.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/i18n/zh-Hans.js"></script>
+<script src="js/i18n/zh-Hant.js"></script>
+<script src="js/i18n/ko.js"></script>
+<script src="js/i18n/es.js"></script>
+<script src="js/i18n/fr.js"></script>
+<script src="js/i18n/de.js"></script>
+<script src="js/i18n/pt.js"></script>
+<script src="js/i18n/it.js"></script>
+<script src="js/i18n/th.js"></script>
+<script src="js/i18n/vi.js"></script>
+<script src="js/i18n/id.js"></script>
+<script src="js/i18n/ms.js"></script>
+<script src="js/i18n/ar.js"></script>
+<script src="js/i18n/tr.js"></script>
+<script src="js/i18n/nl.js"></script>
+<script src="js/i18n/pl.js"></script>
+<script src="js/i18n/hi.js"></script>
+<script src="js/i18n/fil.js"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/analyze.js"></script>
+<script src="js/render.js"></script>
+<script src="js/share.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

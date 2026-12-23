@@ -1,0 +1,71 @@
+# あは（AHA - Aha Experience Maker）— iOS app / TestFlight
+
+`work/aha-mvp/` の Web MVP を **Capacitor 7.6.11（Swift Package Manager）** でラップした iOS プロジェクトです。
+App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Experience Maker**）、Bundle ID は **`jp.tmaks.aha`**、Version **1.0** / Build **101**。
+
+> **Safari 作業の手順は [`SETUP_SAFARI.md`](./SETUP_SAFARI.md) を見てください。**（GitHub 新規 Private リポ `aha-game` → ASC 新規アプリ → プロファイル → Secrets → ワークフロー貼付 → Actions 手動実行）
+
+## 構成
+
+```
+work/aha-ios/
+  package.json / package-lock.json  … Capacitor 7.6.11・yaml（テスト用）
+  capacitor.config.json             … appId jp.tmaks.aha / appName あは / webDir www
+  www/                              … aha-mvp の Web 一式（28ファイル・オフライン完結）
+  assets/icon-1024.png              … AppIcon の原本（1024×1024 RGB・透過なし）
+  ios/
+    App/App.xcodeproj/project.pbxproj … MARKETING_VERSION 1.0 / CURRENT_PROJECT_VERSION 101
+    App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme
+    App/App/AppDelegate.swift
+    App/App/Info.plist              … カメラ/写真(選択・保存)/マイクの日英用途文言、暗号化=false
+    App/App/PrivacyInfo.xcprivacy   … データ収集なし（トラッキングなし）
+    App/App/Assets.xcassets         … AppIcon（1024 RGB）／Splash（2732 ピンク）
+    App/App/Base.lproj              … Main / LaunchScreen
+    App/CapApp-SPM                  … capacitor-swift-pm 7.6.11 を exact 参照
+  docs/ios-testflight.yml           … 手動署名 TestFlight ワークフロー（.github/ と同一）
+  .github/workflows/ios-testflight.yml
+  tests/aha-ios.test.mjs            … npm test（静的検証・23項目）
+  tests/www-manifest.json           … www の sha256 一覧（aha-mvp との一致証明）
+  tools/cap-shim.cjs                … uid が /etc/passwd に無い環境向け Capacitor CLI シム
+  tools/sync-from-mvp.mjs           … ローカル専用: ../aha-mvp → www 同期＋manifest 再生成
+```
+
+## コマンド
+
+```bash
+export PATH=/workspace/work/.tools/node-v22.22.0-linux-x64/bin:$PATH
+cd /workspace/work/aha-ios
+
+npm test          # 静的検証（Web資産の欠損・ハッシュ、JSON/YAML、アイコン、Info.plist、pbxproj、Secrets名、ワークフロー契約）
+npm run ios:sync  # capacitor sync ios（www → ios/App/App/public）
+
+# aha-mvp を更新したときだけ（ローカル専用: ../aha-mvp が要る）
+npm run www:sync  # aha-mvp → www を丸ごとコピーし tests/www-manifest.json を更新
+```
+
+- CI（GitHub Actions）は `npm ci` → `npm test` → `npm run ios:sync` → Xcode Archive → IPA 検査 → `altool` で TestFlight へ。
+- ワークフローは**手動のみ**（`workflow_dispatch`）。push では走りません。
+
+## ワークフローの要点
+
+| 項目 | 設定 |
+|---|---|
+| 署名 | 既定 **manual**（配布証明書 `9NQH4S4YRU` の p12＋`AHA App Store CI` プロファイル）。開発証明書の上限に当たらない経路 |
+| バージョン | `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` を `project.pbxproj` から**自動読み取り**（1.0 / 101）。`1.0.0` の直書きや `agvtool` は使わない |
+| Secrets | 既存 T-maks iOS リポと同一の8名（`APP_STORE_CONNECT_KEY_ID` / `_ISSUER_ID` / `_PRIVATE_KEY` / `IOS_TEAM_ID` / `IOS_DIST_CERT_P12_BASE64` / `IOS_DIST_CERT_PASSWORD` / `IOS_PROVISIONING_PROFILE_NAME` / 任意 `IOS_PROVISIONING_PROFILE_BASE64`） |
+| アップロード | `upload` は choice `yes/no`、既定 `yes`。`signing=none` ならアーカイブ検証のみ |
+| 検査 | IPA の Bundle ID・表示名（あは）・`CFBundleShortVersionString`（=MARKETING_VERSION）・`CFBundleVersion`（=BUILD_NUMBER）・`PrivacyInfo.xcprivacy`・用途文言4種を確認してから `altool --upload-app` |
+
+## 参照した既存の成功パターン（2026-12 時点で直近成功）
+
+- `signlinkjp/signlinkjp-retrio-game` … 手動署名 manual 既定・Secrets 8名・IPA 検査（2026-12-19 success）
+- `signlinkjp/blow-magic` / `signlinkjp/gong-boxing-game` / `signlinkjp/trouble-dribble-maker-game` … `signing` choice（manual/automatic/none）・`upload` choice（yes/no）・archive/ExportOptions の構成（2026-12-23 success）
+- `signlinkjp/iai-game` … `project.pbxproj` の `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` を grep で読み取る版管理（2026-12-23 success）
+
+Capacitor 7 は CLI の `--packagemanager SPM` で Swift Package Manager 構成（`ios/App/CapApp-SPM`）を生成しています（CocoaPods の Podfile なし）。
+
+## 注意
+
+- このフォルダはまだ **GitHub へ push していません**（新規リポ作成はトモアキさんの Safari 権限）。`SETUP_SAFARI.md` 参照。
+- ネイティブ側の実機確認（カメラ撮影／写真選択・保存／マイク・動画音声／TestFlight での起動）は macOS ランナーでの初回ビルド後に TestFlight で行います。
+- Web 側の既知の違い: `MediaRecorder` の WebM 書き出し（PRO の縦動画書き出し）は iOS WKWebView では対応しない可能性があります（あは Web MVP 側の実装のまま。必要ならビルド後に調整）。

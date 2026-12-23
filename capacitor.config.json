@@ -1,0 +1,10 @@
+{
+  "appId": "jp.tmaks.aha",
+  "appName": "あは",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ffd9e8",
+    "scrollEnabled": true
+  }
+}
