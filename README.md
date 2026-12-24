@@ -73,6 +73,18 @@ Capacitor 7 は CLI の `--packagemanager SPM` で Swift Package Manager 構成�
 - 難易度 `DIFFICULTY_PROFILES` テーブル（Easy基準・`very_hard`/`expert`/`master` 拡張枠）
 - `npm test` は 25/25 PASS（既存24項目＋v1.0.2静的検証1項目）
 
+## v1.0.3 の Web 更新（www/ 同期済み・Build 102 のまま、次回ビルドは 103 提案）
+
+- **改行修正**：PRO の長文（`pro.room` / `pro.plan` / `pro.planFree1` / `pro.planPro3`）と作成2択ラベルに自然な改行（`\n`＋`white-space: pre-line`）を20言語へ。「通/信」「公開/記念」「ヒ/ント」の途中分断を解消
+- **答えの数固定**：`easy=1 / normal=2 / hard=3`（写真・動画とも。`minSpots`/`maxSpots`、将来枠 `very_hard`/`expert`/`master` は維持）
+- **本物の動くサンプル動画3本**：`assets/videos/video-{beach,harbor,street}.mp4`（960×540 H.264/yuv420p + AAC、約8秒、各0.6〜1.2MB）。ビーチはAI生成、港と街は512フレームの手続きアニメーション＋効果音合成
+- **動画アハ新ルール**：`easy`=じわじわ1／`normal`=じわじわ1＋急に1／`hard`=上記＋じわじわ/急に1（ランダム）。答え画面に「じわじわ変化／急に変化」を20言語で表示。動画出題中はBGM停止＋動画音声を維持
+- **BGM**：112 BPM（268ms 8分音符・536ms拍）の明るく弾むC長調ポップ（sine リード＋マリンバ風 triangle＋ベース＋パッド、2600Hz ローパス）
+- **クリア／答え合わせの下部3ボタン**：`場所を変えてもう一問`（新シード・同写真同難易度・即開始）／`同じ問題をもう一度`（同一シード・同一箇所）／`戻る`。横向き844×390でも右カラムにスクロールなしで収まる。重複ボタンを整理
+- **写真アップロード後の2モード分離**：難易度を選んでから `自分で遊ぶ（ランダムで作成）`（スポット非表示のまま即プレイ）／`出題用に作る（オリジナルで問題作成）`（既存の自動・手動エディタ）
+- 20言語×303キー（v1.0.3 で20キー追加）、`npm test` は 25/25 PASS、E2E は 421 PASS / 0 FAIL / console 0 / pageerror 0
+- 確認スクショ：`downloads/aha-v103-preview/`
+
 ## 注意
 
 - このフォルダはまだ **GitHub へ push していません**（新規リポ作成はトモアキさんの Safari 権限）。`SETUP_SAFARI.md` 参照。

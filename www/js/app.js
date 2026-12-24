@@ -12,18 +12,26 @@
     { id: 'street', img: 'assets/samples/street.webp', key: 'scene.street' },
     { id: 'harbor', img: 'assets/samples/harbor.webp', key: 'scene.harbor' }
   ];
+  /* Real moving sample videos for the PRO Video Aha (H.264/AAC, 8 s each, 960x540) */
+  const VIDEO_SAMPLES = [
+    { id: 'beach', src: 'assets/videos/video-beach.mp4', thumb: 'assets/videos/video-beach.jpg', key: 'scene.beach' },
+    { id: 'harbor', src: 'assets/videos/video-harbor.mp4', thumb: 'assets/videos/video-harbor.jpg', key: 'scene.harbor' },
+    { id: 'street', src: 'assets/videos/video-street.mp4', thumb: 'assets/videos/video-street.jpg', key: 'scene.street' }
+  ];
   /* ---------- Difficulty profiles (extensible data table) ----------
-     easy is the baseline (largest, strongest, highest contrast, 1 spot).
-     normal / hard scale down from easy in stages; future very_hard / expert / master are
-     already defined (enabled:false) so a later update only flips them on — no code branches.
-     Count is picked per play inside [minCount..maxCount] with the play's seed. */
+     v1.0.3: the answer count is FIXED per difficulty (photo and video alike):
+       easy = 1 spot, normal = 2 spots, hard = 3 spots.
+     `minSpots` / `maxSpots` are the authoritative spot count (minSpots === maxSpots for the
+     three live modes); minCount / maxCount are kept as identical aliases for older callers.
+     Future very_hard / expert / master stay defined (enabled:false) with their own ranges, so a
+     later update only flips `enabled` on. */
   const DIFFICULTY_PROFILES = {
-    easy:      { order: 1, enabled: true,  labelKey: 'diff.easy',   minCount: 1, maxCount: 1, r: 0.128, strength: 1.00, contrast: 1.25 },
-    normal:    { order: 2, enabled: true,  labelKey: 'diff.normal', minCount: 1, maxCount: 2, r: 0.100, strength: 0.82, contrast: 1.05 },
-    hard:      { order: 3, enabled: true,  labelKey: 'diff.hard',   minCount: 2, maxCount: 3, r: 0.076, strength: 0.60, contrast: 0.90 },
-    very_hard: { order: 4, enabled: false, labelKey: 'diff.veryHard', minCount: 2, maxCount: 4, r: 0.060, strength: 0.48, contrast: 0.80 },
-    expert:    { order: 5, enabled: false, labelKey: 'diff.expert',   minCount: 3, maxCount: 4, r: 0.046, strength: 0.36, contrast: 0.70 },
-    master:    { order: 6, enabled: false, labelKey: 'diff.master',   minCount: 3, maxCount: 5, r: 0.034, strength: 0.26, contrast: 0.60 }
+    easy:      { order: 1, enabled: true,  labelKey: 'diff.easy',   minSpots: 1, maxSpots: 1, minCount: 1, maxCount: 1, r: 0.128, strength: 1.00, contrast: 1.25 },
+    normal:    { order: 2, enabled: true,  labelKey: 'diff.normal', minSpots: 2, maxSpots: 2, minCount: 2, maxCount: 2, r: 0.100, strength: 0.82, contrast: 1.05 },
+    hard:      { order: 3, enabled: true,  labelKey: 'diff.hard',   minSpots: 3, maxSpots: 3, minCount: 3, maxCount: 3, r: 0.076, strength: 0.60, contrast: 0.90 },
+    very_hard: { order: 4, enabled: false, labelKey: 'diff.veryHard', minSpots: 2, maxSpots: 4, minCount: 2, maxCount: 4, r: 0.060, strength: 0.48, contrast: 0.80 },
+    expert:    { order: 5, enabled: false, labelKey: 'diff.expert',   minSpots: 3, maxSpots: 4, minCount: 3, maxCount: 4, r: 0.046, strength: 0.36, contrast: 0.70 },
+    master:    { order: 6, enabled: false, labelKey: 'diff.master',   minSpots: 3, maxSpots: 5, minCount: 3, maxCount: 5, r: 0.034, strength: 0.26, contrast: 0.60 }
   };
   function difficultyOrder() {
     return Object.keys(DIFFICULTY_PROFILES)
@@ -38,14 +46,37 @@
   }
   function diffCount(d, seed) {
     const rng = window.AhaAnalyze.mulberry32((seed ^ 0x9e3779b9) >>> 0);
-    return d.minCount + Math.floor(rng() * (d.maxCount - d.minCount + 1));
+    const lo = d.minSpots != null ? d.minSpots : d.minCount;
+    const hi = d.maxSpots != null ? d.maxSpots : d.maxCount;
+    return lo + Math.floor(rng() * (hi - lo + 1));
+  }
+  /* Video Aha difficulty plan (v1.0.3):
+       easy   -> 1 gradual spot
+       normal -> 1 gradual + 1 sudden (2 spots)
+       hard   -> 1 gradual + 1 sudden + 1 more (gradual or sudden, random) (3 spots)
+     The list order is shuffled with the play seed. */
+  function videoPlanKinds(diffKey, seed) {
+    const d = resolveDifficulty(diffKey);
+    const rng = window.AhaAnalyze.mulberry32(((seed == null ? 1 : seed) ^ 0x51ed270b) >>> 0);
+    let kinds;
+    if (d.key === 'easy') kinds = ['gradual'];
+    else if (d.key === 'normal') kinds = ['gradual', 'sudden'];
+    else kinds = ['gradual', 'sudden', rng() < 0.5 ? 'gradual' : 'sudden'];
+    const want = diffCount(d, seed == null ? 1 : seed);
+    while (kinds.length > want) kinds = kinds.slice(0, want);
+    while (kinds.length < want) kinds.push('gradual');
+    for (let i = kinds.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1)); const tmp = kinds[i]; kinds[i] = kinds[j]; kinds[j] = tmp;
+    }
+    return kinds;
   }
   const sceneCache = {};
 
   const S = {
     screen: 'home', stack: [],
     galleryDiff: 'easy',
-    editor: { base: null, spots: [], mode: 'auto', type: 'hue', brushR: 0.075, seed: 1, srcName: '' },
+    videoDiff: 'easy',
+    editor: { base: null, spots: [], mode: 'auto', purpose: null, diff: 'normal', type: 'hue', brushR: 0.075, seed: 1, srcName: '' },
     play: null,
     share: null, shareCode: '', shareFriendId: null,
     receiveMsg: '',
@@ -125,6 +156,7 @@
     window.scrollTo(0, 0);
     if (name === 'home') renderMine();
     if (name === 'gallery') renderGallery();
+    if (name === 'create') { renderCreateDiffChips(); if (S.editor.base) updateCreatePurpose(); }
     if (name === 'share') renderShare();
     if (name === 'settings') refreshSettingsUI();
     if (name === 'howto') renderHowto();
@@ -152,7 +184,7 @@
     refreshProUI();
     if (S.screen === 'home') renderMine();
     if (S.screen === 'gallery') renderGallery();
-    if (S.screen === 'create') refreshCreateLabels();
+    if (S.screen === 'create') { renderCreateDiffChips(); if (S.editor.base) updateCreatePurpose(); refreshCreateLabels(); }
     if (S.screen === 'play' && S.play) refreshPlayLabels();
     if (S.screen === 'video') refreshVideoLabels();
     if (S.screen === 'battle') refreshBattleLabels();
@@ -300,8 +332,7 @@
   }
   function videoFavKey(V) {
     if (!V || !V.spots || !V.spots.length) return null;
-    const sp = V.spots[0];
-    return 'V:' + (V.src || '') + ':' + sp.x + ',' + sp.y;
+    return 'V:' + (V.src || '') + ':' + V.spots.map(sp => [sp.x, sp.y, sp.kind || 'gradual'].join(',')).join(';');
   }
   function refreshFavButtons() {
     const P = S.play;
@@ -376,6 +407,7 @@
     const item = {
       id: 'l' + Date.now() + Math.floor(Math.random() * 900 + 100), key, kind: 'video', title: t('video.title'),
       thumb: thumb || '', code: '', src: (V.src || '').startsWith('assets/') ? V.src : null,
+      spots: V.spots.map(sp => Object.assign({}, sp)), diffKey: V.diffKey || S.videoDiff, seed: V.seed || null,
       spot: Object.assign({}, V.spots[0]), createdAt: Date.now()
     };
     const ok = window.Library.add(item);
@@ -420,11 +452,15 @@
     const open = async () => {
       nav('video');
       try {
-        if (item.src) await setupVideo(item.src);
-        else { toast(t('library.noCode')); return; }
+        if (!item.src) { toast(t('library.noCode')); return; }
+        await setupVideo(item.src, { sampleId: (VIDEO_SAMPLES.find(v => v.src === item.src) || {}).id || null });
         const V = S.video; if (!V) return;
-        V.spots = [Object.assign({ x: 0.5, y: 0.52, r: 0.12, t: 'freeze', s: 0.8, start: 0 }, item.spot || {})];
-        V.phase = 'ready'; refreshVideoLabels(); refreshFavButtons();
+        if (item.diffKey && DIFFICULTY_PROFILES[item.diffKey] && DIFFICULTY_PROFILES[item.diffKey].enabled) { V.diffKey = item.diffKey; S.videoDiff = item.diffKey; }
+        if (Array.isArray(item.spots) && item.spots.length) V.spots = item.spots.map(sp => Object.assign({}, sp, { found: false }));
+        else if (item.spot) V.spots = [Object.assign({ x: 0.5, y: 0.52, r: 0.12, kind: 'gradual', found: false, start: 0 }, item.spot)];
+        V.phase = 'ready';
+        renderVideoDiffChips();
+        refreshVideoLabels(); refreshFavButtons();
       } catch (e) { toast(t('video.readErr')); }
     };
     requirePro('promodal.fVideo', open);
@@ -534,6 +570,26 @@
   }
 
   /* ---------- CREATE ---------- */
+  function renderCreateDiffChips() {
+    const box = $('#createDiffChips'); if (!box) return;
+    const order = difficultyOrder();
+    if (order.indexOf(S.editor.diff) < 0 && order.length) S.editor.diff = order[0];
+    box.innerHTML = order.map(k => {
+      const p = DIFFICULTY_PROFILES[k];
+      return '<button type="button" class="chip' + (k === S.editor.diff ? ' active' : '') + '" data-cdiff="' + escapeHtml(k) + '">' + escapeHtml(t(p.labelKey || k)) + '</button>';
+    }).join('');
+    box.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setCreateDiff(c.dataset.cdiff)));
+    const rl = $('#createDiffRule');
+    if (rl) rl.textContent = t('create.rule' + capFirst(S.editor.diff));
+  }
+  function setCreateDiff(k) {
+    const ed = S.editor;
+    ed.diff = k;
+    window.Audio2.se('tap');
+    renderCreateDiffChips();
+    if (ed.base && ed.mode === 'auto') runAutoSpots();
+    else { updateCreateMode(); drawEditor(); }
+  }
   function refreshCreateLabels() {
     if (!S.editor.base) { refreshFavButtons(); return; }
     const n = S.editor.spots.length;
@@ -551,6 +607,7 @@
       const base = imageToCanvas(img, 960);
       S.editor.base = base;
       S.editor.spots = [];
+      S.editor.purpose = null;        // v1.0.3: pick difficulty, then「自分で遊ぶ」or「出題用に作る」
       S.editor.mode = 'auto';
       S.editor.seed = Math.floor(Math.random() * 1e9);
       $('#createEmpty').classList.add('hidden');
@@ -558,7 +615,9 @@
       $('#createModeSeg').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'auto'));
       $('#typeChips').querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.type === S.editor.type));
       $('#titleInput').value = '';
-      runAutoSpots();
+      renderCreateDiffChips();
+      runAutoSpots();                 // keeps the auto editor ready behind「出題用に作る」
+      updateCreatePurpose();
       toast(t('toast.photosLocal'));
     } catch (e) {
       toast(t('create.readErr'));
@@ -566,17 +625,27 @@
   }
   function runAutoSpots() {
     const ed = S.editor;
-    ed.spots = window.AhaAnalyze.autoPick(ed.base, { count: 2, r: 0.075, strength: 0.7, seed: ed.seed });
+    const d = resolveDifficulty(ed.diff || 'normal');
+    ed.spots = window.AhaAnalyze.autoPick(ed.base, { count: diffCount(d, ed.seed), r: d.r, strength: d.strength, contrast: d.contrast, seed: ed.seed });
     updateCreateMode();
     drawEditor();
+  }
+  function updateCreatePurpose() {
+    const ed = S.editor;
+    const make = ed.purpose === 'make';
+    $('#makePane').classList.toggle('hidden', !make);
+    $('#btnFavCreate').classList.toggle('hidden', !make);
+    $('#btnPurposeMake').classList.toggle('active', make);
+    const manual = ed.mode === 'manual';
+    $('#createHint').textContent = t(make ? (manual ? 'create.manualHint' : 'create.autoHint') : 'create.purposeHint');
+    refreshCreateLabels();
   }
   function updateCreateMode() {
     const ed = S.editor;
     const manual = ed.mode === 'manual';
     $('#manualTools').classList.toggle('hidden', !manual);
     $('#autoTools').classList.toggle('hidden', manual);
-    $('#createHint').textContent = t(manual ? 'create.manualHint' : 'create.autoHint');
-    refreshCreateLabels();
+    updateCreatePurpose();
   }
   function typeColor(ty) {
     return { hue: '#ff5a7a', vanish: '#8f8bb0', grow: '#10b3a3', rotate: '#7a5cff', blur: '#9a95c2', bright: '#ffb400' }[ty] || '#ff7a3d';
@@ -588,6 +657,7 @@
     cv.width = ed.base.width; cv.height = ed.base.height;
     const ctx = cv.getContext('2d');
     ctx.drawImage(ed.base, 0, 0);
+    if (ed.purpose !== 'make') return;     //「自分で遊ぶ」: the random spots stay hidden until play
     const W = cv.width, H = cv.height;
     ctx.lineWidth = Math.max(4, W * 0.006);
     ed.spots.forEach((sp, i) => {
@@ -609,7 +679,7 @@
   }
   function onEditorTap(ev) {
     const ed = S.editor;
-    if (!ed.base || ed.mode !== 'manual') return;
+    if (!ed.base || ed.mode !== 'manual' || ed.purpose !== 'make') return;
     const cv = $('#editCanvas');
     const r = cv.getBoundingClientRect();
     const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
@@ -644,7 +714,22 @@
     const ed = S.editor;
     if (!ed.spots.length) { toast(t('create.needSpots')); return; }
     const p = editorProblem();
-    S.play = { baseCanvas: p.baseCanvas, spots: p.spots, dur: 30, startDur: 30, speedIdx: 0, title: p.title, scene: null, photoImg: null, _fresh: true };
+    S.play = { baseCanvas: p.baseCanvas, spots: p.spots, dur: 30, startDur: 30, speedIdx: 0, title: p.title, scene: null, photoImg: null, seed: ed.seed, diffKey: ed.diff || 'normal', received: false, _fresh: true };
+    nav('play');
+  }
+  /* v1.0.3:「自分で遊ぶ（ランダムで作成）」 — random spots for the chosen difficulty;
+     the spots are NOT drawn in the editor so the player meets an unknown puzzle right away. */
+  function createPlayRandom() {
+    const ed = S.editor;
+    if (!ed.base) return;
+    const d = resolveDifficulty(ed.diff || 'normal');
+    const seed = Math.floor(Math.random() * 1e9);
+    const spots = window.AhaAnalyze.autoPick(ed.base, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed });
+    S.play = {
+      baseCanvas: ed.base, spots: stagger(spots), dur: 30, startDur: 30, speedIdx: 0,
+      title: t('create.title'), scene: null, photoImg: null, seed, diffKey: d.key, received: false, _fresh: true
+    };
+    window.Audio2.se('tap');
     nav('play');
   }
   async function editorToShare() {
@@ -705,6 +790,7 @@
     $('#playControlsReady').classList.remove('hidden');
     $('#playControlsDuring').classList.add('hidden');
     $('#playControlsDone').classList.add('hidden');
+    $('#clearActions').classList.add('hidden');
     $('#playMsg').textContent = t('play.watch');
     $('#playBar').style.width = '0%';
     $('#playProgressLabel').textContent = t('play.progress') + ' 0%';
@@ -738,6 +824,7 @@
     $('#playControlsReady').classList.add('hidden');
     $('#playControlsDuring').classList.remove('hidden');
     $('#playControlsDone').classList.add('hidden');
+    $('#clearActions').classList.add('hidden');
     $('#playMsg').textContent = t('play.msgRunning');
     $('#playBar').style.width = '0%';
     $('#playProgressLabel').textContent = t('play.progress') + ' 0%';
@@ -859,6 +946,7 @@
     $('#playControlsReady').classList.add('hidden');
     $('#playControlsDuring').classList.add('hidden');
     $('#playControlsDone').classList.remove('hidden');
+    $('#clearActions').classList.remove('hidden');
     const res = $('#playResult');
     res.classList.remove('hidden');
     res.innerHTML = '<h3>' + escapeHtml(t(revealed ? 'play.resultTitleReveal' : 'play.resultTitle')) + '</h3>' +
@@ -945,9 +1033,36 @@
     $('#playControlsReady').classList.remove('hidden');
     $('#playControlsDuring').classList.add('hidden');
     $('#playControlsDone').classList.add('hidden');
+    $('#clearActions').classList.add('hidden');
     $('#playMsg').textContent = t('play.watch');
     $('#playBar').style.width = '0%';
     $('#playProgressLabel').textContent = t('play.progress') + ' 0%';
+  }
+  /* v1.0.3: 「場所を変えてもう一問」 — same photo & same difficulty, a NEW random seed:
+     the spots are rebuilt (guaranteed to differ from the previous ones) and the run starts at once. */
+  function newPuzzleSameSource() {
+    const P = S.play; if (!P || !P.baseCanvas) return;
+    const d = resolveDifficulty(P.diffKey || 'normal');
+    const oldSig = spotsSig(P.spots);
+    let seed = Math.floor(Math.random() * 1e9);
+    if (seed === P.seed) seed = (seed + 7919) % 1e9;
+    let spots = null;
+    for (let tries = 0; tries < 12; tries++) {
+      spots = window.AhaAnalyze.autoPick(P.baseCanvas, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed });
+      if (spotsSig(spots) !== oldSig) break;
+      seed = (seed + 104729) % 1e9;
+    }
+    const prevDur = Math.max(5, Math.min(60, P.startDur || 30));
+    P.seed = seed; P.diffKey = d.key;
+    P.spots = stagger(spots);
+    P._fresh = true;
+    enterPlay();          // rebuilds the stage + patches for the new spots
+    startRun(prevDur);    // straight into the run — no extra tap needed
+    refreshPlayLabels();
+  }
+  /* v1.0.3: bottom 「戻る」 — back to the previous screen (gallery / home / library …) */
+  function clearBack() {
+    goBack();
   }
 
   /* ---------- SHARE ---------- */
@@ -1084,7 +1199,7 @@
     $('#receiveMsg').textContent = '';
   }
 
-  /* ---------- VIDEO ---------- */
+  /* ---------- VIDEO (v1.0.3: 3 real moving samples + gradual/sudden difficulty rules) ---------- */
   let videoRaf = 0;
   let videoToastTimer = 0;
   function stopVideoLoop() { if (videoRaf) { cancelAnimationFrame(videoRaf); videoRaf = 0; } }
@@ -1114,17 +1229,181 @@
     $('#videoPick').classList.remove('hidden');
     $('#videoPlayControls').classList.add('hidden');
     $('#videoPickControls').classList.remove('hidden');
+    renderVideoSamples();
+    renderVideoDiffChips();
+  }
+  function renderVideoSamples() {
+    const grid = $('#videoSampleGrid'); if (!grid) return;
+    grid.innerHTML = '';
+    VIDEO_SAMPLES.forEach(vs => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'scene-card video-card';
+      card.dataset.video = vs.id;
+      card.innerHTML = '<img alt="" src="' + vs.thumb + '"><div class="sc-name">' + escapeHtml(t(vs.key)) +
+        '<span class="sc-sub">' + escapeHtml(t('video.sampleSub')) + '</span></div><span class="vc-play" aria-hidden="true">▶</span>';
+      card.addEventListener('click', async () => {
+        window.Audio2.se('tap');
+        try { await setupVideo(vs.src, { sampleId: vs.id, title: t(vs.key) }); }
+        catch (e) { toast(t('video.readErr')); }
+      });
+      grid.appendChild(card);
+    });
+  }
+  function renderVideoDiffChips() {
+    const order = difficultyOrder();
+    if (order.indexOf(S.videoDiff) < 0 && order.length) S.videoDiff = order[0];
+    const html = order.map(k => {
+      const p = DIFFICULTY_PROFILES[k];
+      return '<button type="button" class="chip' + (k === S.videoDiff ? ' active' : '') + '" data-vdiff="' + escapeHtml(k) + '">' + escapeHtml(t(p.labelKey || k)) + '</button>';
+    }).join('');
+    ['#videoDiffChips', '#videoStageDiffChips'].forEach(sel => {
+      const box = $(sel); if (!box) return;
+      box.innerHTML = html;
+      box.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setVideoDiff(c.dataset.vdiff)));
+    });
+    const ruleKey = 'video.rule' + capFirst(S.videoDiff);
+    ['#videoRule', '#videoStageRule'].forEach(sel => { const el = $(sel); if (el) el.textContent = t(ruleKey); });
+  }
+  function setVideoDiff(k) {
+    window.Audio2.se('tap');
+    S.videoDiff = k;
+    renderVideoDiffChips();
+    const V = S.video;
+    if (V && V.el && (V.phase === 'pick' || V.phase === 'ready')) {
+      V.diffKey = k;
+      V.seed = Math.floor(Math.random() * 1e9);
+      planVideoSpots(V);
+      V.phase = V.spots.length ? 'ready' : 'pick';
+      refreshVideoLabels();
+    }
+  }
+  function videoSpotRadius(d) { return Math.max(0.07, d.r); }   // 0.128 / 0.100 / 0.076 per difficulty
+  /* Choose `count` moving spots from the sampled motion map (grid of 12 x 7 cells) */
+  function pickVideoPositions(V, count, seed) {
+    const rng = window.AhaAnalyze.mulberry32(((seed >>> 0) || 1));
+    const cols = 12, rows = 7;
+    const mot = V.motion;
+    const cells = [];
+    for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
+      const m = mot ? mot[gy * cols + gx] : 0.5;
+      const cx = (gx + 0.5) / cols, cy = (gy + 0.5) / rows;
+      const center = 1 - Math.min(1, Math.hypot(cx - 0.5, (cy - 0.5) * 0.8) / 0.62);
+      const border = (gx === 0 || gx === cols - 1 || gy === 0 || gy === rows - 1) ? 0.18 : 0;
+      cells.push({ gx, gy, score: m * 0.72 + center * 0.22 - border + rng() * 0.12 });
+    }
+    cells.sort((a, b) => b.score - a.score);
+    const picked = [];
+    for (const c of cells) {
+      if (picked.length >= count) break;
+      let ok = true;
+      for (const p of picked) if (Math.hypot(c.gx - p.gx, (c.gy - p.gy) * 1.25) < 3.2) { ok = false; break; }
+      if (ok) picked.push(c);
+    }
+    while (picked.length < count) picked.push({ gx: 2 + Math.floor(rng() * (cols - 4)), gy: 2 + Math.floor(rng() * (rows - 4)) });
+    return picked.map(c => ({
+      x: +Math.min(0.90, Math.max(0.10, (c.gx + 0.5) / cols + (rng() - 0.5) * 0.04)).toFixed(4),
+      y: +Math.min(0.88, Math.max(0.12, (c.gy + 0.5) / rows + (rng() - 0.5) * 0.05)).toFixed(4)
+    }));
+  }
+  /* Spot plan for the current difficulty:
+       easy   : gradual x1
+       normal : gradual x1 + sudden x1
+       hard   : gradual x1 + sudden x1 + (gradual or sudden, random) x1 */
+  function planVideoSpots(V) {
+    const d = resolveDifficulty(V.diffKey || S.videoDiff);
+    const kinds = videoPlanKinds(d.key, V.seed);
+    const r = videoSpotRadius(d);
+    const pos = pickVideoPositions(V, kinds.length, V.seed);
+    const rng = window.AhaAnalyze.mulberry32(((V.seed >>> 0) ^ 0xabc983) >>> 0);
+    V.spots = pos.map((p, i) => {
+      const kind = kinds[i];
+      const sp = { x: p.x, y: p.y, r, kind, found: false, start: 0 };
+      if (kind === 'sudden') {
+        sp.at = +(0.42 + rng() * 0.18).toFixed(3);     // switch point: 42%–60% of the run
+        sp.effect = ['freeze', 'tint', 'dark', 'bright'][Math.floor(rng() * 4)];
+      } else if (kinds.filter(k => k === 'gradual').length > 1) {
+        sp.start = +(Math.min(0.2, i * 0.12)).toFixed(2);
+      }
+      return sp;
+    });
+    V.planKinds = kinds;
+  }
+  /* Sample 4 frames of the video (small canvas) and build a coarse motion map (12 x 7). */
+  async function analyzeVideoMotion(el) {
+    const cols = 12, rows = 7, gw = cols * 8, gh = rows * 8;
+    const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    const dur = (isFinite(el.duration) && el.duration > 0.2) ? el.duration : 8;
+    const stamps = [0.02, 0.25, 0.5, 0.75].map(u => Math.min(Math.max(0, dur - 0.08), dur * u));
+    const frames = [];
+    for (const t of stamps) {
+      await new Promise((res) => {
+        let done = false;
+        const fin = () => { if (!done) { done = true; res(); } };
+        el.addEventListener('seeked', fin, { once: true });
+        setTimeout(fin, 700);
+        try { el.currentTime = t; } catch (e) { fin(); }
+      });
+      if (!el.videoWidth) continue;
+      try { cx.drawImage(el, 0, 0, gw, gh); frames.push(cx.getImageData(0, 0, gw, gh).data); } catch (e) { }
+    }
+    try { el.currentTime = 0; } catch (e) { }
+    if (frames.length < 2) return null;
+    const diff = new Float32Array(gw * gh);
+    for (let f = 1; f < frames.length; f++) {
+      const a = frames[f - 1], b = frames[f];
+      for (let i = 0, p = 0; i < gw * gh; i++, p += 4) {
+        diff[i] += Math.abs(a[p] - b[p]) + Math.abs(a[p + 1] - b[p + 1]) + Math.abs(a[p + 2] - b[p + 2]);
+      }
+    }
+    const mot = new Float32Array(cols * rows);
+    let max = 1e-6;
+    for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
+      let s = 0;
+      for (let y = gy * 8; y < gy * 8 + 8; y++) for (let x = gx * 8; x < gx * 8 + 8; x++) s += diff[y * gw + x];
+      mot[gy * cols + gx] = s / 64;
+      if (mot[gy * cols + gx] > max) max = mot[gy * cols + gx];
+    }
+    for (let i = 0; i < mot.length; i++) mot[i] = mot[i] / max;
+    return mot;
   }
   function refreshVideoLabels() {
-    if (!S.video) return;
-    const V = S.video;
+    const V = S.video; if (!V) return;
     const msgKey = V.phase === 'pick' ? 'video.msgPick' : V.phase === 'ready' ? 'video.msgReady' : V.phase === 'playing' ? 'video.msgPlaying' : V.phase === 'found' ? 'video.msgFound' : 'video.msgReveal';
     $('#videoMsg').textContent = t(msgKey);
+    const pips = $('#videoPips');
+    if (pips) pips.innerHTML = V.spots.map(sp => '<i class="pip' + (sp.found ? ' found' : '') + '"></i>').join('');
+    const picking = V.phase === 'pick' || V.phase === 'ready';
+    $('#videoStageDiff').classList.toggle('hidden', !picking);
+    $('#videoStageRule').classList.toggle('hidden', !picking);
+    renderVideoAnswer();
     refreshFavButtons();
   }
-  async function setupVideo(src) {
-    const V = S.video = { el: $('#videoEl'), canvas: $('#videoCanvas'), src, W: 480, H: 270, spots: [], phase: 'pick', snap: null, patch: null, t0: 0, q: 0, dur: 10, reveal: false, soundBlocked: false };
-    const el = V.el;
+  /* Answer panel: one row per spot with its change kind (じわじわ変化 / 急に変化) in all 20 languages */
+  function renderVideoAnswer() {
+    const box = $('#videoAnswer'); if (!box) return;
+    const V = S.video;
+    const show = !!(V && (V.phase === 'found' || V.phase === 'reveal'));
+    box.classList.toggle('hidden', !show);
+    if (!show) return;
+    $('#videoAnswerTitle').textContent = t('video.answerTitle');
+    $('#videoAnswerList').innerHTML = V.spots.map((sp, i) => {
+      const kind = sp.kind === 'sudden' ? 'sudden' : 'gradual';
+      return '<li class="va-row" data-kind="' + kind + '"><span class="va-num">' + (i + 1) + '</span>' +
+        '<span class="va-txt"><b>' + escapeHtml(t(kind === 'sudden' ? 'video.kindSudden' : 'video.kindGradual')) + '</b>' +
+        '<small>' + escapeHtml(t(kind === 'sudden' ? 'video.kindSuddenDesc' : 'video.kindGradualDesc')) + '</small></span></li>';
+    }).join('');
+  }
+  async function setupVideo(src, opts) {
+    const o = opts || {};
+    const el = $('#videoEl');
+    const seed = Math.floor(Math.random() * 1e9);
+    const V = S.video = {
+      el, canvas: $('#videoCanvas'), src, W: 640, H: 360, spots: [], phase: 'pick', snap: null, patches: [],
+      t0: 0, q: 0, dur: 10, reveal: false, soundBlocked: false, diffKey: S.videoDiff, seed, motion: null,
+      planKinds: [], sampleId: o.sampleId || null, title: o.title || t('video.title'), videoDur: 8, _busy: true
+    };
     window.Audio2.release();
     el.classList.remove('hidden');
     el.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
@@ -1135,22 +1414,31 @@
       el.addEventListener('error', err, { once: true });
       el.src = src; el.load();
     }).catch(() => { throw new Error('video'); });
-    const vw = el.videoWidth || 480, vh = el.videoHeight || 270;
+    try { el.pause(); } catch (e) { }
+    const vw = el.videoWidth || 960, vh = el.videoHeight || 540;
     const k = Math.min(1, 640 / vw);
     V.W = Math.round(vw * k); V.H = Math.round(vh * k);
+    V.videoDur = (isFinite(el.duration) && el.duration > 0.2) ? el.duration : 8;
     V.canvas.width = V.W; V.canvas.height = V.H;
+    V.motion = await analyzeVideoMotion(el);
+    planVideoSpots(V);
+    V.phase = V.spots.length ? 'ready' : 'pick';
+    V._busy = false;
     $('#videoPick').classList.add('hidden');
     $('#videoStage').classList.remove('hidden');
     $('#videoPickControls').classList.remove('hidden');
     $('#videoPlayControls').classList.add('hidden');
+    renderVideoDiffChips();
     refreshVideoLabels();
     stopVideoLoop();
     videoRaf = requestAnimationFrame(videoLoop);
   }
   function videoAutoSpot() {
-    const V = S.video; if (!V) return;
-    V.spots = [{ x: 0.5, y: 0.52, r: 0.12, t: 'freeze', s: 0.8, start: 0 }];
-    V.phase = 'ready'; refreshVideoLabels();
+    const V = S.video; if (!V || V._busy) return;
+    V.seed = Math.floor(Math.random() * 1e9);
+    planVideoSpots(V);
+    V.phase = 'ready';
+    refreshVideoLabels();
   }
   function videoTap(ev) {
     const V = S.video; if (!V || S.screen !== 'video') return;
@@ -1158,33 +1446,70 @@
     const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
     if (V.phase === 'pick' || V.phase === 'ready') {
       if (x < 0 || x > 1 || y < 0 || y > 1) return;
-      V.spots = [{ x: +x.toFixed(4), y: +y.toFixed(4), r: 0.12, t: 'freeze', s: 0.8, start: 0 }];
+      const W = V.W, H = V.H;
+      let near = -1, nearD = 1e9;
+      V.spots.forEach((sp, i) => { const d = Math.hypot((x - sp.x) * W, (y - sp.y) * H); if (d < nearD) { nearD = d; near = i; } });
+      if (V.spots.length && near >= 0 && nearD <= Math.max(V.spots[near].r * W * 1.6, W * 0.06)) {
+        V.spots[near].x = +x.toFixed(4); V.spots[near].y = +y.toFixed(4);       // drag a spot to a new place
+      } else if (V.spots.length >= videoPlanKinds(V.diffKey, V.seed).length) {
+        if (near >= 0) { V.spots[near].x = +x.toFixed(4); V.spots[near].y = +y.toFixed(4); }
+      } else {
+        const kinds = videoPlanKinds(V.diffKey, V.seed);
+        const d = resolveDifficulty(V.diffKey);
+        const kind = kinds[V.spots.length] || 'gradual';
+        const sp = { x: +x.toFixed(4), y: +y.toFixed(4), r: videoSpotRadius(d), kind, found: false, start: 0 };
+        if (kind === 'sudden') { sp.at = 0.5; sp.effect = 'freeze'; }
+        V.spots.push(sp);
+      }
       V.phase = 'ready'; window.Audio2.se('tap'); refreshVideoLabels();
     } else if (V.phase === 'playing') {
-      const sp = V.spots[0];
       const W = V.W, H = V.H;
-      const d = Math.hypot((x - sp.x) * W, (y - sp.y) * H);
-      if (d <= sp.r * W * 1.15) {
-        V.phase = 'found'; window.Audio2.se('found'); window.Audio2.vibrate(30);
-        pauseVideoForResult();
+      let hit = null, best = 1e9;
+      V.spots.forEach(sp => {
+        if (sp.found) return;
+        const d = Math.hypot((x - sp.x) * W, (y - sp.y) * H);
+        if (d <= Math.max(sp.r * W * 1.18, 0.045 * W) && d < best) { best = d; hit = sp; }
+      });
+      if (hit) {
+        hit.found = true;
+        window.Audio2.se('found'); window.Audio2.vibrate(30);
         showBurst($('#videoToast'), t('video.msgFound'));
-        $('#videoPlayControls').classList.remove('hidden');
+        if (V.spots.every(sp => sp.found)) {
+          V.phase = 'found';
+          pauseVideoForResult();
+          $('#videoPlayControls').classList.remove('hidden');
+        }
         refreshVideoLabels();
       } else {
         window.Audio2.se('wrong');
       }
     }
   }
+  function videoPatchOpts(sp) {
+    if (sp.kind !== 'sudden') return null;
+    switch (sp.effect) {
+      case 'tint': return { tint: [255, 205, 90, 0.45] };
+      case 'dark': return { gain: 0.45 };
+      case 'bright': return { gain: 1.6 };
+      default: return null;   // freeze (frozen frame pops in)
+    }
+  }
+  function buildVideoPatches(V, snap) {
+    V.patches = V.spots.map(sp => {
+      const p = window.AhaRender.buildSnapshotPatch(snap, sp, videoPatchOpts(sp));
+      p.kind = sp.kind; p.at = sp.at == null ? 0.5 : sp.at; p.start = sp.start || 0;
+      return p;
+    });
+  }
   async function videoStart() {
-    const V = S.video; if (!V || !V.spots.length) return;
+    const V = S.video; if (!V || !V.spots.length || V._busy) return;
     const el = V.el;
     try { el.currentTime = 0; } catch (e) { }
-    // snapshot of current frame
     const snap = document.createElement('canvas'); snap.width = V.W; snap.height = V.H;
     const sctx = snap.getContext('2d');
     if (el.readyState >= 2) sctx.drawImage(el, 0, 0, V.W, V.H);
     V.snap = snap;
-    V.patch = window.AhaRender.buildSnapshotPatch(snap, V.spots[0]);
+    buildVideoPatches(V, snap);
     V.phase = 'playing'; V.t0 = performance.now(); V.q = 0; V.reveal = false; V.soundBlocked = false;
     // Video Aha: auto-pause BGM and play the video with its own sound.
     // el.play() is called synchronously inside the tap gesture so iOS allows sound.
@@ -1204,37 +1529,80 @@
     setVideoSoundUI();
     refreshVideoLabels();
   }
+  function vRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function vNumberBadge(ctx, x, y, r, col, txt) {
+    const rr = Math.max(11, r);
+    ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 ' + Math.max(14, Math.round(rr * 1.3)) + 'px system-ui,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x, y + 1);
+  }
+  function vKindTag(ctx, x, y, txt, col) {
+    const W = ctx.canvas.width;
+    const fs = Math.max(13, Math.round(W * 0.027));
+    ctx.font = '900 ' + fs + 'px system-ui,sans-serif';
+    const tw = ctx.measureText(txt).width;
+    const pw = tw + fs * 1.1, ph = fs * 1.55;
+    let px = x - pw / 2; if (px < 4) px = 4; if (px + pw > W - 4) px = W - 4 - pw;
+    let py = y - ph; if (py < 4) py = y + 8;
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    vRoundRect(ctx, px, py, pw, ph, ph / 2); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 2; vRoundRect(ctx, px, py, pw, ph, ph / 2); ctx.stroke();
+    ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, px + pw / 2, py + ph / 2 + 1);
+  }
   function videoLoop(now) {
     const V = S.video; if (!V || S.screen !== 'video') { videoRaf = 0; return; }
     const ctx = V.canvas.getContext('2d');
     const el = V.el;
     if (el.readyState >= 2) ctx.drawImage(el, 0, 0, V.W, V.H);
     else { ctx.fillStyle = '#17142e'; ctx.fillRect(0, 0, V.W, V.H); }
-    const sp = V.spots[0];
-    if (sp) {
-      if ((V.phase === 'playing' || V.phase === 'found' || V.phase === 'reveal') && V.patch) {
-        if (V.phase === 'playing') {
-          V.q = Math.min(1, (now - V.t0) / (V.dur * 1000));
+    if (V.phase === 'playing' || V.phase === 'found' || V.phase === 'reveal') {
+      if (V.phase === 'playing') V.q = Math.min(1, (now - V.t0) / (V.dur * 1000));
+      V.patches.forEach(p => {
+        let a;
+        if (p.kind === 'sudden') a = (V.q >= p.at) ? 1 : 0;
+        else {
+          const local = p.start >= 1 ? 1 : Math.max(0, Math.min(1, (V.q - p.start) / (1 - p.start)));
+          a = window.AhaRender.ease(local);
         }
-        const a = window.AhaRender.ease(V.q);
+        if (a <= 0.001) return;
         ctx.globalAlpha = a;
-        ctx.drawImage(V.patch.canvas, V.patch.x, V.patch.y);
+        ctx.drawImage(p.canvas, p.x, p.y);
         ctx.globalAlpha = 1;
-      }
+      });
+    }
+    const showNumbers = V.spots.length > 1;
+    V.spots.forEach((sp, i) => {
       const cx = sp.x * V.W, cy = sp.y * V.H, rr = sp.r * V.W;
+      const sudden = sp.kind === 'sudden';
+      const col = sudden ? '#ff3d7f' : '#ffb400';
+      const kindLabel = t(sudden ? 'video.kindSudden' : 'video.kindGradual');
       if (V.phase === 'pick' || V.phase === 'ready') {
         ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 5; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, rr * 0.94, 0, Math.PI * 2);
-        ctx.strokeStyle = '#ffb400'; ctx.lineWidth = 4; ctx.setLineDash([12, 10]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.setLineDash(sudden ? [7, 8] : [13, 10]); ctx.stroke(); ctx.setLineDash([]);
+        if (showNumbers) vNumberBadge(ctx, cx + rr * 0.72, cy - rr * 0.72, rr * 0.3, col, String(i + 1));
+        vKindTag(ctx, cx, cy - rr - 10, (showNumbers ? (i + 1) + '. ' : '') + kindLabel, col);
       } else if (V.phase === 'found' || V.phase === 'reveal') {
-        const pulse = 1.1 + 0.1 * Math.sin(now / 160);
+        const pulse = 1.06 + 0.06 * Math.sin(now / 160);
         ctx.beginPath(); ctx.arc(cx, cy, rr * pulse, 0, Math.PI * 2);
-        ctx.strokeStyle = '#ffb400'; ctx.lineWidth = 7; ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, rr * pulse, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 3; ctx.stroke();
+        if (showNumbers) vNumberBadge(ctx, cx + rr * 0.72, cy - rr * 0.72, rr * 0.3, col, String(i + 1));
+        vKindTag(ctx, cx, cy - rr * pulse - 10, (showNumbers ? (i + 1) + '. ' : '') + kindLabel, col);
       }
-    }
+    });
     videoRaf = requestAnimationFrame(videoLoop);
   }
 
@@ -1534,6 +1902,17 @@
     // create
     $('#filePhoto').addEventListener('change', onCreateFile);
     $('#filePhoto2').addEventListener('change', onCreateFile);
+    $('#btnPurposePlay').addEventListener('click', createPlayRandom);
+    $('#btnPurposeMake').addEventListener('click', () => {
+      const ed = S.editor; if (!ed.base) return;
+      window.Audio2.se('tap');
+      if (ed.purpose !== 'make') {
+        ed.purpose = 'make';
+        if (ed.mode === 'manual') ed.spots = [];
+        else { ed.seed = Math.floor(Math.random() * 1e9); runAutoSpots(); }
+      }
+      updateCreateMode(); drawEditor();
+    });
     $$('#createModeSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
       const mode = b.dataset.mode;
       if (S.editor.mode === mode) return;
@@ -1579,8 +1958,9 @@
       P.hint = true; showHintDir(P); $('#playMsg').textContent = t('play.hintOn'); window.Audio2.se('tap');
     });
     $('#btnReveal').addEventListener('click', () => { window.Audio2.se('tap'); finishClear(true); });
-    $('#btnPlayAgain').addEventListener('click', () => { window.Audio2.se('tap'); resetPlay(); });
-    $('#btnReviewAgain').addEventListener('click', () => { window.Audio2.se('tap'); resetPlay(); });
+    $('#btnClearNew').addEventListener('click', () => { window.Audio2.se('tap'); newPuzzleSameSource(); });
+    $('#btnClearSame').addEventListener('click', () => { window.Audio2.se('tap'); resetPlay(); });
+    $('#btnClearBack').addEventListener('click', () => { window.Audio2.se('tap'); clearBack(); });
     $('#btnPlayShare2').addEventListener('click', async () => { window.Audio2.se('tap'); openShare(await buildProblemFromPlay()); });
     $$('#cmpViewSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
       const P = S.play; if (!P) return;
@@ -1646,10 +2026,6 @@
     $('#btnExportStart').addEventListener('click', () => { window.Audio2.se('tap'); startExport(); });
 
     // video
-    $('#btnVideoDemo').addEventListener('click', async () => {
-      window.Audio2.se('tap');
-      try { await setupVideo('assets/samples/demo-video.webm'); } catch (e) { toast(t('video.readErr')); }
-    });
     $('#fileVideo').addEventListener('change', async ev => {
       const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
       if (!f) return;
@@ -1667,6 +2043,7 @@
       V.phase = 'ready'; V.q = 0; V.reveal = false; V.soundBlocked = false;
       try { V.el.pause(); V.el.currentTime = 0; } catch (e) { }
       V.el.muted = true;
+      V.spots.forEach(sp => { sp.found = false; });
       $('#videoPlayControls').classList.add('hidden');
       $('#videoPickControls').classList.remove('hidden');
       setVideoSoundUI();
@@ -1714,7 +2091,7 @@
   window.__AHA_TEST__ = {
     screen: () => S.screen,
     playSpots: () => S.play ? S.play.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, s: s.s, c: s.c, found: !!s.found })) : null,
-    playInfo: () => S.play ? { phase: S.play.phase, q: S.play.q, title: S.play.title, scene: S.play.scene, dur: S.play.dur, startDur: S.play.startDur, speedIdx: S.play.speedIdx, ladderVisible: !$('#playLadder').classList.contains('hidden'), fasterLabel: $('#btnPlayFaster').textContent, seed: S.play.seed, diffKey: S.play.diffKey, received: !!S.play.received, hintDir: S.play.hintDir || null, hintVisible: !$('#playHintDir').classList.contains('hidden'), reviewVisible: !$('#answerReview').classList.contains('hidden'), cmpView: S.play.cmpView || 'side', cmpBoxes: S.play.cmpBoxes !== false, reviewAgainLabel: $('#btnReviewAgain').textContent } : null,
+    playInfo: () => S.play ? { phase: S.play.phase, q: S.play.q, title: S.play.title, scene: S.play.scene, dur: S.play.dur, startDur: S.play.startDur, speedIdx: S.play.speedIdx, ladderVisible: !$('#playLadder').classList.contains('hidden'), fasterLabel: $('#btnPlayFaster').textContent, seed: S.play.seed, diffKey: S.play.diffKey, received: !!S.play.received, hintDir: S.play.hintDir || null, hintVisible: !$('#playHintDir').classList.contains('hidden'), reviewVisible: !$('#answerReview').classList.contains('hidden'), cmpView: S.play.cmpView || 'side', cmpBoxes: S.play.cmpBoxes !== false, clearVisible: !$('#clearActions').classList.contains('hidden'), clearLabels: { new: $('#btnClearNew').textContent, same: $('#btnClearSame').textContent, back: $('#btnClearBack').textContent }, shareVisible: !$('#playControlsDone').classList.contains('hidden'), shareLabel: $('#btnPlayShare2').textContent } : null,
     hintText: () => ($('#playHintDir') || {}).textContent || '',
     hintHalf: (spots) => window.AhaAnalyze.directionHint(spots),
     comparisonInfo: () => {
@@ -1759,10 +2136,25 @@
       return +(sum / n / 3).toFixed(3);
     },
     editorSpots: () => S.editor.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, c: s.c })),
+    editorDiff: () => { const ed = S.editor; if (!ed.base) return null; const c = document.getElementById('editCanvas'); if (!c.width) return null; const b = document.createElement('canvas'); b.width = c.width; b.height = c.height; b.getContext('2d').drawImage(ed.base, 0, 0); const ad = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const bd = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let n = 0; for (let i = 0; i < ad.length; i += 16) { if (Math.abs(ad[i] - bd[i]) + Math.abs(ad[i + 1] - bd[i + 1]) + Math.abs(ad[i + 2] - bd[i + 2]) > 12) n++; } return n; },
+    createInfo: () => ({ purpose: S.editor.purpose, diff: S.editor.diff, mode: S.editor.mode, makePaneVisible: !$('#makePane').classList.contains('hidden'), purposePlayLabel: $('#btnPurposePlay b').textContent, purposePlayDesc: $('#btnPurposePlay small').textContent, purposeMakeLabel: $('#btnPurposeMake b').textContent, purposeMakeDesc: $('#btnPurposeMake small').textContent, rule: $('#createDiffRule').textContent, hint: $('#createHint').textContent, favVisible: !$('#btnFavCreate').classList.contains('hidden'), diffChips: Array.from(document.querySelectorAll('#createDiffChips .chip')).map(c => c.dataset.cdiff) }),
     shareCode: () => S.shareCode,
-    videoInfo: () => S.video ? { phase: S.video.phase, W: S.video.W, H: S.video.H, spots: S.video.spots, q: S.video.q, muted: S.video.el.muted, paused: S.video.el.paused, volume: S.video.el.volume, soundBlocked: !!S.video.soundBlocked } : null,
+    videoInfo: () => S.video ? { phase: S.video.phase, W: S.video.W, H: S.video.H, spots: S.video.spots.map(sp => ({ x: sp.x, y: sp.y, r: sp.r, kind: sp.kind, at: sp.at == null ? null : sp.at, effect: sp.effect || null, found: !!sp.found, start: sp.start || 0 })), q: S.video.q, muted: S.video.el.muted, paused: S.video.el.paused, volume: S.video.el.volume, soundBlocked: !!S.video.soundBlocked, diffKey: S.video.diffKey, seed: S.video.seed, src: S.video.src, sampleId: S.video.sampleId, videoDur: S.video.videoDur, motion: !!S.video.motion, patches: S.video.patches.length, answerVisible: !$('#videoAnswer').classList.contains('hidden'), answerTitle: $('#videoAnswerTitle').textContent, answerRows: Array.from(document.querySelectorAll('#videoAnswerList .va-row')).map(r => ({ kind: r.dataset.kind, label: r.querySelector('b').textContent, desc: r.querySelector('small').textContent })), ruleText: $('#videoStageRule').textContent, pickRuleText: $('#videoRule').textContent, diffChipsVisible: !$('#videoStageDiff').classList.contains('hidden'), pips: $('#videoPips').querySelectorAll('.pip').length, foundPips: $('#videoPips').querySelectorAll('.pip.found').length } : null,
     audioInfo: () => window.Audio2.state(),
     audioConfig: () => window.Audio2.config(),
+    videoSamples: () => VIDEO_SAMPLES.map(v => ({ id: v.id, src: v.src, thumb: v.thumb, key: v.key })),
+    videoPlan: (diffKey, seed) => videoPlanKinds(diffKey, seed),
+    videoSeekQ: (q) => { const V = S.video; if (V) V.t0 = performance.now() - Math.max(0, Math.min(1, q)) * V.dur * 1000; },
+    videoAlphas: () => {
+      const V = S.video; if (!V) return null;
+      const q = V.phase === 'playing' ? Math.min(1, Math.max(0, (performance.now() - V.t0) / (V.dur * 1000))) : V.q;
+      return V.patches.map(p => {
+        let a;
+        if (p.kind === 'sudden') a = (q >= p.at) ? 1 : 0;
+        else { const local = p.start >= 1 ? 1 : Math.max(0, Math.min(1, (q - p.start) / (1 - p.start))); a = window.AhaRender.ease(local); }
+        return { kind: p.kind, at: p.at, alpha: +a.toFixed(4) };
+      });
+    },
     battleInfo: () => S.battle ? { phase: S.battle.phase, turn: S.battle.turn, p1: S.battle.p1, p2: S.battle.p2, spots: S.battle.spots.map(s => ({ x: s.x, y: s.y, r: s.r })) } : null,
     isPro: () => !!window.Settings.get().pro,
     exportInfo: () => ({ busy: EX.busy, url: EX.url || '', size: EX.lastSize || 0, sec: EX.sec, watermarked: EX.lastWatermark !== false }),

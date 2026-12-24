@@ -161,8 +161,14 @@
     return { canvas: patch, x: x0, y: y0, cx, cy, rr, start: spot.start || 0 };
   }
 
-  /* Masked snapshot patch for video-freeze mode */
-  function buildSnapshotPatch(snapCanvas, spot) {
+  /* Masked snapshot patch for video Aha spots.
+     opts (optional, used by sudden changes):
+       gain: brightness multiplier (e.g. 0.55 = darker, 1.45 = brighter)
+       tint: [r, g, b, alpha] colour wash mixed into the frozen frame */
+  function buildSnapshotPatch(snapCanvas, spot, opts) {
+    const o = opts || {};
+    const gain = o.gain == null ? 1 : o.gain;
+    const tint = o.tint || null;
     const W = snapCanvas.width, H = snapCanvas.height;
     const cx = spot.x * W, cy = spot.y * H, rr = Math.max(6, spot.r * W);
     const pad = Math.ceil(rr * 1.05);
@@ -181,7 +187,16 @@
         if (dist <= rr * 0.78) a = 1;
         else if (dist >= rr) a = 0;
         else { const u = (rr - dist) / (rr * 0.22); a = u * u * (3 - 2 * u); }
-        d[(py * bw + px) * 4 + 3] = Math.round(a * d[(py * bw + px) * 4 + 3]);
+        const i = (py * bw + px) * 4;
+        d[i + 3] = Math.round(a * d[i + 3]);
+        if (a > 0 && (gain !== 1 || tint)) {
+          let r = d[i], g = d[i + 1], b = d[i + 2];
+          if (gain !== 1) { r *= gain; g *= gain; b *= gain; }
+          if (tint) { r = r * (1 - tint[3]) + tint[0] * tint[3]; g = g * (1 - tint[3]) + tint[1] * tint[3]; b = b * (1 - tint[3]) + tint[2] * tint[3]; }
+          d[i] = Math.max(0, Math.min(255, Math.round(r)));
+          d[i + 1] = Math.max(0, Math.min(255, Math.round(g)));
+          d[i + 2] = Math.max(0, Math.min(255, Math.round(b)));
+        }
       }
     }
     pctx.putImageData(img, 0, 0);

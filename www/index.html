@@ -105,43 +105,63 @@
       </div>
       <div id="createEditor" class="hidden">
         <div class="editor-top">
-          <div class="seg" id="createModeSeg">
-            <button data-mode="auto" class="seg-btn active" data-i18n="create.auto"></button>
-            <button data-mode="manual" class="seg-btn" data-i18n="create.manual"></button>
-          </div>
           <label class="chip" for="filePhoto2" data-i18n="create.changePhoto"></label>
           <input id="filePhoto2" type="file" accept="image/*" hidden>
           <button id="btnFavCreate" class="chip fav-chip" aria-label="favorite">☆</button>
         </div>
         <div class="canvas-wrap"><canvas id="editCanvas"></canvas></div>
+        <!-- v1.0.3: pick a difficulty, then choose clearly between「自分で遊ぶ」and「出題用に作る」 -->
+        <div class="diff-row create-diff-row">
+          <span class="lbl" data-i18n="gallery.diff"></span>
+          <div class="chips" id="createDiffChips"></div>
+        </div>
+        <p id="createDiffRule" class="hint center"></p>
+        <div id="createPurpose" class="purpose-row">
+          <button type="button" id="btnPurposePlay" class="purpose-btn play">
+            <span class="pp-ico" aria-hidden="true">🎮</span>
+            <span class="pp-txt"><b data-i18n="create.purposePlay"></b><small data-i18n="create.purposePlayDesc"></small></span>
+          </button>
+          <button type="button" id="btnPurposeMake" class="purpose-btn make">
+            <span class="pp-ico" aria-hidden="true">✏️</span>
+            <span class="pp-txt"><b data-i18n="create.purposeMake"></b><small data-i18n="create.purposeMakeDesc"></small></span>
+          </button>
+        </div>
         <p id="createHint" class="hint center"></p>
-        <div id="manualTools">
-          <div class="tool-row">
-            <span class="lbl" data-i18n="create.type"></span>
-            <div class="chips" id="typeChips">
-              <button class="chip type-chip active" data-type="hue"><i class="tdot t-hue"></i><span data-i18n="type.hue"></span></button>
-              <button class="chip type-chip" data-type="vanish"><i class="tdot t-vanish"></i><span data-i18n="type.vanish"></span></button>
-              <button class="chip type-chip" data-type="grow"><i class="tdot t-grow"></i><span data-i18n="type.grow"></span></button>
-              <button class="chip type-chip" data-type="rotate"><i class="tdot t-rotate"></i><span data-i18n="type.rotate"></span></button>
-              <button class="chip type-chip" data-type="blur"><i class="tdot t-blur"></i><span data-i18n="type.blur"></span></button>
-              <button class="chip type-chip" data-type="bright"><i class="tdot t-bright"></i><span data-i18n="type.bright"></span></button>
+        <div id="makePane" class="hidden">
+          <div class="editor-top">
+            <div class="seg" id="createModeSeg">
+              <button data-mode="auto" class="seg-btn active" data-i18n="create.auto"></button>
+              <button data-mode="manual" class="seg-btn" data-i18n="create.manual"></button>
             </div>
           </div>
-          <div class="tool-row">
-            <span class="lbl" data-i18n="create.brush"></span>
-            <input type="range" id="brushRange" min="45" max="130" value="75">
-            <span id="spotCount" class="count-pill"></span>
-            <button id="btnUndoSpot" class="chip" data-i18n="common.undo"></button>
-            <button id="btnClearSpots" class="chip" data-i18n="common.clear"></button>
+          <div id="manualTools">
+            <div class="tool-row">
+              <span class="lbl" data-i18n="create.type"></span>
+              <div class="chips" id="typeChips">
+                <button class="chip type-chip active" data-type="hue"><i class="tdot t-hue"></i><span data-i18n="type.hue"></span></button>
+                <button class="chip type-chip" data-type="vanish"><i class="tdot t-vanish"></i><span data-i18n="type.vanish"></span></button>
+                <button class="chip type-chip" data-type="grow"><i class="tdot t-grow"></i><span data-i18n="type.grow"></span></button>
+                <button class="chip type-chip" data-type="rotate"><i class="tdot t-rotate"></i><span data-i18n="type.rotate"></span></button>
+                <button class="chip type-chip" data-type="blur"><i class="tdot t-blur"></i><span data-i18n="type.blur"></span></button>
+                <button class="chip type-chip" data-type="bright"><i class="tdot t-bright"></i><span data-i18n="type.bright"></span></button>
+              </div>
+            </div>
+            <div class="tool-row">
+              <span class="lbl" data-i18n="create.brush"></span>
+              <input type="range" id="brushRange" min="45" max="130" value="75">
+              <span id="spotCount" class="count-pill"></span>
+              <button id="btnUndoSpot" class="chip" data-i18n="common.undo"></button>
+              <button id="btnClearSpots" class="chip" data-i18n="common.clear"></button>
+            </div>
           </div>
-        </div>
-        <div id="autoTools" class="tool-row center">
-          <button id="btnReroll" class="chip" data-i18n="create.autoRerun"></button>
-        </div>
-        <div class="input-wrap"><input id="titleInput" maxlength="30" data-i18n-ph="create.titleLabel"></div>
-        <div class="btn-row">
-          <button id="btnCreatePlay" class="btn primary" data-i18n="create.play"></button>
-          <button id="btnCreateShare" class="btn secondary" data-i18n="create.share"></button>
+          <div id="autoTools" class="tool-row center">
+            <button id="btnReroll" class="chip" data-i18n="create.autoRerun"></button>
+          </div>
+          <div class="input-wrap"><input id="titleInput" maxlength="30" data-i18n-ph="create.titleLabel"></div>
+          <div class="btn-row">
+            <button id="btnCreatePlay" class="btn primary" data-i18n="create.play"></button>
+            <button id="btnCreateShare" class="btn secondary" data-i18n="create.share"></button>
+          </div>
         </div>
       </div>
     </section>
@@ -189,7 +209,6 @@
         <button id="btnReveal" class="btn ghost" data-i18n="play.reveal"></button>
       </div>
       <div class="btn-row hidden" id="playControlsDone">
-        <button id="btnPlayAgain" class="btn secondary" data-i18n="play.again"></button>
         <button id="btnPlayShare2" class="btn ghost" data-i18n="play.shareProblem"></button>
       </div>
       <div id="playResult" class="result hidden"></div>
@@ -212,7 +231,12 @@
             <figcaption data-i18n="review.after"></figcaption>
           </figure>
         </div>
-        <button type="button" id="btnReviewAgain" class="btn primary" data-i18n="review.again"></button>
+      </div>
+      <!-- v1.0.3: clear / answer screen bottom bar (thumb-friendly, 3 actions) -->
+      <div id="clearActions" class="clear-actions hidden">
+        <button type="button" id="btnClearNew" class="btn primary big" data-i18n="clearbar.new"></button>
+        <button type="button" id="btnClearSame" class="btn secondary" data-i18n="clearbar.same"></button>
+        <button type="button" id="btnClearBack" class="btn ghost" data-i18n="clearbar.back"></button>
       </div>
     </section>
 
@@ -321,11 +345,14 @@
       <div id="videoPick" class="panel center">
         <div class="big-emoji">🎬</div>
         <p class="hint" data-i18n="video.note"></p>
-        <div class="btn-col">
-          <button id="btnVideoDemo" class="btn primary" data-i18n="video.demo"></button>
-          <label class="btn secondary" for="fileVideo" data-i18n="video.pick"></label>
-          <input id="fileVideo" type="file" accept="video/*" hidden>
+        <div class="diff-row video-diff-row">
+          <span class="lbl" data-i18n="gallery.diff"></span>
+          <div class="chips video-diff-chips" id="videoDiffChips"></div>
         </div>
+        <p id="videoRule" class="hint center"></p>
+        <div id="videoSampleGrid" class="scene-grid video-grid"></div>
+        <label class="btn secondary" for="fileVideo" data-i18n="video.pick"></label>
+        <input id="fileVideo" type="file" accept="video/*" hidden>
       </div>
       <div id="videoStage" class="hidden">
         <div class="canvas-wrap play-wrap">
@@ -334,7 +361,12 @@
           <button id="btnFavVideo" class="fav-btn overlay" aria-label="favorite">☆</button>
           <button id="btnVideoSound" class="sound-btn hidden" data-i18n="video.soundOn"></button>
         </div>
-        <p id="videoMsg" class="hint center"></p>
+        <div class="video-status"><p id="videoMsg" class="hint center"></p><span id="videoPips" class="pips"></span></div>
+        <div class="diff-row video-diff-row" id="videoStageDiff">
+          <span class="lbl" data-i18n="gallery.diff"></span>
+          <div class="chips video-diff-chips" id="videoStageDiffChips"></div>
+        </div>
+        <p id="videoStageRule" class="hint center"></p>
         <div class="btn-row" id="videoPickControls">
           <button id="btnVideoAuto" class="btn ghost" data-i18n="video.auto"></button>
           <button id="btnVideoStart" class="btn primary" data-i18n="video.spotSet"></button>
@@ -342,6 +374,10 @@
         <div class="btn-row hidden" id="videoPlayControls">
           <button id="btnVideoReveal" class="btn ghost" data-i18n="play.reveal"></button>
           <button id="btnVideoAgain" class="btn secondary" data-i18n="play.again"></button>
+        </div>
+        <div id="videoAnswer" class="video-answer hidden">
+          <h4 id="videoAnswerTitle"></h4>
+          <ol id="videoAnswerList" class="va-list"></ol>
         </div>
         <video id="videoEl" playsinline muted loop class="hidden"></video>
       </div>

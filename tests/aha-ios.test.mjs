@@ -115,7 +115,12 @@ test('www/ carries the あは app and its offline assets', () => {
     'assets/samples/room.webp',
     'assets/samples/street.webp',
     'assets/samples/harbor.webp',
-    'assets/samples/demo-video.webm',
+    'assets/videos/video-beach.mp4',
+    'assets/videos/video-harbor.mp4',
+    'assets/videos/video-street.mp4',
+    'assets/videos/video-beach.jpg',
+    'assets/videos/video-harbor.jpg',
+    'assets/videos/video-street.jpg',
     'assets/icon-aha.png',
     'assets/icon-192.png',
     'assets/favicon-32.png',
@@ -487,12 +492,14 @@ test('SETUP_SAFARI.md and README.md exist and name the settled values', () => {
 
 // ---------------------------------------------------------------- v1.0.2 features
 
-test('v1.0.2 web bundle: PRO purchase/restore, direction hint, answer review, BGM v2 and difficulty table', () => {
+test('v1.0.2 + v1.0.3 web bundle: PRO purchase/restore, direction hint, answer review, BGM v3, fixed difficulty counts, video kinds, clear bar, 2-way create', () => {
   const html = text('www/index.html');
   // new UI hooks shipped in www/
-  for (const id of ['playHintDir', 'answerReview', 'cmpBefore', 'cmpAfter', 'btnCmpBox', 'btnReviewAgain', 'proStatus', 'btnProBuy', 'btnProRestore', 'btnProLockLocal', 'btnProBuyModal']) {
+  for (const id of ['playHintDir', 'answerReview', 'cmpBefore', 'cmpAfter', 'btnCmpBox', 'proStatus', 'btnProBuy', 'btnProRestore', 'btnProLockLocal', 'btnProBuyModal', 'clearActions', 'btnClearNew', 'btnClearSame', 'btnClearBack', 'videoSampleGrid', 'videoDiffChips', 'videoStageDiffChips', 'videoAnswer', 'videoAnswerList', 'btnPurposePlay', 'btnPurposeMake', 'makePane', 'createDiffChips']) {
     assert.ok(html.includes(`id="${id}"`), `index.html missing #${id}`);
   }
+  assert.ok(!html.includes('id="btnReviewAgain"'), 'duplicated もう一回問題を見る button should be gone');
+  assert.ok(!html.includes('id="btnPlayAgain"'), 'old duplicated もう一度 row button should be gone');
   assert.ok(html.includes('src="js/pro.js"'), 'index.html must load js/pro.js');
   assert.ok(exists('www/js/pro.js'), 'www/js/pro.js missing');
   // PRO entitlement module: StoreKit product id + prices + restore/lock
@@ -510,20 +517,37 @@ test('v1.0.2 web bundle: PRO purchase/restore, direction hint, answer review, BG
   assert.match(analyze, /function directionHint\(spots\)/);
   assert.match(analyze, /horizontal: target\.x < 0\.5 \? 'left' : 'right'/);
   assert.match(analyze, /vertical: target\.y < 0\.5 \? 'top' : 'bottom'/);
-  // BGM v1.0.2: slower (72 BPM / 833 ms) major melody with low-pass
+  // BGM v1.0.3: brighter, up-tempo (112 BPM / 268 ms eighth-note step) C-major pop with marimba-like plucks
   const audio = text('www/js/audio.js');
-  assert.match(audio, /bpm:\s*72/);
-  assert.match(audio, /intervalMs:\s*833/);
+  assert.match(audio, /bpm:\s*112/);
+  assert.match(audio, /intervalMs:\s*268/);
+  assert.match(audio, /beatMs:\s*536/);
   assert.match(audio, /scale:\s*'major'/);
-  assert.match(audio, /lowpassHz:\s*1800/);
-  // difficulty profiles incl. future slots
+  assert.match(audio, /lowpassHz:\s*2600/);
+  assert.match(audio, /bassNotes:\s*\[/);
+  assert.match(audio, /padChords:\s*\[/);
+  // difficulty profiles: fixed counts (easy 1 / normal 2 / hard 3) incl. future slots
   const app = text('www/js/app.js');
   assert.match(app, /const DIFFICULTY_PROFILES = \{/);
   for (const k of ['easy', 'normal', 'hard', 'very_hard', 'expert', 'master']) assert.ok(app.includes(`${k}:`), `difficulty profile ${k}`);
+  assert.match(app, /minSpots:\s*1,\s*maxSpots:\s*1/);
+  assert.match(app, /minSpots:\s*2,\s*maxSpots:\s*2/);
+  assert.match(app, /minSpots:\s*3,\s*maxSpots:\s*3/);
   assert.match(app, /enabled:\s*false/);
-  // CSS: comparison + direction hint + list-based PRO plan
+  // v1.0.3 app logic: video gradual/sudden plans, new-puzzle-same-source, create 2-way purpose
+  assert.match(app, /function videoPlanKinds\(diffKey, seed\)/);
+  assert.match(app, /function analyzeVideoMotion\(/);
+  assert.match(app, /function newPuzzleSameSource\(\)/);
+  assert.match(app, /function createPlayRandom\(\)/);
+  assert.match(app, /VIDEO_SAMPLES = \[/);
+  assert.match(app, /assets\/videos\/video-beach\.mp4/);
+  assert.match(app, /assets\/videos\/video-harbor\.mp4/);
+  assert.match(app, /assets\/videos\/video-street\.mp4/);
+  // shipped sample videos: real mp4 files (non-trivial size) + posters
+  for (const rel of ['assets/videos/video-beach.mp4', 'assets/videos/video-harbor.mp4', 'assets/videos/video-street.mp4']) assert.ok(read(`www/${rel}`).length > 200000, `video ${rel} too small`);
+  // CSS: comparison + direction hint + list-based PRO plan + v1.0.3 blocks
   const css = text('www/css/app.css');
-  for (const sel of ['.hint-dir', '.answer-review', '.cmp-stage', '.plan-list', '.pro-status']) assert.ok(css.includes(sel), `css missing ${sel}`);
+  for (const sel of ['.hint-dir', '.answer-review', '.cmp-stage', '.plan-list', '.pro-status', '.clear-actions', '.purpose-btn', '.video-answer', '.va-row', 'white-space:pre-line']) assert.ok(css.includes(sel), `css missing ${sel}`);
   // all 20 dictionaries carry the 30 new keys
   const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi', 'id', 'ms', 'ar', 'tr', 'nl', 'pl', 'hi', 'fil'];
   const sandbox = { window: {}, navigator: { language: 'ja' } };
@@ -536,11 +560,25 @@ test('v1.0.2 web bundle: PRO purchase/restore, direction hint, answer review, BG
     'review.side', 'review.before', 'review.after', 'review.boxOn', 'review.boxOff', 'review.again',
     'pro.planFreeTitle', 'pro.planFree1', 'pro.planFree2', 'pro.planFree3', 'pro.planProTitle', 'pro.planPro1', 'pro.planPro2', 'pro.planPro3', 'pro.planPro4',
     'pro.buy', 'pro.buying', 'pro.restore', 'pro.restored', 'pro.restoreNone', 'pro.purchased', 'pro.purchaseFail', 'pro.statusPro', 'pro.statusFree', 'pro.lockLocal', 'pro.lockDone',
+    // v1.0.3 keys
+    'video.kindGradual', 'video.kindSudden', 'video.kindGradualDesc', 'video.kindSuddenDesc', 'video.answerTitle', 'video.sampleSub', 'video.ruleEasy', 'video.ruleNormal', 'video.ruleHard',
+    'clearbar.new', 'clearbar.same', 'clearbar.back',
+    'create.purposePlay', 'create.purposePlayDesc', 'create.purposeMake', 'create.purposeMakeDesc', 'create.purposeHint', 'create.ruleEasy', 'create.ruleNormal', 'create.ruleHard',
   ];
   for (const code of LANGS) {
     assert.deepEqual(Object.keys(W.I18N[code]).sort(), Object.keys(W.I18N.ja).sort(), `${code}: key parity`);
     for (const k of NEW_KEYS) assert.ok(String(W.I18N[code][k] ?? '').trim().length > 0, `${code}: empty ${k}`);
+    // natural line breaks for PRO copy + purpose label in every language
+    for (const k of ['pro.room', 'pro.plan', 'pro.planFree1', 'create.purposeMake']) assert.ok(String(W.I18N[code][k]).includes('\n'), `${code}.${k} missing natural line break`);
   }
+  assert.equal(W.I18N.ja['video.kindGradual'], 'じわじわ変化');
+  assert.equal(W.I18N.ja['video.kindSudden'], '急に変化');
+  assert.equal(W.I18N.ja['clearbar.new'], '場所を変えてもう一問');
+  assert.equal(W.I18N.ja['clearbar.same'], '同じ問題をもう一度');
+  assert.equal(W.I18N.ja['clearbar.back'], '戻る');
+  assert.ok(W.I18N.ja['create.purposePlay'].includes('自分で遊ぶ'));
+  assert.ok(W.I18N.ja['create.purposeMake'].includes('出題用に作る'));
+  assert.equal(W.I18N.ja['pro.room'], 'アハ対戦の主催ルーム\n（通信）');
   // trial-era wording is gone from ja/en PRO copy
   for (const code of ['ja', 'en', 'zh-Hans', 'ko']) {
     const d = W.I18N[code];

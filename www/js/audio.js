@@ -1,30 +1,39 @@
 /* Tiny WebAudio synth: BGM + SE (no audio files, $0)
-   BGM v1.0.2: brighter, warmer and slower.
-   - Major-key melody in mid register (C4–C5) instead of a high fast motif
-   - Round sine lead + soft triangle body, with a gentle low-pass filter to tame harsh highs
-   - Tempo lowered from ~97 BPM (620 ms) to 72 BPM (833 ms) */
+   BGM v1.0.3: brighter and bouncier (by request: 「もう少し明るく、アップテンポでも良いかも」).
+   - 112 BPM (was 72) in C major — bouncing eighth-note pop melody in the C5–A5 register
+   - round sine lead + marimba-like triangle pluck, soft triangle bass on every beat,
+     gentle C / Am pad — all through a 2600 Hz low-pass so it stays soft on the ears
+   - loudness kept close to v1.0.2 */
 (function () {
   const A = { ctx: null, bgmTimer: null, bgmOn: false, step: 0, held: false, bgmOut: null };
 
   /* ---------- BGM sound design (exported for settings/tests) ---------- */
   const BGM = {
-    bpm: 72,
-    intervalMs: 833,            // 60 / 72 * 1000 ≈ 833 ms  (was 620 ms ≈ 97 BPM)
+    bpm: 112,
+    intervalMs: 268,            // eighth-note step: 60 / 112 / 2 * 1000 ≈ 267.9 ms (was 833 ms @ 72 BPM)
+    beatMs: 536,                // quarter-note beat (60 / 112 * 1000)
+    stepsPerBeat: 2,
     scale: 'major',
-    wave: 'sine',               // round lead
-    bodyWave: 'triangle',       // soft warm body one octave lower
-    lowpassHz: 1800,            // tames high-frequency harshness ("トゲ" なし)
-    lowpassQ: 0.4,
-    // C major, mid register: C4 E4 G4 C5 A4 G4 E4 D4
-    notes: [261.63, 329.63, 392.00, 523.25, 440.00, 392.00, 329.63, 293.66],
-    // gentle pad (fifth / third below) every 4 beats
-    padNotes: [196.00, 164.81], // G3, E3
-    noteDur: 1.05,              // seconds (longer, rounder notes)
-    bodyDur: 1.55,
-    attack: 0.06,               // soft attack instead of a click
-    leadVol: 0.075,
-    bodyVol: 0.040,
-    padVol: 0.028
+    key: 'C',
+    wave: 'sine',               // round synth lead
+    bodyWave: 'triangle',       // marimba-like pluck
+    lowpassHz: 2600,            // soft highs — no harsh "トゲ"
+    lowpassQ: 0.5,
+    // 16-step (2 bars) bouncing C-major pentatonic melody (0 = rest): C5 E5 G5 A5 G5 E5 | D5 E5 G5 A5 G5 E5 C5
+    notes: [523.25, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 0, 587.33, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25],
+    // soft bass on every beat (C3 G3 A3 F3)
+    bassNotes: [130.81, 196.00, 220.00, 174.61],
+    // gentle pad chord every 8 steps (bar 1: C major, bar 2: A minor)
+    padChords: [[261.63, 329.63, 392.00], [220.00, 261.63, 329.63]],
+    noteDur: 0.42,              // round bouncy lead
+    hitDur: 0.30,               // marimba pluck decay
+    bassDur: 0.50,
+    padDur: 1.80,
+    attack: 0.012,
+    leadVol: 0.060,
+    marimbaVol: 0.050,
+    bassVol: 0.045,
+    padVol: 0.020
   };
 
   function ctx() {
@@ -106,7 +115,7 @@
       if (s.vib && navigator.vibrate) { try { navigator.vibrate(ms || 25); } catch (e) { } }
     },
     /* BGM design table (used by the settings note and automated checks) */
-    config() { return Object.assign({}, BGM, { notes: BGM.notes.slice(), padNotes: BGM.padNotes.slice() }); },
+    config() { return Object.assign({}, BGM, { notes: BGM.notes.slice(), bassNotes: BGM.bassNotes.slice(), padChords: BGM.padChords.map(c => c.slice()) }); },
     startBgm() {
       if (A.bgmOn) return;
       const c = ctx(); if (!c) return;
@@ -116,16 +125,27 @@
         if (!A.bgmOn) return;
         const s = window.Settings.get();
         if (s.bgm && s.bgmVol > 0) {
-          const base = BGM.leadVol * (s.bgmVol / 100);
-          const f = BGM.notes[A.step % BGM.notes.length];
-          // round sine lead
-          tone(f, BGM.noteDur, BGM.wave, base, 0, null, { attack: BGM.attack, bus });
-          // warm soft body one octave lower
-          tone(f / 2, BGM.bodyDur, BGM.bodyWave, BGM.bodyVol * (s.bgmVol / 100), 0, null, { attack: BGM.attack, bus });
-          // gentle pad every 4 beats
-          if (A.step % 4 === 0) {
-            const pad = BGM.padNotes[(A.step / 4) % BGM.padNotes.length];
-            tone(pad, 2.2, 'sine', BGM.padVol * (s.bgmVol / 100), 0.18, null, { attack: 0.12, bus });
+          const v = s.bgmVol / 100;
+          const step = A.step % 16;
+          const accent = (step % 2 === 0) ? 1 : 0.78;       // bounce: on-beat notes a touch stronger
+          const f = BGM.notes[step];
+          if (f) {
+            // round sine lead
+            tone(f, BGM.noteDur, BGM.wave, BGM.leadVol * v * accent, 0, null, { attack: BGM.attack, bus });
+            // marimba-like pluck
+            tone(f, BGM.hitDur, BGM.bodyWave, BGM.marimbaVol * v * accent, 0, null, { attack: 0.006, bus });
+            // soft octave-below warmth on the first beat of each bar
+            if (step % 4 === 0) tone(f / 2, BGM.noteDur * 1.3, 'sine', BGM.marimbaVol * 0.5 * v, 0, null, { attack: 0.02, bus });
+          }
+          // bouncy bass on every beat
+          if (step % 2 === 0) {
+            const b = BGM.bassNotes[(step / 2) % BGM.bassNotes.length];
+            tone(b, BGM.bassDur, 'triangle', BGM.bassVol * v, 0, null, { attack: 0.018, bus });
+          }
+          // gentle pad chord each bar (C major / A minor)
+          if (step === 0 || step === 8) {
+            const chord = BGM.padChords[step === 8 ? 1 : 0];
+            chord.forEach((cf, i) => tone(cf, BGM.padDur, 'sine', BGM.padVol * v, 0.05 + i * 0.02, null, { attack: 0.14, bus }));
           }
           A.step++;
         }
