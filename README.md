@@ -11,7 +11,7 @@ App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Exper
 work/aha-ios/
   package.json / package-lock.json  … Capacitor 7.6.11・yaml（テスト用）
   capacitor.config.json             … appId jp.tmaks.aha / appName あは / webDir www
-  www/                              … aha-mvp の Web 一式（28ファイル・オフライン完結）
+  www/                              … aha-mvp の Web 一式（49ファイル・オフライン完結）
   assets/icon-1024.png              … AppIcon の原本（1024×1024 RGB・透過なし）
   ios/
     App/App.xcodeproj/project.pbxproj … MARKETING_VERSION 1.0 / CURRENT_PROJECT_VERSION 101
@@ -24,7 +24,7 @@ work/aha-ios/
     App/CapApp-SPM                  … capacitor-swift-pm 7.6.11 を exact 参照
   docs/ios-testflight.yml           … 手動署名 TestFlight ワークフロー（.github/ と同一）
   .github/workflows/ios-testflight.yml
-  tests/aha-ios.test.mjs            … npm test（静的検証・23項目）
+  tests/aha-ios.test.mjs            … npm test（静的検証・25項目）
   tests/www-manifest.json           … www の sha256 一覧（aha-mvp との一致証明）
   tools/cap-shim.cjs                … uid が /etc/passwd に無い環境向け Capacitor CLI シム
   tools/sync-from-mvp.mjs           … ローカル専用: ../aha-mvp → www 同期＋manifest 再生成
@@ -63,6 +63,15 @@ npm run www:sync  # aha-mvp → www を丸ごとコピーし tests/www-manifest.
 - `signlinkjp/iai-game` … `project.pbxproj` の `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` を grep で読み取る版管理（2026-12-23 success）
 
 Capacitor 7 は CLI の `--packagemanager SPM` で Swift Package Manager 構成（`ios/App/CapApp-SPM`）を生成しています（CocoaPods の Podfile なし）。
+
+## v1.0.2 の Web 更新（www/ 同期済み・Build 101 のまま）
+
+- BGM を 72 BPM・長調・丸い音色＋ローパスに変更（写真=BGM / 動画=BGM停止＋動画音声は維持）
+- 方向ヒント（左右上下の半分、座標判定・RTLでも画像の実左右）、答えの Before/After 比較＋「もう一回問題を見る」（同一シード・同一箇所）
+- PRO 購入/復元（`js/pro.js`、商品ID `jp.tmaks.aha.pro`、StoreKit ブリッジ `AhaStoreKit`＋ローカル権利フォールバック、¥300→¥500 自動切替、確認用ローカルロック）
+- 20言語×283キー、PRO料金説明の箇条書き化・howto/privacy の段落整理、375/390/PC×標準/大/特大の崩れ0
+- 難易度 `DIFFICULTY_PROFILES` テーブル（Easy基準・`very_hard`/`expert`/`master` 拡張枠）
+- `npm test` は 25/25 PASS（既存24項目＋v1.0.2静的検証1項目）
 
 ## 注意
 

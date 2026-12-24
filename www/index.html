@@ -89,11 +89,7 @@
       <p class="lead" data-i18n="gallery.sub"></p>
       <div class="diff-row">
         <span class="lbl" data-i18n="gallery.diff"></span>
-        <div class="chips" id="diffChips">
-          <button class="chip active" data-diff="easy" data-i18n="diff.easy"></button>
-          <button class="chip" data-diff="normal" data-i18n="diff.normal"></button>
-          <button class="chip" data-diff="hard" data-i18n="diff.hard"></button>
-        </div>
+        <div class="chips" id="diffChips"></div>
       </div>
       <div id="sceneGrid" class="scene-grid"></div>
       <p class="hint center" data-i18n="gallery.autoNote"></p>
@@ -166,6 +162,7 @@
       </div>
       <div class="progress"><div id="playBar" class="progress-fill"></div></div>
       <p id="playMsg" class="hint center"></p>
+      <div id="playHintDir" class="hint-dir hidden" aria-live="polite"></div>
       <div id="playLadder" class="ladder hidden">
         <p id="playLadderMsg" class="ladder-msg"></p>
         <p id="playLadderSub" class="hint center"></p>
@@ -196,6 +193,27 @@
         <button id="btnPlayShare2" class="btn ghost" data-i18n="play.shareProblem"></button>
       </div>
       <div id="playResult" class="result hidden"></div>
+      <div id="answerReview" class="answer-review hidden">
+        <div class="review-bar">
+          <div class="seg" id="cmpViewSeg" role="group">
+            <button type="button" class="seg-btn active" data-view="side" data-i18n="review.side"></button>
+            <button type="button" class="seg-btn" data-view="before" data-i18n="review.before"></button>
+            <button type="button" class="seg-btn" data-view="after" data-i18n="review.after"></button>
+          </div>
+          <button type="button" id="btnCmpBox" class="chip toggle-chip" aria-pressed="true"></button>
+        </div>
+        <div id="cmpStage" class="cmp-stage view-side">
+          <figure class="cmp-fig cmp-before">
+            <canvas id="cmpBefore"></canvas>
+            <figcaption data-i18n="review.before"></figcaption>
+          </figure>
+          <figure class="cmp-fig cmp-after">
+            <canvas id="cmpAfter"></canvas>
+            <figcaption data-i18n="review.after"></figcaption>
+          </figure>
+        </div>
+        <button type="button" id="btnReviewAgain" class="btn primary" data-i18n="review.again"></button>
+      </div>
     </section>
 
     <!-- ===== SHARE ===== -->
@@ -244,6 +262,14 @@
         <h2><span class="pro-tag">PRO</span> <span data-i18n="pro.title"></span></h2>
         <p class="hint" data-i18n="pro.note"></p>
       </div>
+      <div id="proStatusCard" class="pro-status">
+        <span id="proStatus" class="pro-status-pill">FREE</span>
+        <div class="pro-status-btns">
+          <button id="btnProBuy" class="btn primary js-pro-buy"></button>
+          <button id="btnProRestore" class="btn ghost" data-i18n="pro.restore"></button>
+          <button id="btnProLockLocal" class="btn ghost small hidden" data-i18n="pro.lockLocal"></button>
+        </div>
+      </div>
       <div class="menu">
         <button id="btnGoVideo" class="card-btn sunset">
           <span class="cb-ico">🎬</span>
@@ -260,7 +286,7 @@
           <span class="cb-txt"><b data-i18n="pro.export"></b><small data-i18n="pro.exportDesc"></small></span>
           <span class="cb-arrow">›</span>
         </button>
-        <button id="btnGoRoom" class="card-btn locked">
+        <button id="btnGoRoom" class="card-btn locked" disabled aria-disabled="true">
           <span class="cb-ico">🛰️</span>
           <span class="cb-txt"><b data-i18n="pro.room"></b><small data-i18n="pro.roomDesc"></small></span>
           <span class="soon" data-i18n="pro.soon"></span>
@@ -269,6 +295,23 @@
       <div class="price-note">
         <b data-i18n="pro.plan"></b>
         <p class="price-after" data-i18n="pro.planAfter"></p>
+        <div class="plan-block">
+          <h4 class="plan-title free" data-i18n="pro.planFreeTitle"></h4>
+          <ul class="plan-list free">
+            <li data-i18n="pro.planFree1"></li>
+            <li data-i18n="pro.planFree2"></li>
+            <li data-i18n="pro.planFree3"></li>
+          </ul>
+        </div>
+        <div class="plan-block">
+          <h4 class="plan-title pro" data-i18n="pro.planProTitle"></h4>
+          <ul class="plan-list pro">
+            <li data-i18n="pro.planPro1"></li>
+            <li data-i18n="pro.planPro2"></li>
+            <li data-i18n="pro.planPro3"></li>
+            <li data-i18n="pro.planPro4"></li>
+          </ul>
+        </div>
         <p class="hint" data-i18n="pro.planNote"></p>
       </div>
     </section>
@@ -448,7 +491,8 @@
       <ul class="pro-list" id="proModalList"></ul>
       <p class="price-line" data-i18n="promodal.price"></p>
       <div class="btn-col">
-        <button id="btnProTry" class="btn primary" data-i18n="promodal.try"></button>
+        <button id="btnProBuyModal" class="btn primary js-pro-buy"></button>
+        <button id="btnProRestoreModal" class="btn ghost js-pro-restore" data-i18n="pro.restore"></button>
         <button id="btnProClose" class="btn ghost" data-i18n="common.close"></button>
       </div>
     </div>
@@ -479,6 +523,7 @@
 <script src="js/i18n/hi.js"></script>
 <script src="js/i18n/fil.js"></script>
 <script src="js/store.js"></script>
+<script src="js/pro.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/analyze.js"></script>
 <script src="js/render.js"></script>

@@ -96,6 +96,10 @@
       'play.again': 'Rejouer',
       'play.shareProblem': "Partager l'énigme",
       'play.hintOn': 'Indice : regardez dans le cercle lumineux',
+      'play.hintDirLeft': 'Dans la moitié gauche !',
+      'play.hintDirRight': 'Dans la moitié droite !',
+      'play.hintDirTop': 'Dans la moitié supérieure !',
+      'play.hintDirBottom': 'Dans la moitié inférieure !',
       'play.resultTitle': 'Aha ! Réussi !',
       'play.resultTitleReveal': 'Réponse',
       'play.resultTime': 'Temps',
@@ -104,6 +108,12 @@
       'play.progress': 'Changement',
       'play.pipsLabel': 'Trouvés',
       'play.nextScene': 'Scène suivante',
+      'review.side': 'Côte à côte',
+      'review.before': 'Avant',
+      'review.after': 'Après',
+      'review.boxOn': 'Cadres ON',
+      'review.boxOff': 'Cadres OFF',
+      'review.again': 'Revoir le problème',
 
       'share.lead': 'Copiez le code et envoyez-le, ou faites scanner le QR.',
       'share.code': 'Code de partage',
@@ -127,7 +137,7 @@
       'receive.demoName': 'Énigme reçue (Plage)',
 
       'pro.title': 'Formule PRO',
-      'pro.note': "Dans ce prototype, les fonctions PRO sont ouvertes à l'essai.",
+      'pro.note': 'Achetez PRO une seule fois pour débloquer toutes les fonctions ci-dessous.',
       'pro.video': 'Vidéo Aha',
       'pro.videoDesc': 'Une partie de la vidéo change peu à peu !',
       'pro.battle': 'Organiser un Duel Aha',
@@ -135,22 +145,42 @@
       'pro.export': 'Export vidéo verticale réseaux',
       'pro.exportDesc': 'Clip 9:16 pour TikTok / Reels / Shorts',
       'pro.room': 'Salle en ligne Duel Aha (hôte)',
-      'pro.roomDesc': "Invitez jusqu'à 4 amis par code / QR (bientôt)",
+      'pro.roomDesc': "Invitez jusqu'à 4 amis par code / QR",
       'pro.soon': 'Bientôt',
       'pro.plan': "PRO ¥300 achat unique (prix de lancement jusqu'au 31/01/2027)",
       'pro.planAfter': '¥500 achat unique à partir du 01/02/2027',
-      'pro.planNote': "Gratuit : Aha sur scènes générées (30 s→20 s→10 s→Indice), création auto depuis votre photo, 1–3 zones manuelles, envoyer et recevoir des énigmes. PRO : Vidéo Aha, organiser un Duel Aha (jusqu'à 4), créateur avancé (4–5 zones / 5–60 s / sans filigrane), export vidéo verticale réseaux.",
-      'pro.unlocked': 'Essai PRO actif !',
+      'pro.planFreeTitle': 'Inclus gratuitement',
+      'pro.planFree1': 'Aha sur scènes générées (30 s→20 s→10 s→Indice)',
+      'pro.planFree2': 'Création auto depuis votre photo / 1–3 zones manuelles',
+      'pro.planFree3': 'Envoyer et recevoir des énigmes avec des amis',
+      'pro.planProTitle': 'Inclus avec PRO',
+      'pro.planPro1': 'Vidéo Aha',
+      'pro.planPro2': 'Organiser un Duel Aha (jusqu’à 4 joueurs · 2 sur un appareil)',
+      'pro.planPro3': 'Créateur avancé (4–5 zones / 5–60 s / sans filigrane)',
+      'pro.planPro4': 'Export vidéo verticale pour réseaux',
+      'pro.planNote': "Achat unique, sans frais supplémentaires. Utilisez « Restaurer l'achat » quand vous en avez besoin (nouvel appareil, etc.).",
+      'pro.buy': 'Acheter PRO (¥{price}, achat unique)',
+      'pro.buying': "Traitement de l'achat…",
+      'pro.restore': "Restaurer l'achat",
+      'pro.restored': 'Achat restauré !',
+      'pro.restoreNone': 'Aucun achat à restaurer trouvé',
+      'pro.purchased': 'PRO acheté !',
+      'pro.purchaseFail': "L'achat n'a pas abouti. Veuillez réessayer",
+      'pro.statusPro': 'PRO actif',
+      'pro.statusFree': 'Version gratuite',
+      'pro.lockLocal': "Revenir à l'état gratuit (test)",
+      'pro.lockDone': 'État gratuit rétabli',
+      'pro.unlocked': 'PRO est actif !',
 
       'promodal.title': 'Ce que PRO débloque',
-      'promodal.lead': "Cette fonction fait partie de PRO. Vous pouvez l'essayer dans ce prototype.",
+      'promodal.lead': 'Cette fonction est débloquée avec PRO. Un seul achat ouvre tout ce qui suit.',
       'promodal.price': "PRO ¥300 (achat unique, jusqu'au 31/01/2027) / ¥500 dès le 1/2",
-      'promodal.try': 'Essayer PRO (prototype)',
+      'promodal.try': 'Activer PRO',
       'promodal.fManual': 'Le créateur avancé (4–5 zones) est une fonction PRO. 1–3 zones sont gratuites.',
       'promodal.fVideo': 'La Vidéo Aha est une fonction PRO.',
       'promodal.fBattle': "Organiser un Duel Aha (jusqu'à 4) est une fonction PRO. Les invités jouent gratuitement.",
       'promodal.fExport': "L'export vidéo verticale réseaux est une fonction PRO.",
-      'promodal.fRoom': "Les salles en ligne d'hôte (jusqu'à 4) sont une fonction PRO. Bientôt !",
+      'promodal.fRoom': "Les salles en ligne pour organiser un Duel Aha (jusqu'à 4) arrivent bientôt.",
       'promodal.f1': '🎬 Vidéo Aha',
       'promodal.f1d': "Une partie d'une vidéo change peu à peu",
       'promodal.f2': "⚡ Organiser un Duel Aha (salle buzz, jusqu'à 4)",
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>Qu'est-ce qu'une expérience Aha ?</h2>
-      <p>Quelque chose dans une photo ou une vidéo change peu à peu avec le temps… Repérez le changement et savourez ce moment « Aha ! » — un entraînement cérébral amusant.</p>
+      <p>Quelque chose dans une photo ou une vidéo change peu à peu avec le temps… Repérez le changement et savourez ce moment « Aha !</p>
+      <p>» — un entraînement cérébral amusant.</p>
       <h2>Comment jouer</h2>
       <ol>
         <li>Choisissez une scène ou importez votre propre photo</li>
@@ -282,11 +313,16 @@
         <li>Trouvez-les toutes pour gagner ! Indice et Révéler sont disponibles</li>
       </ol>
       <h2>Créer des énigmes</h2>
-      <p>Dans « Créer avec une photo », utilisez <b>Auto</b> (l'analyse sur l'appareil choisit des zones naturelles et visibles) ou <b>Choisir les zones</b> (touchez 1 à 5 zones ; 6 types de changement — couleur, disparaître, agrandir, tourner, flouter, lumière — plus la taille du pinceau).</p>
+      <p>Dans « Créer avec une photo », utilisez <b>Auto</b> (l'analyse sur l'appareil choisit des zones naturelles et visibles) ou <b>Choisir</p>
+      <p>les zones</b> (touchez 1 à 5 zones ; 6 types de changement — couleur, disparaître, agrandir, tourner, flouter, lumière — plus la taille du pinceau).</p>
       <h2>Envoyer à des amis</h2>
       <p>Partagez avec un <b>code</b> ou un <b>code QR</b>. Vos amis touchent « Jouer une énigme reçue » et collent le code.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Vidéo Aha</b> : une partie d'une vidéo change peu à peu.<br>⚡ <b>Duel Aha</b> : deux joueurs sur un appareil — le premier à buzzer et à marquer 5 points gagne !<br>🛰️ Les salles en ligne arrivent bientôt.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Vidéo Aha</b> : une partie d'une vidéo change peu à peu.</li>
+        <li>⚡ <b>Duel Aha</b> : deux joueurs sur un appareil — le premier à buzzer et à marquer 5 points gagne !</li>
+        <li>🛰️ Les salles en ligne arrivent bientôt.</li>
+      </ul>
       <p>PRO est à ¥300 en achat unique jusqu'au 31 janvier 2027 (prix de lancement). À partir du 1er février 2027, le prix normal est ¥500.</p>
       <h2>Contact</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -295,15 +331,18 @@
       <h2>Politique de confidentialité</h2>
       <p>AHA (« l'application ») respecte vos photos et votre vie privée.</p>
       <h2>1. Photos et vidéos</h2>
-      <p>Les photos et vidéos choisies sont analysées, modifiées et affichées <b>uniquement sur votre appareil</b>. Elles ne sont jamais envoyées sur un serveur.</p>
+      <p>Les photos et vidéos choisies sont analysées, modifiées et affichées <b>uniquement sur votre appareil</b>.</p>
+      <p>Elles ne sont jamais envoyées sur un serveur.</p>
       <h2>2. Données enregistrées</h2>
-      <p>Les paramètres (langue, taille du texte, volume, etc.) et « Mes énigmes » sont stockés uniquement sur cet appareil. Il n'y a pas de compte.</p>
+      <p>Les paramètres (langue, taille du texte, volume, etc.) et « Mes énigmes » sont stockés uniquement sur cet appareil.</p>
+      <p>Il n'y a pas de compte.</p>
       <h2>3. Partage</h2>
-      <p>Les codes et codes QR ne sont transmis que lorsque vous appuyez sur Partager, au destinataire que vous choisissez. Un code contient uniquement l'image de l'énigme (réduite et compressée) et les données des zones de changement.</p>
+      <p>Les codes et codes QR ne sont transmis que lorsque vous appuyez sur Partager, au destinataire que vous choisissez.</p>
+      <p>Un code contient uniquement l'image de l'énigme (réduite et compressée) et les données des zones de changement.</p>
       <h2>4. Publicité et analyses</h2>
       <p>L'application n'affiche aucune publicité et n'utilise aucun outil d'analyse.</p>
       <h2>5. Contact</h2>
       <p>Questions : <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">En vigueur : décembre 2026</p>
-    `
+    `,
 };

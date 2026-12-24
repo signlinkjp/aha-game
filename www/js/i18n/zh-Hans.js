@@ -96,6 +96,10 @@
       'play.again': '再来一次',
       'play.shareProblem': '分享题目',
       'play.hintOn': '提示：在发光的圆圈里找找看',
+      'play.hintDirLeft': '在左半边！',
+      'play.hintDirRight': '在右半边！',
+      'play.hintDirTop': '在上半边！',
+      'play.hintDirBottom': '在下半边！',
       'play.resultTitle': '啊哈！通关！',
       'play.resultTitleReveal': '答案对照',
       'play.resultTime': '找到用时',
@@ -104,6 +108,12 @@
       'play.progress': '变化',
       'play.pipsLabel': '已找到',
       'play.nextScene': '下一个样例',
+      'review.side': '并排对比',
+      'review.before': '变化前',
+      'review.after': '变化后',
+      'review.boxOn': '变化框 开',
+      'review.boxOff': '变化框 关',
+      'review.again': '再看一遍题目',
 
       'share.lead': '复制分享码发给对方，或让对方扫QR码。',
       'share.code': '分享码',
@@ -127,30 +137,50 @@
       'receive.demoName': '收到的题目（海滩）',
 
       'pro.title': 'PRO方案',
-      'pro.note': '本试用版可体验PRO功能。',
+      'pro.note': '一次买断 PRO，即可使用下方全部功能。',
       'pro.video': '视频啊哈',
       'pro.videoDesc': '视频的一部分会慢慢变化！',
       'pro.battle': '主办啊哈对战',
-      'pro.battleDesc': '抢答房间・最多4人（来宾免费参加）／单机双人试用OK',
+      'pro.battleDesc': '抢答房间・最多4人（来宾免费参加）／支持单机双人',
       'pro.export': 'SNS竖屏视频导出',
       'pro.exportDesc': '适合 TikTok・Reels・Shorts 的 9:16 视频',
       'pro.room': '啊哈对战主办房间（联机）',
-      'pro.roomDesc': '用房间码／QR邀请最多4人（准备中）',
-      'pro.soon': '准备中',
+      'pro.roomDesc': '用房间码／QR 邀请最多4人',
+      'pro.soon': '即将推出',
       'pro.plan': 'PRO ¥300 买断（截至2027年1月底・发布纪念）',
       'pro.planAfter': '2027年2月1日起通常价 ¥500（买断）',
-      'pro.planNote': '免费：自动生成图片的啊哈体验（30秒→20秒→10秒→提示）・用自己照片自动出题／手动1～3处・与好友互送＆接收游玩。PRO：视频啊哈・主办啊哈对战（最多4人）・高级出题（4～5处／5～60秒／无水印）・SNS竖屏视频导出。',
-      'pro.unlocked': 'PRO试用中！',
+      'pro.planFreeTitle': '免费版可以',
+      'pro.planFree1': '自动生成图片的啊哈体验（30秒→20秒→10秒→提示）',
+      'pro.planFree2': '用自己的照片自动出题／手动1～3处',
+      'pro.planFree3': '与好友互送＆接收游玩',
+      'pro.planProTitle': 'PRO 可以',
+      'pro.planPro1': '视频啊哈',
+      'pro.planPro2': '主持啊哈对战（最多4人・单机双人）',
+      'pro.planPro3': '精细出题（4～5处／5～60秒／无水印）',
+      'pro.planPro4': '导出SNS竖屏视频',
+      'pro.planNote': '一次买断，无额外费用。更换设备等需要时，可通过“恢复购买”找回。',
+      'pro.buy': '购买 PRO（¥{price}・一次买断）',
+      'pro.buying': '正在处理购买…',
+      'pro.restore': '恢复购买',
+      'pro.restored': '已恢复购买！',
+      'pro.restoreNone': '没有找到可恢复的购买',
+      'pro.purchased': '已购买 PRO！',
+      'pro.purchaseFail': '购买未完成，请再试一次',
+      'pro.statusPro': 'PRO 有效',
+      'pro.statusFree': '免费版',
+      'pro.lockLocal': '切换回免费状态（测试用）',
+      'pro.lockDone': '已切换回免费状态',
+      'pro.unlocked': 'PRO 已生效！',
 
       'promodal.title': 'PRO可以做什么',
-      'promodal.lead': '此功能由PRO解锁。试用版可直接体验。',
+      'promodal.lead': '此功能由 PRO 解锁。一次买断即可使用下方全部功能。',
       'promodal.price': 'PRO ¥300（买断・截至2027年1月底）／2月1日起 ¥500',
-      'promodal.try': '试用解锁PRO（试用版）',
+      'promodal.try': '启用 PRO',
       'promodal.fManual': '高级出题（变化4～5处）是PRO功能。1～3处可免费制作。',
       'promodal.fVideo': '视频啊哈是PRO功能。',
       'promodal.fBattle': '主办啊哈对战（最多4人）是PRO功能。来宾参加免费。',
       'promodal.fExport': 'SNS竖屏视频导出是PRO功能。',
-      'promodal.fRoom': '啊哈对战主办房间（最多4人・联机）是PRO功能。准备中！',
+      'promodal.fRoom': '主持啊哈对战联机房间（最多4人）即将推出。',
       'promodal.f1': '🎬 视频啊哈',
       'promodal.f1d': '视频的一部分慢慢变化',
       'promodal.f2': '⚡ 主办啊哈对战（抢答房间・最多4人）',
@@ -286,7 +316,11 @@
       <h2>与好友互送</h2>
       <p>做好的题目可以从“发给好友”用<b>分享码</b>或<b>QR码</b>送出。收到的人在“玩收到的题目”里粘贴即可游玩。</p>
       <h2>PRO</h2>
-      <p>🎬 <b>视频啊哈</b>：视频的一部分会慢慢变化。<br>⚡ <b>啊哈对战</b>：单机双人抢答对战，先得 5 分者胜！<br>🛰️ 联机房间正在准备中。</p>
+      <ul class="check-list">
+        <li>🎬 <b>视频啊哈</b>：视频的一部分会慢慢变化。</li>
+        <li>⚡ <b>啊哈对战</b>：单机双人抢答对战，先得 5 分者胜！</li>
+        <li>🛰️ 联机房间即将推出。</li>
+      </ul>
       <p>PRO 为 ¥300 买断（截至 2027 年 1 月底・发布纪念）。2027 年 2 月 1 日起为通常价 ¥500。</p>
       <h2>联系我们</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -305,5 +339,5 @@
       <h2>5. 联系方式</h2>
       <p>有关本政策的疑问请联系 <span class="mail">t.maks.ts@gmail.com</span>。</p>
       <p class="hint">制定日期：2026年12月</p>
-    `
+    `,
 };

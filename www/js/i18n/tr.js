@@ -96,6 +96,10 @@
       'play.again': 'Tekrar oyna',
       'play.shareProblem': 'Bulmacayı paylaş',
       'play.hintOn': 'İpucu: parlayan dairenin içine bak',
+      'play.hintDirLeft': 'Sol yarıda!',
+      'play.hintDirRight': 'Sağ yarıda!',
+      'play.hintDirTop': 'Üst yarıda!',
+      'play.hintDirBottom': 'Alt yarıda!',
       'play.resultTitle': 'Aha! Tamamlandı!',
       'play.resultTitleReveal': 'Cevap',
       'play.resultTime': 'Süre',
@@ -104,6 +108,12 @@
       'play.progress': 'Değişim',
       'play.pipsLabel': 'Bulunan',
       'play.nextScene': 'Sonraki sahne',
+      'review.side': 'Yan yana',
+      'review.before': 'Önce',
+      'review.after': 'Sonra',
+      'review.boxOn': 'Değişim çerçevesi AÇIK',
+      'review.boxOff': 'Değişim çerçevesi KAPALI',
+      'review.again': 'Bulmacayı tekrar izle',
 
       'share.lead': 'Kodu kopyalayıp gönder veya QR taramalarını sağla.',
       'share.code': 'Paylaşım kodu',
@@ -127,30 +137,50 @@
       'receive.demoName': 'Paylaşılan bulmaca (Plaj)',
 
       'pro.title': 'PRO planı',
-      'pro.note': 'Bu prototipte PRO özellikleri denemeye açık.',
+      'pro.note': 'PRO’yu bir kez satın al, aşağıdaki tüm özelliklerin kilidini aç.',
       'pro.video': 'Video Aha',
       'pro.videoDesc': 'Videonun bir kısmı yavaş yavaş değişir!',
       'pro.battle': 'Aha Düellosu düzenle',
-      'pro.battleDesc': 'Buton odası, en fazla 4 oyuncu (misafirler ücretsiz) / tek cihazda 2 oyuncu',
+      'pro.battleDesc': 'Buzzer odası, en fazla 4 oyuncu (misafirler ücretsiz) / tek cihazda 2 oyuncu',
       'pro.export': 'Sosyal medya için dikey video dışa aktar',
       'pro.exportDesc': 'TikTok / Reels / Shorts için 9:16 klip',
       'pro.room': 'Çevrimiçi Aha Düellosu odası (ev sahibi)',
-      'pro.roomDesc': 'Oda kodu / QR ile en fazla 4 arkadaş davet et (yakında)',
-      'pro.soon': 'Yakında',
+      'pro.roomDesc': 'Oda kodu / QR ile en fazla 4 arkadaşını davet et',
+      'pro.soon': 'Çok yakında',
       'pro.plan': "PRO ¥300 tek seferlik (31 Ocak 2027'ye kadar lansman fiyatı)",
       'pro.planAfter': "1 Şubat 2027'den itibaren ¥500 tek seferlik",
-      'pro.planNote': 'Ücretsiz: Oluşturulmuş sahnelerde Aha (30→20→10 sn→İpucu), kendi fotoğrafından otomatik oluşturma, 1–3 manuel nokta, bulmaca gönder ve al. PRO: Video Aha, Aha Düellosu düzenleme (en fazla 4), ayrıntılı oluşturucu (4–5 nokta / 5–60 sn / filigransız), sosyal medya için dikey video dışa aktarma.',
-      'pro.unlocked': 'PRO deneme aktif!',
+      'pro.planFreeTitle': 'Ücretsiz sürümde',
+      'pro.planFree1': 'Oluşturulmuş sahnelerde Aha (30 sn→20→10→İpucu)',
+      'pro.planFree2': 'Fotoğrafından otomatik oluşturma / elle 1–3 nokta',
+      'pro.planFree3': 'Arkadaşlarla bulmaca gönder ve al',
+      'pro.planProTitle': 'PRO’da',
+      'pro.planPro1': 'Video Aha',
+      'pro.planPro2': 'Aha Düellosu düzenle (en fazla 4 oyuncu · tek cihazda 2 oyuncu)',
+      'pro.planPro3': 'Ayrıntılı oluşturucu (4–5 nokta / 5–60 sn / filigransız)',
+      'pro.planPro4': 'Sosyal medya için dikey video dışa aktar',
+      'pro.planNote': 'Tek seferlik ödeme, ek ücret yok. Cihaz değiştirmek gibi durumlarda "Satın alımı geri yükle" ile geri al.',
+      'pro.buy': 'PRO satın al (¥{price}, tek seferlik)',
+      'pro.buying': 'Satın alım işleniyor…',
+      'pro.restore': 'Satın alımı geri yükle',
+      'pro.restored': 'Satın alım geri yüklendi!',
+      'pro.restoreNone': 'Geri yüklenecek satın alım bulunamadı',
+      'pro.purchased': 'PRO satın alındı!',
+      'pro.purchaseFail': 'Satın alım tamamlanamadı. Lütfen tekrar deneyin',
+      'pro.statusPro': 'PRO etkin',
+      'pro.statusFree': 'Ücretsiz sürüm',
+      'pro.lockLocal': 'Ücretsiz sürüme dön (test için)',
+      'pro.lockDone': 'Ücretsiz sürüme dönüldü',
+      'pro.unlocked': 'PRO etkin!',
 
       'promodal.title': 'PRO nelerin kilidini açar',
-      'promodal.lead': "Bu özellik PRO'nun parçası. Bu prototipte deneyebilirsin.",
+      'promodal.lead': 'Bu özellik PRO ile açılır. Tek satın alımla aşağıdakilerin tümü açılır.',
       'promodal.price': "PRO ¥300 (tek seferlik, 31 Ocak 2027'ye kadar) / 1 Şubat'tan itibaren ¥500",
-      'promodal.try': "PRO'yu dene (prototip)",
+      'promodal.try': 'PRO’yu etkinleştir',
       'promodal.fManual': 'Ayrıntılı oluşturucu (4–5 nokta) bir PRO özelliğidir. 1–3 nokta ücretsizdir.',
       'promodal.fVideo': 'Video Aha bir PRO özelliğidir.',
       'promodal.fBattle': 'Aha Düellosu düzenlemek (en fazla 4) bir PRO özelliğidir. Misafirler ücretsiz oynar.',
       'promodal.fExport': 'Sosyal medya için dikey video dışa aktarma bir PRO özelliğidir.',
-      'promodal.fRoom': 'Çevrimiçi ev sahibi odaları (en fazla 4) bir PRO özelliğidir. Yakında!',
+      'promodal.fRoom': 'Çevrimiçi Aha Düellosu host odaları (en fazla 4) çok yakında.',
       'promodal.f1': '🎬 Video Aha',
       'promodal.f1d': 'Videonun bir kısmı yavaş yavaş değişir',
       'promodal.f2': '⚡ Aha Düellosu düzenle (buton odası, en fazla 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>Aha deneyimi nedir?</h2>
-      <p>Bir fotoğrafın veya videonun bir yeri zamanla yavaş yavaş değişir… Değişimi fark et ve o "Aha!" anının tadını çıkar — eğlenceli bir beyin antrenmanı.</p>
+      <p>Bir fotoğrafın veya videonun bir yeri zamanla yavaş yavaş değişir…</p>
+      <p>Değişimi fark et ve o "Aha!" anının tadını çıkar — eğlenceli bir beyin antrenmanı.</p>
       <h2>Nasıl oynanır</h2>
       <ol>
         <li>Bir sahne seç ya da kendi fotoğrafını yükle</li>
@@ -282,11 +313,16 @@
         <li>Hepsini bul ve tamamla! İpucu ve Cevabı göster de var</li>
       </ol>
       <h2>Bulmaca oluşturma</h2>
-      <p>"Fotoğraftan oluştur"da <b>Oto</b> (cihazdaki analiz doğal ve belirgin noktaları seçer) ya da <b>Nokta seç</b> (1–5 noktaya dokun; renk, kaybol, büyü, döndür, bulanıklaştır, ışık olmak üzere 6 değişim türü ve fırça boyutu) kullanabilirsin.</p>
+      <p>"Fotoğraftan oluştur"da <b>Oto</b> (cihazdaki analiz doğal ve belirgin noktaları seçer) ya da <b>Nokta seç</b></p>
+      <p>(1–5 noktaya dokun; renk, kaybol, büyü, döndür, bulanıklaştır, ışık olmak üzere 6 değişim türü ve fırça boyutu) kullanabilirsin.</p>
       <h2>Arkadaşlarla paylaşma</h2>
       <p><b>Paylaşım kodu</b> veya <b>QR kod</b> ile paylaş. Arkadaşın "Paylaşılan bulmacayı oyna"ya dokunur ve kodu yapıştırır.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Video Aha</b>: videonun bir kısmı yavaş yavaş değişir.<br>⚡ <b>Aha Düellosu</b>: tek cihazda iki oyuncu — önce basan ve 5 puana ulaşan kazanır!<br>🛰️ Çevrimiçi odalar yakında.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Video Aha</b>: videonun bir kısmı yavaş yavaş değişir.</li>
+        <li>⚡ <b>Aha Düellosu</b>: tek cihazda iki oyuncu — önce basan ve 5 puana ulaşan kazanır!</li>
+        <li>🛰️ Çevrimiçi odalar yakında.</li>
+      </ul>
       <p>PRO, 31 Ocak 2027'ye kadar ¥300 tek seferlik (lansman fiyatı). 1 Şubat 2027'den itibaren normal fiyat ¥500.</p>
       <h2>İletişim</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -299,11 +335,12 @@
       <h2>2. Saklanan bilgiler</h2>
       <p>Ayarlar (dil, metin boyutu, ses vb.) ve "Bulmacalarım" yalnızca bu cihazda (uygulama depolama alanında) saklanır. Hesap kaydı yoktur.</p>
       <h2>3. Paylaşım özelliği</h2>
-      <p>Paylaşım kodu ve QR kod yalnızca sen "Gönder"e bastığında, seçtiğin kişiye iletilir. Paylaşım kodu yalnızca bulmaca görüntüsünü (küçültülmüş ve sıkıştırılmış) ve değişim noktası bilgilerini içerir.</p>
+      <p>Paylaşım kodu ve QR kod yalnızca sen "Gönder"e bastığında, seçtiğin kişiye iletilir.</p>
+      <p>Paylaşım kodu yalnızca bulmaca görüntüsünü (küçültülmüş ve sıkıştırılmış) ve değişim noktası bilgilerini içerir.</p>
       <h2>4. Reklam ve erişim analizi</h2>
       <p>Uygulama reklam göstermez ve erişim analiz aracı kullanmaz.</p>
       <h2>5. İletişim</h2>
       <p>Bu politikayla ilgili sorularınız için: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Yürürlük: Aralık 2026</p>
-    `
+    `,
 };

@@ -96,6 +96,10 @@
       'play.again': 'Opnieuw spelen',
       'play.shareProblem': 'Puzzel delen',
       'play.hintOn': 'Hint: kijk in de oplichtende cirkel',
+      'play.hintDirLeft': 'In de linkerhelft!',
+      'play.hintDirRight': 'In de rechterhelft!',
+      'play.hintDirTop': 'In de bovenste helft!',
+      'play.hintDirBottom': 'In de onderste helft!',
       'play.resultTitle': 'Aha! Gehaald!',
       'play.resultTitleReveal': 'Antwoord',
       'play.resultTime': 'Tijd',
@@ -104,6 +108,12 @@
       'play.progress': 'Verandering',
       'play.pipsLabel': 'Gevonden',
       'play.nextScene': 'Volgende scène',
+      'review.side': 'Naast elkaar',
+      'review.before': 'Voor',
+      'review.after': 'Na',
+      'review.boxOn': 'Kaders AAN',
+      'review.boxOff': 'Kaders UIT',
+      'review.again': 'Bekijk de puzzel opnieuw',
 
       'share.lead': 'Kopieer de code en stuur hem, of laat hen de QR scannen.',
       'share.code': 'Deelcode',
@@ -127,30 +137,50 @@
       'receive.demoName': 'Gedeelde puzzel (Strand)',
 
       'pro.title': 'PRO-plan',
-      'pro.note': 'In dit prototype zijn PRO-functies open om uit te proberen.',
+      'pro.note': 'Koop PRO één keer en ontgrendel alle functies hieronder.',
       'pro.video': 'Video-Aha',
       'pro.videoDesc': 'Een deel van een video verandert langzaam!',
       'pro.battle': 'Organiseer een Aha-duel',
-      'pro.battleDesc': 'Buzzkamer, tot 4 spelers (gasten gratis) / 2 spelers op één apparaat',
+      'pro.battleDesc': 'Buzzerruimte, tot 4 spelers (gasten gratis) / 2 spelers op één apparaat',
       'pro.export': 'Verticale socialvideo exporteren',
       'pro.exportDesc': '9:16-clip voor TikTok / Reels / Shorts',
       'pro.room': 'Online Aha-duelkamer (host)',
-      'pro.roomDesc': 'Nodig tot 4 vrienden uit via kamercode / QR (binnenkort)',
+      'pro.roomDesc': 'Nodig tot 4 vrienden uit via roomcode / QR',
       'pro.soon': 'Binnenkort',
       'pro.plan': 'PRO ¥300 eenmalig (lanceringsprijs tot 31-01-2027)',
       'pro.planAfter': '¥500 eenmalig vanaf 01-02-2027',
-      'pro.planNote': 'Gratis: Aha op gegenereerde scènes (30 s→20 s→10 s→Hint), automatisch maken van je foto, 1–3 handmatige plekken, puzzels versturen en ontvangen. PRO: Video-Aha, Aha-duel organiseren (tot 4), uitgebreide maker (4–5 plekken / 5–60 s / geen watermerk), verticale socialvideo exporteren.',
-      'pro.unlocked': 'PRO-proef actief!',
+      'pro.planFreeTitle': 'Gratis inbegrepen',
+      'pro.planFree1': 'Aha op gegenereerde scènes (30 s→20 s→10 s→Hint)',
+      'pro.planFree2': 'Automatisch maken van je foto / 1–3 handmatige plekken',
+      'pro.planFree3': 'Puzzels versturen en ontvangen met vrienden',
+      'pro.planProTitle': 'In PRO inbegrepen',
+      'pro.planPro1': 'Video-Aha',
+      'pro.planPro2': 'Aha-duel organiseren (tot 4 spelers · 2 op één apparaat)',
+      'pro.planPro3': 'Uitgebreide maker (4–5 plekken / 5–60 s / geen watermerk)',
+      'pro.planPro4': 'Verticale video exporteren voor socials',
+      'pro.planNote': 'Eenmalige aankoop, geen extra kosten. Gebruik “Aankoop herstellen” wanneer nodig, bijvoorbeeld bij een nieuw apparaat.',
+      'pro.buy': 'PRO kopen (¥{price}, eenmalig)',
+      'pro.buying': 'Aankoop verwerken…',
+      'pro.restore': 'Aankoop herstellen',
+      'pro.restored': 'Aankoop hersteld!',
+      'pro.restoreNone': 'Geen aankoop gevonden om te herstellen',
+      'pro.purchased': 'PRO gekocht!',
+      'pro.purchaseFail': 'Aankoop mislukt. Probeer het opnieuw',
+      'pro.statusPro': 'PRO actief',
+      'pro.statusFree': 'Gratis versie',
+      'pro.lockLocal': 'Terug naar gratis (om te testen)',
+      'pro.lockDone': 'Teruggezet naar gratis',
+      'pro.unlocked': 'PRO is actief!',
 
       'promodal.title': 'Wat PRO ontgrendelt',
-      'promodal.lead': 'Deze functie hoort bij PRO. Je kunt hem in dit prototype proberen.',
+      'promodal.lead': 'Deze functie wordt ontgrendeld met PRO. Eén aankoop opent alles hieronder.',
       'promodal.price': 'PRO ¥300 (eenmalig, tot 31-01-2027) / ¥500 vanaf 1-2',
-      'promodal.try': 'PRO proberen (prototype)',
+      'promodal.try': 'PRO activeren',
       'promodal.fManual': 'De uitgebreide maker (4–5 plekken) is een PRO-functie. 1–3 plekken zijn gratis.',
       'promodal.fVideo': 'Video-Aha is een PRO-functie.',
       'promodal.fBattle': 'Een Aha-duel organiseren (tot 4) is een PRO-functie. Gasten spelen gratis.',
       'promodal.fExport': 'Verticale socialvideo exporteren is een PRO-functie.',
-      'promodal.fRoom': 'Online hostkamers (tot 4) zijn een PRO-functie. Binnenkort!',
+      'promodal.fRoom': 'Online hostruimtes voor Aha-duels (tot 4) komen binnenkort.',
       'promodal.f1': '🎬 Video-Aha',
       'promodal.f1d': 'Een deel van een video verandert langzaam',
       'promodal.f2': '⚡ Organiseer een Aha-duel (buzzkamer, tot 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>Wat is een Aha-ervaring?</h2>
-      <p>Ergens in een foto of video verandert iets langzaam in de loop van de tijd… Merk de verandering op en geniet van dat "Aha!"-moment — een leuke breintraining.</p>
+      <p>Ergens in een foto of video verandert iets langzaam in de loop van de tijd…</p>
+      <p>Merk de verandering op en geniet van dat "Aha!"-moment — een leuke breintraining.</p>
       <h2>Zo speel je</h2>
       <ol>
         <li>Kies een scène of upload je eigen foto</li>
@@ -282,11 +313,16 @@
         <li>Vind ze allemaal om te slagen! Hint en Antwoord tonen zijn beschikbaar</li>
       </ol>
       <h2>Puzzels maken</h2>
-      <p>In "Maak van een foto" kun je <b>Auto</b> gebruiken (analyse op het apparaat kiest natuurlijke, opvallende plekken) of <b>Plekken kiezen</b> (tik 1–5 plekken; 6 veranderingstypen — kleur, verdwijnen, groter, draaien, vervagen, licht — plus penseelgrootte).</p>
+      <p>In "Maak van een foto" kun je <b>Auto</b> gebruiken (analyse op het apparaat kiest natuurlijke, opvallende plekken) of</p>
+      <p><b>Plekken kiezen</b> (tik 1–5 plekken; 6 veranderingstypen — kleur, verdwijnen, groter, draaien, vervagen, licht — plus penseelgrootte).</p>
       <h2>Naar vrienden sturen</h2>
       <p>Deel met een <b>deelcode</b> of <b>QR-code</b>. Je vriend tikt op "Speel een gedeelde puzzel" en plakt de code.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Video-Aha</b>: een deel van een video verandert langzaam.<br>⚡ <b>Aha-duel</b>: twee spelers op één apparaat — wie eerst buzzert en 5 punten haalt, wint!<br>🛰️ Online kamers komen binnenkort.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Video-Aha</b>: een deel van een video verandert langzaam.</li>
+        <li>⚡ <b>Aha-duel</b>: twee spelers op één apparaat — wie eerst buzzert en 5 punten haalt, wint!</li>
+        <li>🛰️ Online kamers komen binnenkort.</li>
+      </ul>
       <p>PRO kost ¥300 eenmalig tot 31 januari 2027 (lanceringsprijs). Vanaf 1 februari 2027 is de normale prijs ¥500.</p>
       <h2>Contact</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -299,11 +335,12 @@
       <h2>2. Opgeslagen gegevens</h2>
       <p>Instellingen (taal, tekstgrootte, volume enz.) en "Mijn puzzels" worden alleen op dit apparaat opgeslagen. Er is geen account.</p>
       <h2>3. Delen</h2>
-      <p>Deelcodes en QR-codes worden alleen doorgegeven wanneer je op Delen drukt, aan de ontvanger die je kiest. Een deelcode bevat alleen de puzzelafbeelding (verkleind en gecomprimeerd) en de gegevens van de veranderplekken.</p>
+      <p>Deelcodes en QR-codes worden alleen doorgegeven wanneer je op Delen drukt, aan de ontvanger die je kiest.</p>
+      <p>Een deelcode bevat alleen de puzzelafbeelding (verkleind en gecomprimeerd) en de gegevens van de veranderplekken.</p>
       <h2>4. Advertenties en analyse</h2>
       <p>De app toont geen advertenties en gebruikt geen analysetools.</p>
       <h2>5. Contact</h2>
       <p>Vragen: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Geldig: december 2026</p>
-    `
+    `,
 };

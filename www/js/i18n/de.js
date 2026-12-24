@@ -96,6 +96,10 @@
       'play.again': 'Nochmal spielen',
       'play.shareProblem': 'Rätsel teilen',
       'play.hintOn': 'Hinweis: Schau in den leuchtenden Kreis',
+      'play.hintDirLeft': 'In der linken Hälfte!',
+      'play.hintDirRight': 'In der rechten Hälfte!',
+      'play.hintDirTop': 'In der oberen Hälfte!',
+      'play.hintDirBottom': 'In der unteren Hälfte!',
       'play.resultTitle': 'Aha! Geschafft!',
       'play.resultTitleReveal': 'Lösung',
       'play.resultTime': 'Zeit',
@@ -104,6 +108,12 @@
       'play.progress': 'Änderung',
       'play.pipsLabel': 'Gefunden',
       'play.nextScene': 'Nächste Szene',
+      'review.side': 'Nebeneinander',
+      'review.before': 'Vorher',
+      'review.after': 'Nachher',
+      'review.boxOn': 'Rahmen AN',
+      'review.boxOff': 'Rahmen AUS',
+      'review.again': 'Rätsel nochmal ansehen',
 
       'share.lead': 'Kopiere den Code und schicke ihn, oder lass den QR scannen.',
       'share.code': 'Teilungscode',
@@ -127,7 +137,7 @@
       'receive.demoName': 'Geteiltes Rätsel (Strand)',
 
       'pro.title': 'PRO-Tarif',
-      'pro.note': 'In diesem Prototyp sind PRO-Funktionen zum Ausprobieren offen.',
+      'pro.note': 'Mit dem einmaligen PRO-Kauf schaltest du alle Funktionen unten frei.',
       'pro.video': 'Video-Aha',
       'pro.videoDesc': 'Ein Teil eines Videos verändert sich langsam!',
       'pro.battle': 'Aha-Duell veranstalten',
@@ -135,22 +145,42 @@
       'pro.export': 'Vertikales Social-Video exportieren',
       'pro.exportDesc': '9:16-Clip für TikTok / Reels / Shorts',
       'pro.room': 'Online-Duellraum (Gastgeber)',
-      'pro.roomDesc': 'Bis zu 4 Freunde per Raumcode / QR einladen (bald)',
-      'pro.soon': 'Bald',
+      'pro.roomDesc': 'Bis zu 4 Freunde per Raumcode / QR einladen',
+      'pro.soon': 'Bald verfügbar',
       'pro.plan': 'PRO ¥300 Einmalkauf (Einführungspreis bis 31.01.2027)',
       'pro.planAfter': '¥500 Einmalkauf ab 01.02.2027',
-      'pro.planNote': 'Gratis: Aha auf generierten Szenen (30 s→20 s→10 s→Hinweis), Auto-Erstellung aus deinem Foto, 1–3 manuelle Stellen, Rätsel senden und empfangen. PRO: Video-Aha, Aha-Duell veranstalten (bis 4), erweiterter Ersteller (4–5 Stellen / 5–60 s / ohne Wasserzeichen), vertikaler Social-Video-Export.',
-      'pro.unlocked': 'PRO-Test aktiv!',
+      'pro.planFreeTitle': 'Kostenlos enthalten',
+      'pro.planFree1': 'Aha auf generierten Szenen (30 s→20 s→10 s→Hinweis)',
+      'pro.planFree2': 'Auto-Erstellung aus deinem Foto / 1–3 manuelle Stellen',
+      'pro.planFree3': 'Rätsel mit Freunden senden und empfangen',
+      'pro.planProTitle': 'Mit PRO enthalten',
+      'pro.planPro1': 'Video-Aha',
+      'pro.planPro2': 'Aha-Duell veranstalten (bis 4 Spieler · 2 an einem Gerät)',
+      'pro.planPro3': 'Erweiterter Ersteller (4–5 Stellen / 5–60 s / ohne Wasserzeichen)',
+      'pro.planPro4': 'Vertikaler Social-Video-Export',
+      'pro.planNote': 'Einmalkauf, keine weiteren Kosten. Über „Kauf wiederherstellen“ holst du ihn z. B. nach einem Gerätewechsel zurück.',
+      'pro.buy': 'PRO kaufen (¥{price}, Einmalkauf)',
+      'pro.buying': 'Kauf wird verarbeitet…',
+      'pro.restore': 'Kauf wiederherstellen',
+      'pro.restored': 'Kauf wiederhergestellt!',
+      'pro.restoreNone': 'Kein wiederherstellbarer Kauf gefunden',
+      'pro.purchased': 'PRO gekauft!',
+      'pro.purchaseFail': 'Der Kauf konnte nicht abgeschlossen werden. Bitte erneut versuchen',
+      'pro.statusPro': 'PRO aktiv',
+      'pro.statusFree': 'Gratisversion',
+      'pro.lockLocal': 'Auf Gratis zurücksetzen (zum Testen)',
+      'pro.lockDone': 'Auf Gratis zurückgesetzt',
+      'pro.unlocked': 'PRO ist aktiv!',
 
       'promodal.title': 'Das schaltet PRO frei',
-      'promodal.lead': 'Diese Funktion gehört zu PRO. Im Prototyp kannst du sie testen.',
+      'promodal.lead': 'Diese Funktion wird mit PRO freigeschaltet. Ein Kauf öffnet alles unten.',
       'promodal.price': 'PRO ¥300 (Einmalkauf, bis 31.01.2027) / ¥500 ab 1.2.',
-      'promodal.try': 'PRO testen (Prototyp)',
+      'promodal.try': 'PRO aktivieren',
       'promodal.fManual': 'Der erweiterte Ersteller (4–5 Stellen) ist eine PRO-Funktion. 1–3 Stellen sind gratis.',
       'promodal.fVideo': 'Video-Aha ist eine PRO-Funktion.',
       'promodal.fBattle': 'Ein Aha-Duell veranstalten (bis 4) ist eine PRO-Funktion. Gäste spielen gratis.',
       'promodal.fExport': 'Der vertikale Social-Video-Export ist eine PRO-Funktion.',
-      'promodal.fRoom': 'Online-Gastgeberräume (bis 4) sind eine PRO-Funktion. Bald!',
+      'promodal.fRoom': 'Online-Host-Räume für Aha-Duelle (bis 4) sind bald verfügbar.',
       'promodal.f1': '🎬 Video-Aha',
       'promodal.f1d': 'Ein Teil eines Videos verändert sich langsam',
       'promodal.f2': '⚡ Aha-Duell veranstalten (Buzzerraum, bis 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>Was ist ein Aha-Erlebnis?</h2>
-      <p>Etwas in einem Foto oder Video verändert sich mit der Zeit langsam… Entdecke die Veränderung und genieße diesen „Aha!“-Moment – ein unterhaltsames Gehirntraining.</p>
+      <p>Etwas in einem Foto oder Video verändert sich mit der Zeit langsam…</p>
+      <p>Entdecke die Veränderung und genieße diesen „Aha!“-Moment – ein unterhaltsames Gehirntraining.</p>
       <h2>So wird gespielt</h2>
       <ol>
         <li>Wähle eine Szene oder lade dein eigenes Foto hoch</li>
@@ -286,7 +317,11 @@
       <h2>An Freunde senden</h2>
       <p>Teile per <b>Code</b> oder <b>QR-Code</b>. Freunde tippen auf „Geteiltes Rätsel spielen“ und fügen den Code ein.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Video-Aha</b>: Ein Teil eines Videos verändert sich langsam.<br>⚡ <b>Aha-Duell</b>: zwei Spieler an einem Gerät – wer zuerst buzzert und 5 Punkte erreicht, gewinnt!<br>🛰️ Online-Räume kommen bald.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Video-Aha</b>: Ein Teil eines Videos verändert sich langsam.</li>
+        <li>⚡ <b>Aha-Duell</b>: zwei Spieler an einem Gerät – wer zuerst buzzert und 5 Punkte erreicht, gewinnt!</li>
+        <li>🛰️ Online-Räume kommen bald.</li>
+      </ul>
       <p>PRO kostet ¥300 als Einmalkauf bis 31. Januar 2027 (Einführungspreis). Ab 1. Februar 2027 beträgt der normale Preis ¥500.</p>
       <h2>Kontakt</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -295,15 +330,17 @@
       <h2>Datenschutzerklärung</h2>
       <p>AHA („die App“) respektiert deine Fotos und deine Privatsphäre.</p>
       <h2>1. Fotos und Videos</h2>
-      <p>Ausgewählte Fotos und Videos werden <b>nur auf deinem Gerät</b> analysiert, bearbeitet und angezeigt. Sie werden nie auf einen Server hochgeladen.</p>
+      <p>Ausgewählte Fotos und Videos werden <b>nur auf deinem Gerät</b> analysiert, bearbeitet und angezeigt.</p>
+      <p>Sie werden nie auf einen Server hochgeladen.</p>
       <h2>2. Gespeicherte Daten</h2>
       <p>Einstellungen (Sprache, Textgröße, Lautstärke usw.) und „Meine Rätsel“ werden nur auf diesem Gerät gespeichert. Es gibt kein Konto.</p>
       <h2>3. Teilen</h2>
-      <p>Codes und QR-Codes werden nur weitergegeben, wenn du auf Teilen tippst, an den von dir gewählten Empfänger. Ein Code enthält nur das Rätselbild (verkleinert und komprimiert) und die Daten der Änderungsstellen.</p>
+      <p>Codes und QR-Codes werden nur weitergegeben, wenn du auf Teilen tippst, an den von dir gewählten Empfänger.</p>
+      <p>Ein Code enthält nur das Rätselbild (verkleinert und komprimiert) und die Daten der Änderungsstellen.</p>
       <h2>4. Werbung und Analyse</h2>
       <p>Die App zeigt keine Werbung und nutzt keine Analysetools.</p>
       <h2>5. Kontakt</h2>
       <p>Fragen: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Gültig: Dezember 2026</p>
-    `
+    `,
 };

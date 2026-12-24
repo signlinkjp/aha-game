@@ -96,6 +96,10 @@
       'play.again': 'Main lagi',
       'play.shareProblem': 'Bagikan teka-teki',
       'play.hintOn': 'Petunjuk: cari di dalam lingkaran bercahaya',
+      'play.hintDirLeft': 'Ada di setengah kiri!',
+      'play.hintDirRight': 'Ada di setengah kanan!',
+      'play.hintDirTop': 'Ada di setengah atas!',
+      'play.hintDirBottom': 'Ada di setengah bawah!',
       'play.resultTitle': 'Aha! Selesai!',
       'play.resultTitleReveal': 'Jawaban',
       'play.resultTime': 'Waktu',
@@ -104,6 +108,12 @@
       'play.progress': 'Perubahan',
       'play.pipsLabel': 'Ditemukan',
       'play.nextScene': 'Adegan berikutnya',
+      'review.side': 'Berdampingan',
+      'review.before': 'Sebelum',
+      'review.after': 'Sesudah',
+      'review.boxOn': 'Kotak perubahan AKTIF',
+      'review.boxOff': 'Kotak perubahan NONAKTIF',
+      'review.again': 'Lihat lagi teka-tekinya',
 
       'share.lead': 'Salin kode dan kirim, atau minta mereka memindai QR.',
       'share.code': 'Kode berbagi',
@@ -127,7 +137,7 @@
       'receive.demoName': 'Teka-teki yang diterima (Pantai)',
 
       'pro.title': 'Paket PRO',
-      'pro.note': 'Di prototipe ini, fitur PRO terbuka untuk dicoba.',
+      'pro.note': 'Beli PRO sekali untuk membuka semua fitur di bawah.',
       'pro.video': 'Aha video',
       'pro.videoDesc': 'Sebagian video berubah perlahan!',
       'pro.battle': 'Selenggarakan Duel Aha',
@@ -135,22 +145,42 @@
       'pro.export': 'Ekspor video vertikal media sosial',
       'pro.exportDesc': 'Klip 9:16 untuk TikTok / Reels / Shorts',
       'pro.room': 'Ruang Duel Aha daring (tuan rumah)',
-      'pro.roomDesc': 'Undang hingga 4 teman lewat kode ruang / QR (segera hadir)',
-      'pro.soon': 'Segera',
+      'pro.roomDesc': 'Undang hingga 4 teman lewat kode ruang / QR',
+      'pro.soon': 'Segera hadir',
       'pro.plan': 'PRO ¥300 sekali bayar (harga peluncuran hingga 31/01/2027)',
       'pro.planAfter': '¥500 sekali bayar mulai 01/02/2027',
-      'pro.planNote': 'Gratis: Aha pada adegan buatan (30 dtk→20 dtk→10 dtk→Petunjuk), buat otomatis dari fotomu, 1–3 titik manual, kirim & terima teka-teki. PRO: Aha video, selenggarakan Duel Aha (hingga 4), pembuat detail (4–5 titik / 5–60 dtk / tanpa tanda air), ekspor video vertikal media sosial.',
-      'pro.unlocked': 'Uji coba PRO aktif!',
+      'pro.planFreeTitle': 'Gratis mencakup',
+      'pro.planFree1': 'Aha pada adegan buatan (30 dtk→20→10→Petunjuk)',
+      'pro.planFree2': 'Buat otomatis dari fotomu / 1–3 titik manual',
+      'pro.planFree3': 'Kirim & terima teka-teki dengan teman',
+      'pro.planProTitle': 'PRO mencakup',
+      'pro.planPro1': 'Aha video',
+      'pro.planPro2': 'Selenggarakan Duel Aha (hingga 4 pemain · 2 di satu perangkat)',
+      'pro.planPro3': 'Pembuat detail (4–5 titik / 5–60 dtk / tanpa tanda air)',
+      'pro.planPro4': 'Ekspor video vertikal media sosial',
+      'pro.planNote': 'Sekali bayar, tanpa biaya tambahan. Gunakan "Pulihkan pembelian" saat diperlukan, misalnya ganti perangkat.',
+      'pro.buy': 'Beli PRO (¥{price}, sekali bayar)',
+      'pro.buying': 'Memproses pembelian…',
+      'pro.restore': 'Pulihkan pembelian',
+      'pro.restored': 'Pembelian dipulihkan!',
+      'pro.restoreNone': 'Tidak ada pembelian yang bisa dipulihkan',
+      'pro.purchased': 'PRO sudah dibeli!',
+      'pro.purchaseFail': 'Pembelian gagal. Silakan coba lagi',
+      'pro.statusPro': 'PRO aktif',
+      'pro.statusFree': 'Versi gratis',
+      'pro.lockLocal': 'Kembali ke gratis (untuk uji coba)',
+      'pro.lockDone': 'Kembali ke versi gratis',
+      'pro.unlocked': 'PRO aktif!',
 
       'promodal.title': 'Yang dibuka PRO',
-      'promodal.lead': 'Fitur ini bagian dari PRO. Kamu bisa mencobanya di prototipe ini.',
+      'promodal.lead': 'Fitur ini terbuka dengan PRO. Sekali beli, semua di bawah aktif.',
       'promodal.price': 'PRO ¥300 (sekali bayar, hingga 31/01/2027) / ¥500 mulai 1/2',
-      'promodal.try': 'Coba buka PRO (prototipe)',
+      'promodal.try': 'Aktifkan PRO',
       'promodal.fManual': 'Pembuat detail (4–5 titik) adalah fitur PRO. 1–3 titik gratis.',
       'promodal.fVideo': 'Aha video adalah fitur PRO.',
       'promodal.fBattle': 'Menyelenggarakan Duel Aha (hingga 4) adalah fitur PRO. Tamu ikut gratis.',
       'promodal.fExport': 'Ekspor video vertikal media sosial adalah fitur PRO.',
-      'promodal.fRoom': 'Ruang tuan rumah daring (hingga 4) adalah fitur PRO. Segera hadir!',
+      'promodal.fRoom': 'Ruang penyelenggara Duel Aha daring (hingga 4) segera hadir.',
       'promodal.f1': '🎬 Aha video',
       'promodal.f1d': 'Sebagian video berubah perlahan',
       'promodal.f2': '⚡ Selenggarakan Duel Aha (ruang tekan cepat, hingga 4)',
@@ -282,11 +312,16 @@
         <li>Temukan semuanya untuk selesai! Ada Petunjuk dan Lihat jawaban</li>
       </ol>
       <h2>Membuat teka-teki</h2>
-      <p>Di "Buat dari foto" kamu bisa memakai <b>Otomatis</b> (analisis di perangkat memilih titik alami yang mudah terlihat) atau <b>Pilih titik</b> (ketuk 1–5 titik; 6 jenis perubahan — warna, hilang, membesar, berputar, kabur, terang — plus ukuran kuas).</p>
+      <p>Di "Buat dari foto" kamu bisa memakai <b>Otomatis</b> (analisis di perangkat memilih titik alami yang mudah terlihat)</p>
+      <p>atau <b>Pilih titik</b> (ketuk 1–5 titik; 6 jenis perubahan — warna, hilang, membesar, berputar, kabur, terang — plus ukuran kuas).</p>
       <h2>Kirim ke teman</h2>
       <p>Bagikan dengan <b>kode berbagi</b> atau <b>kode QR</b>. Temanmu mengetuk "Mainkan teka-teki yang diterima" lalu menempel kodenya.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Aha video</b>: sebagian video berubah perlahan.<br>⚡ <b>Duel Aha</b>: dua pemain di satu perangkat — yang menekan dulu dan mencapai 5 poin menang!<br>🛰️ Ruang daring segera hadir.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Aha video</b>: sebagian video berubah perlahan.</li>
+        <li>⚡ <b>Duel Aha</b>: dua pemain di satu perangkat — yang menekan dulu dan mencapai 5 poin menang!</li>
+        <li>🛰️ Ruang daring segera hadir.</li>
+      </ul>
       <p>PRO berharga ¥300 sekali bayar hingga 31 Januari 2027 (harga peluncuran). Mulai 1 Februari 2027 harga normalnya ¥500.</p>
       <h2>Kontak</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -299,11 +334,12 @@
       <h2>2. Data yang disimpan</h2>
       <p>Pengaturan (bahasa, ukuran teks, volume, dll.) dan "Teka-tekiku" disimpan hanya di perangkat ini. Tidak ada akun.</p>
       <h2>3. Berbagi</h2>
-      <p>Kode berbagi dan kode QR hanya diteruskan saat Anda menekan Bagikan, kepada penerima yang Anda pilih. Kode berbagi hanya berisi gambar teka-teki (diperkecil dan dikompresi) serta data titik perubahan.</p>
+      <p>Kode berbagi dan kode QR hanya diteruskan saat Anda menekan Bagikan, kepada penerima yang Anda pilih.</p>
+      <p>Kode berbagi hanya berisi gambar teka-teki (diperkecil dan dikompresi) serta data titik perubahan.</p>
       <h2>4. Iklan dan analitik</h2>
       <p>Aplikasi ini tidak menampilkan iklan dan tidak memakai alat analitik apa pun.</p>
       <h2>5. Kontak</h2>
       <p>Pertanyaan: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Berlaku: Desember 2026</p>
-    `
+    `,
 };

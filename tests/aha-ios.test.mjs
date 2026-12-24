@@ -484,3 +484,69 @@ test('SETUP_SAFARI.md and README.md exist and name the settled values', () => {
     assert.ok(setup.includes(needle), `SETUP_SAFARI.md should mention ${needle}`);
   }
 });
+
+// ---------------------------------------------------------------- v1.0.2 features
+
+test('v1.0.2 web bundle: PRO purchase/restore, direction hint, answer review, BGM v2 and difficulty table', () => {
+  const html = text('www/index.html');
+  // new UI hooks shipped in www/
+  for (const id of ['playHintDir', 'answerReview', 'cmpBefore', 'cmpAfter', 'btnCmpBox', 'btnReviewAgain', 'proStatus', 'btnProBuy', 'btnProRestore', 'btnProLockLocal', 'btnProBuyModal']) {
+    assert.ok(html.includes(`id="${id}"`), `index.html missing #${id}`);
+  }
+  assert.ok(html.includes('src="js/pro.js"'), 'index.html must load js/pro.js');
+  assert.ok(exists('www/js/pro.js'), 'www/js/pro.js missing');
+  // PRO entitlement module: StoreKit product id + prices + restore/lock
+  const pro = text('www/js/pro.js');
+  assert.match(pro, /jp\.tmaks\.aha\.pro/);
+  assert.match(pro, /AhaStoreKit/);
+  assert.match(pro, /PRICE_LAUNCH\s*=\s*300/);
+  assert.match(pro, /PRICE_REGULAR\s*=\s*500/);
+  assert.match(pro, /Date\.UTC\(2027, 0, 31, 15, 0, 0\)/);
+  assert.match(pro, /async purchase\(/);
+  assert.match(pro, /async restore\(/);
+  assert.match(pro, /lockLocal\(\)/);
+  // direction hint computed from real coordinates + canvas not mirrored
+  const analyze = text('www/js/analyze.js');
+  assert.match(analyze, /function directionHint\(spots\)/);
+  assert.match(analyze, /horizontal: target\.x < 0\.5 \? 'left' : 'right'/);
+  assert.match(analyze, /vertical: target\.y < 0\.5 \? 'top' : 'bottom'/);
+  // BGM v1.0.2: slower (72 BPM / 833 ms) major melody with low-pass
+  const audio = text('www/js/audio.js');
+  assert.match(audio, /bpm:\s*72/);
+  assert.match(audio, /intervalMs:\s*833/);
+  assert.match(audio, /scale:\s*'major'/);
+  assert.match(audio, /lowpassHz:\s*1800/);
+  // difficulty profiles incl. future slots
+  const app = text('www/js/app.js');
+  assert.match(app, /const DIFFICULTY_PROFILES = \{/);
+  for (const k of ['easy', 'normal', 'hard', 'very_hard', 'expert', 'master']) assert.ok(app.includes(`${k}:`), `difficulty profile ${k}`);
+  assert.match(app, /enabled:\s*false/);
+  // CSS: comparison + direction hint + list-based PRO plan
+  const css = text('www/css/app.css');
+  for (const sel of ['.hint-dir', '.answer-review', '.cmp-stage', '.plan-list', '.pro-status']) assert.ok(css.includes(sel), `css missing ${sel}`);
+  // all 20 dictionaries carry the 30 new keys
+  const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi', 'id', 'ms', 'ar', 'tr', 'nl', 'pl', 'hi', 'fil'];
+  const sandbox = { window: {}, navigator: { language: 'ja' } };
+  vm.createContext(sandbox);
+  vm.runInContext(text('www/js/i18n.js'), sandbox);
+  for (const code of LANGS) vm.runInContext(text(`www/js/i18n/${code}.js`), sandbox);
+  const W = sandbox.window;
+  const NEW_KEYS = [
+    'play.hintDirLeft', 'play.hintDirRight', 'play.hintDirTop', 'play.hintDirBottom',
+    'review.side', 'review.before', 'review.after', 'review.boxOn', 'review.boxOff', 'review.again',
+    'pro.planFreeTitle', 'pro.planFree1', 'pro.planFree2', 'pro.planFree3', 'pro.planProTitle', 'pro.planPro1', 'pro.planPro2', 'pro.planPro3', 'pro.planPro4',
+    'pro.buy', 'pro.buying', 'pro.restore', 'pro.restored', 'pro.restoreNone', 'pro.purchased', 'pro.purchaseFail', 'pro.statusPro', 'pro.statusFree', 'pro.lockLocal', 'pro.lockDone',
+  ];
+  for (const code of LANGS) {
+    assert.deepEqual(Object.keys(W.I18N[code]).sort(), Object.keys(W.I18N.ja).sort(), `${code}: key parity`);
+    for (const k of NEW_KEYS) assert.ok(String(W.I18N[code][k] ?? '').trim().length > 0, `${code}: empty ${k}`);
+  }
+  // trial-era wording is gone from ja/en PRO copy
+  for (const code of ['ja', 'en', 'zh-Hans', 'ko']) {
+    const d = W.I18N[code];
+    for (const k of ['pro.note', 'promodal.lead', 'promodal.try']) assert.doesNotMatch(String(d[k]), /試作|おためし|prototype|Prototyp|prototipo|試用版|プロトタイプ/i, `${code}.${k} still has trial wording`);
+  }
+  assert.equal(W.I18N.ja['pro.soon'], '近日公開');
+  assert.match(W.I18N.ja['howto.body'], /<ul class="check-list">/);
+  assert.match(W.I18N.ja['howto.body'], /近日公開/);
+});

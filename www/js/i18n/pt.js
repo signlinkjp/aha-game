@@ -96,6 +96,10 @@
       'play.again': 'Jogar de novo',
       'play.shareProblem': 'Compartilhar desafio',
       'play.hintOn': 'Dica: olhe dentro do círculo brilhante',
+      'play.hintDirLeft': 'Na metade esquerda!',
+      'play.hintDirRight': 'Na metade direita!',
+      'play.hintDirTop': 'Na metade superior!',
+      'play.hintDirBottom': 'Na metade inferior!',
       'play.resultTitle': 'Aha! Concluído!',
       'play.resultTitleReveal': 'Resposta',
       'play.resultTime': 'Tempo',
@@ -104,6 +108,12 @@
       'play.progress': 'Mudança',
       'play.pipsLabel': 'Encontrados',
       'play.nextScene': 'Próxima cena',
+      'review.side': 'Lado a lado',
+      'review.before': 'Antes',
+      'review.after': 'Depois',
+      'review.boxOn': 'Marcas ON',
+      'review.boxOff': 'Marcas OFF',
+      'review.again': 'Ver o desafio de novo',
 
       'share.lead': 'Copie o código e envie, ou peça para lerem o QR.',
       'share.code': 'Código de compartilhamento',
@@ -127,30 +137,50 @@
       'receive.demoName': 'Desafio recebido (Praia)',
 
       'pro.title': 'Plano PRO',
-      'pro.note': 'Neste protótipo, os recursos PRO estão abertos para teste.',
+      'pro.note': 'Compre o PRO uma vez e libere todos os recursos abaixo.',
       'pro.video': 'Aha em vídeo',
       'pro.videoDesc': 'Parte de um vídeo muda aos poucos!',
       'pro.battle': 'Organizar um Duelo Aha',
-      'pro.battleDesc': 'Sala de botão, até 4 jogadores (convidados grátis) / 2 jogadores em um aparelho',
+      'pro.battleDesc': 'Sala de apertar, até 4 jogadores (convidados grátis) / 2 jogadores no mesmo aparelho',
       'pro.export': 'Exportar vídeo vertical para redes',
       'pro.exportDesc': 'Clipe 9:16 para TikTok / Reels / Shorts',
       'pro.room': 'Sala online de Duelo Aha (anfitrião)',
-      'pro.roomDesc': 'Convide até 4 amigos por código / QR (em breve)',
+      'pro.roomDesc': 'Convide até 4 amigos por código / QR',
       'pro.soon': 'Em breve',
       'pro.plan': 'PRO ¥300 pagamento único (preço de lançamento até 31/01/2027)',
       'pro.planAfter': '¥500 pagamento único a partir de 01/02/2027',
-      'pro.planNote': "Grátis: Aha em cenas geradas (30 s→20 s→10 s→Dica), criação automática com sua foto, 1–3 pontos manuais, enviar e receber desafios. PRO: Aha em vídeo, organizar Duelo Aha (até 4), criador avançado (4–5 pontos / 5–60 s / sem marca d'água), exportar vídeo vertical para redes.",
-      'pro.unlocked': 'Teste PRO ativo!',
+      'pro.planFreeTitle': 'Grátis inclui',
+      'pro.planFree1': 'Aha em cenas geradas (30 s→20 s→10 s→Dica)',
+      'pro.planFree2': 'Criação automática com sua foto / 1–3 pontos manuais',
+      'pro.planFree3': 'Enviar e receber desafios com amigos',
+      'pro.planProTitle': 'PRO inclui',
+      'pro.planPro1': 'Vídeo Aha',
+      'pro.planPro2': 'Organizar um Duelo Aha (até 4 jogadores · 2 no mesmo aparelho)',
+      'pro.planPro3': 'Criador avançado (4–5 pontos / 5–60 s / sem marca d’água)',
+      'pro.planPro4': 'Exportar vídeo vertical para redes sociais',
+      'pro.planNote': 'Compra única, sem cobranças extras. Use "Restaurar compra" quando precisar, como ao trocar de aparelho.',
+      'pro.buy': 'Comprar PRO (¥{price}, pagamento único)',
+      'pro.buying': 'Processando a compra…',
+      'pro.restore': 'Restaurar compra',
+      'pro.restored': 'Compra restaurada!',
+      'pro.restoreNone': 'Nenhuma compra encontrada para restaurar',
+      'pro.purchased': 'PRO comprado!',
+      'pro.purchaseFail': 'Não foi possível concluir a compra. Tente novamente',
+      'pro.statusPro': 'PRO ativo',
+      'pro.statusFree': 'Versão grátis',
+      'pro.lockLocal': 'Voltar ao estado grátis (para teste)',
+      'pro.lockDone': 'Voltou ao estado grátis',
+      'pro.unlocked': 'O PRO está ativo!',
 
       'promodal.title': 'O que o PRO libera',
-      'promodal.lead': 'Este recurso faz parte do PRO. Você pode testá-lo neste protótipo.',
+      'promodal.lead': 'Este recurso é liberado com o PRO. Uma compra abre tudo abaixo.',
       'promodal.price': 'PRO ¥300 (pagamento único, até 31/01/2027) / ¥500 a partir de 1/2',
-      'promodal.try': 'Testar PRO (protótipo)',
+      'promodal.try': 'Ativar PRO',
       'promodal.fManual': 'O criador avançado (4–5 pontos) é um recurso PRO. 1–3 pontos são grátis.',
       'promodal.fVideo': 'Aha em vídeo é um recurso PRO.',
       'promodal.fBattle': 'Organizar um Duelo Aha (até 4) é um recurso PRO. Convidados jogam grátis.',
       'promodal.fExport': 'Exportar vídeo vertical para redes é um recurso PRO.',
-      'promodal.fRoom': 'Salas online de anfitrião (até 4) são um recurso PRO. Em breve!',
+      'promodal.fRoom': 'As salas online para organizar Duelos Aha (até 4) chegam em breve.',
       'promodal.f1': '🎬 Aha em vídeo',
       'promodal.f1d': 'Parte de um vídeo muda aos poucos',
       'promodal.f2': '⚡ Organizar um Duelo Aha (sala de botão, até 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>O que é uma experiência Aha?</h2>
-      <p>Algo em uma foto ou vídeo vai mudando aos poucos com o tempo… Perceba a mudança e curta esse momento "Aha!" — um treino cerebral divertido.</p>
+      <p>Algo em uma foto ou vídeo vai mudando aos poucos com o tempo…</p>
+      <p>Perceba a mudança e curta esse momento "Aha!" — um treino cerebral divertido.</p>
       <h2>Como jogar</h2>
       <ol>
         <li>Escolha uma cena ou envie sua própria foto</li>
@@ -282,12 +313,18 @@
         <li>Encontre todos para concluir! Há Dica e Revelar</li>
       </ol>
       <h2>Criar desafios</h2>
-      <p>Em "Criar com uma foto" você pode usar <b>Auto</b> (a análise no aparelho escolhe pontos naturais e visíveis) ou <b>Escolher pontos</b> (toque em 1–5 pontos; 6 tipos de mudança — cor, desaparecer, crescer, girar, desfocar, luz — além do tamanho do pincel).</p>
+      <p>Em "Criar com uma foto" você pode usar <b>Auto</b> (a análise no aparelho escolhe pontos naturais e visíveis) ou <b>Escolher</p>
+      <p>pontos</b> (toque em 1–5 pontos; 6 tipos de mudança — cor, desaparecer, crescer, girar, desfocar, luz — além do tamanho do pincel).</p>
       <h2>Enviar para amigos</h2>
       <p>Compartilhe com um <b>código</b> ou <b>QR code</b>. Seus amigos tocam em "Jogar um desafio recebido" e colam o código.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Aha em vídeo</b>: parte de um vídeo muda aos poucos.<br>⚡ <b>Duelo Aha</b>: dois jogadores em um aparelho — quem apertar primeiro e chegar a 5 pontos vence!<br>🛰️ As salas online chegam em breve.</p>
-      <p>O PRO custa ¥300 em pagamento único até 31 de janeiro de 2027 (preço de lançamento). A partir de 1º de fevereiro de 2027, o preço normal é ¥500.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Aha em vídeo</b>: parte de um vídeo muda aos poucos.</li>
+        <li>⚡ <b>Duelo Aha</b>: dois jogadores em um aparelho — quem apertar primeiro e chegar a 5 pontos vence!</li>
+        <li>🛰️ As salas online chegam em breve.</li>
+      </ul>
+      <p>O PRO custa ¥300 em pagamento único até 31 de janeiro de 2027 (preço de lançamento).</p>
+      <p>A partir de 1º de fevereiro de 2027, o preço normal é ¥500.</p>
       <h2>Contato</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -299,11 +336,12 @@
       <h2>2. Dados salvos</h2>
       <p>As configurações (idioma, tamanho do texto, volume etc.) e "Meus desafios" ficam salvos apenas neste aparelho. Não há conta.</p>
       <h2>3. Compartilhamento</h2>
-      <p>Códigos e QR codes só são passados quando você toca em Compartilhar, para o destinatário que escolher. Um código contém apenas a imagem do desafio (reduzida e comprimida) e os dados dos pontos de mudança.</p>
+      <p>Códigos e QR codes só são passados quando você toca em Compartilhar, para o destinatário que escolher.</p>
+      <p>Um código contém apenas a imagem do desafio (reduzida e comprimida) e os dados dos pontos de mudança.</p>
       <h2>4. Anúncios e análise</h2>
       <p>O app não exibe anúncios nem usa ferramentas de análise.</p>
       <h2>5. Contato</h2>
       <p>Dúvidas: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Vigente: dezembro de 2026</p>
-    `
+    `,
 };

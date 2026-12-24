@@ -33,6 +33,7 @@
     const count = opts.count || 1;
     const radius = opts.r || 0.075;
     const strength = opts.strength == null ? 0.7 : opts.strength;
+    const contrast = opts.contrast == null ? 1 : opts.contrast;
     const rng = mulberry32((opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed) >>> 0);
 
     const sw = src.naturalWidth || src.width;
@@ -118,6 +119,7 @@
         r: Math.round(radius * 1000) / 1000,
         t,
         s: Math.round(strength * 100) / 100,
+        c: Math.round(contrast * 100) / 100,
         dir: rng() < 0.5 ? -1 : 1,
         start: 0
       };
@@ -127,5 +129,25 @@
     return spots;
   }
 
-  window.AhaAnalyze = { autoPick, rgb2hsl, mulberry32 };
+  /**
+   * directionHint(spots) — the half-of-the-image hint, computed from real spot coordinates.
+   * The canvas shows the original image un-mirrored even in RTL layouts, so "left" always
+   * means the image's own left side (x < 0.5) and "right" means x >= 0.5.
+   * Main spot = the strongest remaining change (largest r × s) among spots not found yet
+   * (so with several spots the hint follows the player's progress).
+   * returns { horizontal: 'left'|'right', vertical: 'top'|'bottom', x, y, spot }
+   */
+  function directionHint(spots) {
+    if (!spots || !spots.length) return null;
+    const remaining = spots.filter(s => !s.found);
+    const pool = remaining.length ? remaining : spots;
+    const target = pool.slice().sort((a, b) => ((b.r || 0) * (b.s == null ? 1 : b.s)) - ((a.r || 0) * (a.s == null ? 1 : a.s)))[0];
+    return {
+      horizontal: target.x < 0.5 ? 'left' : 'right',
+      vertical: target.y < 0.5 ? 'top' : 'bottom',
+      x: target.x, y: target.y, spot: target
+    };
+  }
+
+  window.AhaAnalyze = { autoPick, rgb2hsl, mulberry32, directionHint };
 })();

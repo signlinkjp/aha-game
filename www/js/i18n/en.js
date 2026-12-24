@@ -96,6 +96,10 @@
       'play.again': 'Play again',
       'play.shareProblem': 'Share puzzle',
       'play.hintOn': 'Hint: look inside the glowing ring',
+      'play.hintDirLeft': 'In the left half!',
+      'play.hintDirRight': 'In the right half!',
+      'play.hintDirTop': 'In the top half!',
+      'play.hintDirBottom': 'In the bottom half!',
       'play.resultTitle': 'Aha! Cleared!',
       'play.resultTitleReveal': 'Answer',
       'play.resultTime': 'Time',
@@ -104,6 +108,12 @@
       'play.progress': 'Change',
       'play.pipsLabel': 'Found',
       'play.nextScene': 'Next scene',
+      'review.side': 'Side by side',
+      'review.before': 'Before',
+      'review.after': 'After',
+      'review.boxOn': 'Highlights ON',
+      'review.boxOff': 'Highlights OFF',
+      'review.again': 'Watch the puzzle again',
 
       'share.lead': 'Copy the code and send it, or let them scan the QR.',
       'share.code': 'Share code',
@@ -127,7 +137,7 @@
       'receive.demoName': 'Shared puzzle (Beach)',
 
       'pro.title': 'PRO plan',
-      'pro.note': 'In this prototype, PRO features are open to try.',
+      'pro.note': 'Buy PRO once to unlock every feature below.',
       'pro.video': 'Video Aha',
       'pro.videoDesc': 'Part of a video gradually changes!',
       'pro.battle': 'Host an Aha Battle',
@@ -135,22 +145,42 @@
       'pro.export': 'SNS vertical video export',
       'pro.exportDesc': '9:16 clip for TikTok / Reels / Shorts',
       'pro.room': 'Online Battle room (host)',
-      'pro.roomDesc': 'Invite up to 4 friends via room code / QR (coming soon)',
-      'pro.soon': 'Soon',
+      'pro.roomDesc': 'Invite up to 4 friends via room code / QR',
+      'pro.soon': 'Coming soon',
       'pro.plan': 'PRO ¥300 one-time (launch price until Jan 31, 2027)',
       'pro.planAfter': '¥500 one-time from Feb 1, 2027',
-      'pro.planNote': 'Free: Aha on generated scenes (30s→20s→10s→Hint), auto-create from your photo, 1–3 manual spots, send & receive puzzles. PRO: Video Aha, host Aha Battle (up to 4), detailed creator (4–5 spots / 5–60s / no watermark), SNS vertical video export.',
-      'pro.unlocked': 'PRO trial active!',
+      'pro.planFreeTitle': 'Free includes',
+      'pro.planFree1': 'Aha puzzles on generated scenes (30s→20s→10s→Hint)',
+      'pro.planFree2': 'Auto-create from your photo / 1–3 manual spots',
+      'pro.planFree3': 'Send & receive puzzles with friends',
+      'pro.planProTitle': 'PRO includes',
+      'pro.planPro1': 'Video Aha',
+      'pro.planPro2': 'Host an Aha Battle (up to 4 players · 2P on one device)',
+      'pro.planPro3': 'Detailed creator (4–5 spots / 5–60s / no watermark)',
+      'pro.planPro4': 'SNS vertical video export',
+      'pro.planNote': 'One-time purchase, no extra fees. Use “Restore purchase” whenever you need it, such as on a new device.',
+      'pro.buy': 'Buy PRO (¥{price}, one-time)',
+      'pro.buying': 'Processing purchase…',
+      'pro.restore': 'Restore purchase',
+      'pro.restored': 'Purchase restored!',
+      'pro.restoreNone': 'No purchase found to restore',
+      'pro.purchased': 'PRO purchased!',
+      'pro.purchaseFail': 'Purchase could not be completed. Please try again',
+      'pro.statusPro': 'PRO active',
+      'pro.statusFree': 'Free version',
+      'pro.lockLocal': 'Switch back to free (for testing)',
+      'pro.lockDone': 'Switched back to free',
+      'pro.unlocked': 'PRO is active!',
 
       'promodal.title': 'What PRO unlocks',
-      'promodal.lead': 'This feature is part of PRO. You can try it in this prototype.',
+      'promodal.lead': 'This feature is unlocked with PRO. One purchase opens everything below.',
       'promodal.price': 'PRO ¥300 (one-time, until Jan 31, 2027) / ¥500 from Feb 1',
-      'promodal.try': 'Try PRO (prototype)',
+      'promodal.try': 'Enable PRO',
       'promodal.fManual': 'Detailed creator (4–5 spots) is a PRO feature. 1–3 spots are free.',
       'promodal.fVideo': 'Video Aha is a PRO feature.',
       'promodal.fBattle': 'Hosting an Aha Battle (up to 4) is a PRO feature. Guests play free.',
       'promodal.fExport': 'SNS vertical video export is a PRO feature.',
-      'promodal.fRoom': 'Online host rooms (up to 4) are a PRO feature. Coming soon!',
+      'promodal.fRoom': 'Online Battle host rooms (up to 4) are coming soon.',
       'promodal.f1': '🎬 Video Aha',
       'promodal.f1d': 'Part of a video gradually changes',
       'promodal.f2': '⚡ Host an Aha Battle (buzz room, up to 4)',
@@ -282,11 +312,16 @@
         <li>Find them all to clear! Hint and Reveal are available</li>
       </ol>
       <h2>Create puzzles</h2>
-      <p>In "Create from a photo" you can use <b>Auto</b> (on-device analysis picks natural, noticeable spots) or <b>Pick spots</b> (tap 1–5 spots; 6 change types — color, vanish, grow, rotate, blur, light — plus brush size).</p>
+      <p>In "Create from a photo" you can use <b>Auto</b> (on-device analysis picks natural, noticeable spots)</p>
+      <p>or <b>Pick spots</b> (tap 1–5 spots; 6 change types — color, vanish, grow, rotate, blur, light — plus brush size).</p>
       <h2>Send to friends</h2>
       <p>Share with a <b>share code</b> or <b>QR code</b>. Friends tap "Play a shared puzzle" and paste the code.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Video Aha</b>: part of a video changes gradually.<br>⚡ <b>Aha Battle</b>: two players on one device — buzz first, first to 5 wins!<br>🛰️ Online rooms are coming soon.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Video Aha</b>: part of a video changes gradually.</li>
+        <li>⚡ <b>Aha Battle</b>: two players on one device — buzz first, first to 5 wins!</li>
+        <li>🛰️ Online rooms are coming soon.</li>
+      </ul>
       <p>PRO is a ¥300 one-time purchase until Jan 31, 2027 (launch price). From Feb 1, 2027 it is ¥500.</p>
       <h2>Contact</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -299,11 +334,12 @@
       <h2>2. Stored data</h2>
       <p>Settings (language, text size, volume, etc.) and "My puzzles" are stored only on this device. There is no account.</p>
       <h2>3. Sharing</h2>
-      <p>Share codes and QR codes are passed on only when you press Share, to the recipient you choose. A share code contains only the puzzle image (downscaled/compressed) and change-spot data.</p>
+      <p>Share codes and QR codes are passed on only when you press Share, to the recipient you choose.</p>
+      <p>A share code contains only the puzzle image (downscaled/compressed) and change-spot data.</p>
       <h2>4. Ads &amp; analytics</h2>
       <p>The app shows no ads and uses no analytics tools.</p>
       <h2>5. Contact</h2>
       <p>Questions: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Effective: December 2026</p>
-    `
+    `,
 };

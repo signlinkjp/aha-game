@@ -96,6 +96,10 @@
       'play.again': 'Zagraj ponownie',
       'play.shareProblem': 'Udostępnij zagadkę',
       'play.hintOn': 'Podpowiedź: szukaj wewnątrz świecącego koła',
+      'play.hintDirLeft': 'W lewej połowie!',
+      'play.hintDirRight': 'W prawej połowie!',
+      'play.hintDirTop': 'W górnej połowie!',
+      'play.hintDirBottom': 'W dolnej połowie!',
       'play.resultTitle': 'Aha! Ukończono!',
       'play.resultTitleReveal': 'Odpowiedź',
       'play.resultTime': 'Czas',
@@ -104,6 +108,12 @@
       'play.progress': 'Zmiana',
       'play.pipsLabel': 'Znalezione',
       'play.nextScene': 'Następna scena',
+      'review.side': 'Obok siebie',
+      'review.before': 'Przed',
+      'review.after': 'Po',
+      'review.boxOn': 'Ramki ZAŁ.',
+      'review.boxOff': 'Ramki WYŁ.',
+      'review.again': 'Zobacz zagadkę jeszcze raz',
 
       'share.lead': 'Skopiuj kod i wyślij go albo pozwól zeskanować QR.',
       'share.code': 'Kod udostępniania',
@@ -127,30 +137,50 @@
       'receive.demoName': 'Przesłana zagadka (Plaża)',
 
       'pro.title': 'Plan PRO',
-      'pro.note': 'W tym prototypie funkcje PRO są otwarte do przetestowania.',
+      'pro.note': 'Kup PRO raz i odblokuj wszystkie funkcje poniżej.',
       'pro.video': 'Aha wideo',
       'pro.videoDesc': 'Część wideo powoli się zmienia!',
       'pro.battle': 'Zorganizuj Pojedynek Aha',
-      'pro.battleDesc': 'Pokój z przyciskiem, do 4 graczy (goście za darmo) / 2 graczy na jednym urządzeniu',
+      'pro.battleDesc': 'Pokój buzzera, do 4 graczy (goście bezpłatnie) / 2 graczy na jednym urządzeniu',
       'pro.export': 'Eksportuj pionowe wideo do social mediów',
       'pro.exportDesc': 'Klip 9:16 na TikTok / Reels / Shorts',
       'pro.room': 'Pokój Pojedynku Aha online (gospodarz)',
-      'pro.roomDesc': 'Zaproś do 4 znajomych przez kod pokoju / QR (wkrótce)',
+      'pro.roomDesc': 'Zaproś do 4 znajomych kodem pokoju / QR',
       'pro.soon': 'Wkrótce',
       'pro.plan': 'PRO ¥300 jednorazowo (cena premierowa do 31.01.2027)',
       'pro.planAfter': '¥500 jednorazowo od 01.02.2027',
-      'pro.planNote': 'Za darmo: Aha na generowanych scenach (30→20→10 s→Podpowiedź), automatyczne tworzenie z twojego zdjęcia, 1–3 punkty ręczne, wysyłanie i odbieranie zagadek. PRO: Aha wideo, organizowanie Pojedynku Aha (do 4), zaawansowany twórca (4–5 punktów / 5–60 s / bez znaku wodnego), eksport pionowego wideo do social mediów.',
-      'pro.unlocked': 'Aktywna próba PRO!',
+      'pro.planFreeTitle': 'W wersji darmowej',
+      'pro.planFree1': 'Aha na generowanych scenach (30 s→20 s→10 s→Podpowiedź)',
+      'pro.planFree2': 'Automatyczne tworzenie z Twojego zdjęcia / 1–3 ręczne punkty',
+      'pro.planFree3': 'Wysyłanie i odbieranie zagadek ze znajomymi',
+      'pro.planProTitle': 'W PRO',
+      'pro.planPro1': 'Aha wideo',
+      'pro.planPro2': 'Zorganizuj Pojedynek Aha (do 4 graczy · 2 na jednym urządzeniu)',
+      'pro.planPro3': 'Zaawansowany kreator (4–5 punktów / 5–60 s / bez znaku wodnego)',
+      'pro.planPro4': 'Eksport pionowego wideo na social media',
+      'pro.planNote': 'Jednorazowy zakup, bez dodatkowych opłat. Użyj „Przywróć zakup”, gdy będzie potrzebny, np. po zmianie urządzenia.',
+      'pro.buy': 'Kup PRO (¥{price}, jednorazowo)',
+      'pro.buying': 'Przetwarzanie zakupu…',
+      'pro.restore': 'Przywróć zakup',
+      'pro.restored': 'Zakup przywrócony!',
+      'pro.restoreNone': 'Nie znaleziono zakupu do przywrócenia',
+      'pro.purchased': 'Zakupiono PRO!',
+      'pro.purchaseFail': 'Nie udało się dokończyć zakupu. Spróbuj ponownie',
+      'pro.statusPro': 'PRO aktywne',
+      'pro.statusFree': 'Wersja darmowa',
+      'pro.lockLocal': 'Wróć do wersji darmowej (do testu)',
+      'pro.lockDone': 'Przywrócono wersję darmową',
+      'pro.unlocked': 'PRO jest aktywne!',
 
       'promodal.title': 'Co odblokowuje PRO',
-      'promodal.lead': 'Ta funkcja należy do PRO. Możesz ją wypróbować w tym prototypie.',
+      'promodal.lead': 'Ta funkcja odblokowuje się z PRO. Jeden zakup otwiera wszystko poniżej.',
       'promodal.price': 'PRO ¥300 (jednorazowo, do 31.01.2027) / ¥500 od 1.02',
-      'promodal.try': 'Wypróbuj PRO (prototyp)',
+      'promodal.try': 'Włącz PRO',
       'promodal.fManual': 'Zaawansowany twórca (4–5 punktów) to funkcja PRO. 1–3 punkty są darmowe.',
       'promodal.fVideo': 'Aha wideo to funkcja PRO.',
       'promodal.fBattle': 'Organizowanie Pojedynku Aha (do 4) to funkcja PRO. Goście grają za darmo.',
       'promodal.fExport': 'Eksport pionowego wideo do social mediów to funkcja PRO.',
-      'promodal.fRoom': 'Pokoje gospodarza online (do 4) to funkcja PRO. Wkrótce!',
+      'promodal.fRoom': 'Internetowe pokoje gospodarza PoJedynku Aha (do 4) już wkrótce.',
       'promodal.f1': '🎬 Aha wideo',
       'promodal.f1d': 'Część wideo powoli się zmienia',
       'promodal.f2': '⚡ Zorganizuj Pojedynek Aha (pokój z przyciskiem, do 4)',
@@ -282,11 +312,16 @@
         <li>Znajdź wszystkie, aby ukończyć! Dostępne są Podpowiedź i Pokaż odpowiedź</li>
       </ol>
       <h2>Tworzenie zagadek</h2>
-      <p>W „Utwórz ze zdjęcia” możesz użyć <b>Auto</b> (analiza na urządzeniu wybiera naturalne, widoczne punkty) lub <b>Wybierz punkty</b> (dotknij 1–5 punktów; 6 rodzajów zmian — kolor, znikanie, powiększenie, obrót, rozmycie, światło — oraz rozmiar pędzla).</p>
+      <p>W „Utwórz ze zdjęcia” możesz użyć <b>Auto</b> (analiza na urządzeniu wybiera naturalne, widoczne punkty) lub <b>Wybierz</p>
+      <p>punkty</b> (dotknij 1–5 punktów; 6 rodzajów zmian — kolor, znikanie, powiększenie, obrót, rozmycie, światło — oraz rozmiar pędzla).</p>
       <h2>Wysyłanie do znajomych</h2>
       <p>Udostępnij za pomocą <b>kodu udostępniania</b> lub <b>kodu QR</b>. Znajomy dotknie „Zagraj w przesłaną zagadkę” i wklei kod.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Aha wideo</b>: część wideo powoli się zmienia.<br>⚡ <b>Pojedynek Aha</b>: dwóch graczy na jednym urządzeniu — kto pierwszy naciśnie i zdobędzie 5 punktów, wygrywa!<br>🛰️ Pokoje online wkrótce.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Aha wideo</b>: część wideo powoli się zmienia.</li>
+        <li>⚡ <b>Pojedynek Aha</b>: dwóch graczy na jednym urządzeniu — kto pierwszy naciśnie i zdobędzie 5 punktów, wygrywa!</li>
+        <li>🛰️ Pokoje online wkrótce.</li>
+      </ul>
       <p>PRO kosztuje ¥300 jednorazowo do 31 stycznia 2027 (cena premierowa). Od 1 lutego 2027 normalna cena wynosi ¥500.</p>
       <h2>Kontakt</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -299,11 +334,12 @@
       <h2>2. Zapisane informacje</h2>
       <p>Ustawienia (język, rozmiar tekstu, głośność itp.) oraz „Moje zagadki” są zapisywane tylko na tym urządzeniu. Nie ma konta.</p>
       <h2>3. Funkcja udostępniania</h2>
-      <p>Kody udostępniania i kody QR są przekazywane tylko wtedy, gdy naciśniesz „Wyślij”, wybranej przez ciebie osobie. Kod zawiera wyłącznie obraz zagadki (pomniejszony i skompresowany) oraz dane punktów zmiany.</p>
+      <p>Kody udostępniania i kody QR są przekazywane tylko wtedy, gdy naciśniesz „Wyślij”, wybranej przez ciebie osobie.</p>
+      <p>Kod zawiera wyłącznie obraz zagadki (pomniejszony i skompresowany) oraz dane punktów zmiany.</p>
       <h2>4. Reklamy i analityka</h2>
       <p>Aplikacja nie wyświetla reklam i nie korzysta z narzędzi analitycznych.</p>
       <h2>5. Kontakt</h2>
       <p>Pytania: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Obowiązuje od: grudnia 2026</p>
-    `
+    `,
 };

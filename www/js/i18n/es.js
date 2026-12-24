@@ -96,6 +96,10 @@
       'play.again': 'Jugar otra vez',
       'play.shareProblem': 'Compartir acertijo',
       'play.hintOn': 'Pista: mira dentro del círculo brillante',
+      'play.hintDirLeft': '¡En la mitad izquierda!',
+      'play.hintDirRight': '¡En la mitad derecha!',
+      'play.hintDirTop': '¡En la mitad superior!',
+      'play.hintDirBottom': '¡En la mitad inferior!',
       'play.resultTitle': '¡Ajá! ¡Superado!',
       'play.resultTitleReveal': 'Respuesta',
       'play.resultTime': 'Tiempo',
@@ -104,6 +108,12 @@
       'play.progress': 'Cambio',
       'play.pipsLabel': 'Encontrados',
       'play.nextScene': 'Siguiente escena',
+      'review.side': 'Lado a lado',
+      'review.before': 'Antes',
+      'review.after': 'Después',
+      'review.boxOn': 'Marcos ON',
+      'review.boxOff': 'Marcos OFF',
+      'review.again': 'Ver el problema otra vez',
 
       'share.lead': 'Copia el código y envíalo, o deja que escaneen el QR.',
       'share.code': 'Código para compartir',
@@ -127,7 +137,7 @@
       'receive.demoName': 'Acertijo recibido (Playa)',
 
       'pro.title': 'Plan PRO',
-      'pro.note': 'En este prototipo puedes probar las funciones PRO.',
+      'pro.note': 'Compra PRO una vez y desbloquea todas las funciones de abajo.',
       'pro.video': 'Video Ajá',
       'pro.videoDesc': '¡Parte de un video cambia poco a poco!',
       'pro.battle': 'Organizar un Duelo Ajá',
@@ -135,22 +145,42 @@
       'pro.export': 'Exportar video vertical para redes',
       'pro.exportDesc': 'Clip 9:16 para TikTok / Reels / Shorts',
       'pro.room': 'Sala online de Duelo Ajá (anfitrión)',
-      'pro.roomDesc': 'Invita hasta 4 amigos con código / QR (próximamente)',
-      'pro.soon': 'Pronto',
+      'pro.roomDesc': 'Invita hasta 4 amigos con código / QR',
+      'pro.soon': 'Próximamente',
       'pro.plan': 'PRO ¥300 pago único (precio de lanzamiento hasta el 31/01/2027)',
       'pro.planAfter': '¥500 pago único desde el 01/02/2027',
-      'pro.planNote': 'Gratis: Ajá en escenas generadas (30 s→20 s→10 s→Pista), creación automática con tu foto, 1–3 puntos manuales, enviar y recibir acertijos. PRO: Video Ajá, organizar Duelo Ajá (hasta 4), creador avanzado (4–5 puntos / 5–60 s / sin marca de agua), exportar video vertical para redes.',
-      'pro.unlocked': '¡Prueba PRO activa!',
+      'pro.planFreeTitle': 'Incluido gratis',
+      'pro.planFree1': 'Ajá en escenas generadas (30 s→20 s→10 s→Pista)',
+      'pro.planFree2': 'Creación automática con tu foto / 1–3 puntos manuales',
+      'pro.planFree3': 'Enviar y recibir acertijos con amigos',
+      'pro.planProTitle': 'Incluido en PRO',
+      'pro.planPro1': 'Vídeo Ajá',
+      'pro.planPro2': 'Organizar un Duelo Ajá (hasta 4 jugadores · 2 en un dispositivo)',
+      'pro.planPro3': 'Creador avanzado (4–5 puntos / 5–60 s / sin marca de agua)',
+      'pro.planPro4': 'Exportar vídeo vertical para redes',
+      'pro.planNote': 'Pago único, sin cargos extra. Usa «Restaurar compra» cuando lo necesites, por ejemplo al cambiar de dispositivo.',
+      'pro.buy': 'Comprar PRO (¥{price}, pago único)',
+      'pro.buying': 'Procesando la compra…',
+      'pro.restore': 'Restaurar compra',
+      'pro.restored': '¡Compra restaurada!',
+      'pro.restoreNone': 'No se encontró ninguna compra que restaurar',
+      'pro.purchased': '¡PRO comprado!',
+      'pro.purchaseFail': 'No se pudo completar la compra. Inténtalo de nuevo',
+      'pro.statusPro': 'PRO activo',
+      'pro.statusFree': 'Versión gratis',
+      'pro.lockLocal': 'Volver al estado gratis (para probar)',
+      'pro.lockDone': 'Estado gratis restaurado',
+      'pro.unlocked': '¡PRO está activo!',
 
       'promodal.title': 'Lo que desbloquea PRO',
-      'promodal.lead': 'Esta función forma parte de PRO. Puedes probarla en este prototipo.',
+      'promodal.lead': 'Esta función se desbloquea con PRO. Un solo pago abre todo lo de abajo.',
       'promodal.price': 'PRO ¥300 (pago único, hasta el 31/01/2027) / ¥500 desde el 1/2',
-      'promodal.try': 'Probar PRO (prototipo)',
+      'promodal.try': 'Activar PRO',
       'promodal.fManual': 'El creador avanzado (4–5 puntos) es una función PRO. 1–3 puntos son gratis.',
       'promodal.fVideo': 'Video Ajá es una función PRO.',
       'promodal.fBattle': 'Organizar un Duelo Ajá (hasta 4) es una función PRO. Los invitados juegan gratis.',
       'promodal.fExport': 'Exportar video vertical para redes es una función PRO.',
-      'promodal.fRoom': 'Las salas online de anfitrión (hasta 4) son una función PRO. ¡Próximamente!',
+      'promodal.fRoom': 'Las salas online para organizar Duelos Ajá (hasta 4) llegarán próximamente.',
       'promodal.f1': '🎬 Video Ajá',
       'promodal.f1d': 'Parte de un video cambia poco a poco',
       'promodal.f2': '⚡ Organizar un Duelo Ajá (sala de pulsación, hasta 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>¿Qué es una experiencia Ajá?</h2>
-      <p>Algo en una foto o un video va cambiando poco a poco con el tiempo… Detecta el cambio y disfruta de ese momento "¡Ajá!" — un divertido entrenamiento mental.</p>
+      <p>Algo en una foto o un video va cambiando poco a poco con el tiempo…</p>
+      <p>Detecta el cambio y disfruta de ese momento "¡Ajá!" — un divertido entrenamiento mental.</p>
       <h2>Cómo jugar</h2>
       <ol>
         <li>Elige una escena o sube tu propia foto</li>
@@ -282,12 +313,18 @@
         <li>¡Encuéntralos todos para superarlo! Tienes Pista y Revelar</li>
       </ol>
       <h2>Crear acertijos</h2>
-      <p>En "Crear con una foto" puedes usar <b>Auto</b> (el análisis en el dispositivo elige puntos naturales y notables) o <b>Elegir puntos</b> (toca de 1 a 5 puntos; 6 tipos de cambio — color, desaparecer, crecer, girar, desenfocar, luz — además del tamaño del pincel).</p>
+      <p>En "Crear con una foto" puedes usar <b>Auto</b> (el análisis en el dispositivo elige puntos naturales y notables) o <b>Elegir</p>
+      <p>puntos</b> (toca de 1 a 5 puntos; 6 tipos de cambio — color, desaparecer, crecer, girar, desenfocar, luz — además del tamaño del pincel).</p>
       <h2>Enviar a amigos</h2>
       <p>Comparte con un <b>código</b> o un <b>código QR</b>. Tus amigos tocan "Jugar un acertijo recibido" y pegan el código.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Video Ajá</b>: parte de un video cambia poco a poco.<br>⚡ <b>Duelo Ajá</b>: dos jugadores en un dispositivo — ¡pulsa primero y gana quien llegue a 5!<br>🛰️ Las salas online llegarán pronto.</p>
-      <p>PRO cuesta ¥300 en pago único (hasta el 31 de enero de 2027, precio de lanzamiento). Desde el 1 de febrero de 2027 el precio normal es ¥500.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Video Ajá</b>: parte de un video cambia poco a poco.</li>
+        <li>⚡ <b>Duelo Ajá</b>: dos jugadores en un dispositivo — ¡pulsa primero y gana quien llegue a 5!</li>
+        <li>🛰️ Las salas online llegarán pronto.</li>
+      </ul>
+      <p>PRO cuesta ¥300 en pago único (hasta el 31 de enero de 2027, precio de lanzamiento).</p>
+      <p>Desde el 1 de febrero de 2027 el precio normal es ¥500.</p>
       <h2>Contacto</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -299,11 +336,12 @@
       <h2>2. Datos guardados</h2>
       <p>Los ajustes (idioma, tamaño de texto, volumen, etc.) y "Mis acertijos" se guardan solo en este dispositivo. No hay cuenta.</p>
       <h2>3. Compartir</h2>
-      <p>Los códigos y códigos QR solo se transmiten cuando pulsas Compartir, al destinatario que elijas. Un código contiene solo la imagen del acertijo (reducida y comprimida) y los datos de los puntos de cambio.</p>
+      <p>Los códigos y códigos QR solo se transmiten cuando pulsas Compartir, al destinatario que elijas.</p>
+      <p>Un código contiene solo la imagen del acertijo (reducida y comprimida) y los datos de los puntos de cambio.</p>
       <h2>4. Anuncios y análisis</h2>
       <p>La app no muestra anuncios ni usa herramientas de análisis.</p>
       <h2>5. Contacto</h2>
       <p>Preguntas: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Vigente: diciembre de 2026</p>
-    `
+    `,
 };

@@ -96,6 +96,10 @@
       'play.again': 'Main lagi',
       'play.shareProblem': 'Kongsi teka-teki',
       'play.hintOn': 'Petunjuk: cari dalam bulatan bercahaya',
+      'play.hintDirLeft': 'Ada di separuh kiri!',
+      'play.hintDirRight': 'Ada di separuh kanan!',
+      'play.hintDirTop': 'Ada di separuh atas!',
+      'play.hintDirBottom': 'Ada di separuh bawah!',
       'play.resultTitle': 'Aha! Berjaya!',
       'play.resultTitleReveal': 'Jawapan',
       'play.resultTime': 'Masa',
@@ -104,6 +108,12 @@
       'play.progress': 'Perubahan',
       'play.pipsLabel': 'Dijumpai',
       'play.nextScene': 'Babak seterusnya',
+      'review.side': 'Sebelah-menyebelah',
+      'review.before': 'Sebelum',
+      'review.after': 'Selepas',
+      'review.boxOn': 'Kotak perubahan HIDUP',
+      'review.boxOff': 'Kotak perubahan MATI',
+      'review.again': 'Lihat semula teka-teki',
 
       'share.lead': 'Salin kod dan hantar, atau minta mereka imbas QR.',
       'share.code': 'Kod kongsi',
@@ -127,30 +137,50 @@
       'receive.demoName': 'Teka-teki diterima (Pantai)',
 
       'pro.title': 'Pelan PRO',
-      'pro.note': 'Dalam prototaip ini, ciri PRO dibuka untuk dicuba.',
+      'pro.note': 'Beli PRO sekali untuk membuka semua ciri di bawah.',
       'pro.video': 'Aha video',
       'pro.videoDesc': 'Sebahagian video berubah perlahan-lahan!',
       'pro.battle': 'Anjurkan Duel Aha',
-      'pro.battleDesc': 'Bilik tekan cepat, sehingga 4 pemain (tetamu percuma) / 2 pemain pada satu peranti',
+      'pro.battleDesc': 'Ruang tekan, hingga 4 pemain (tetamu percuma) / 2 pemain pada satu peranti',
       'pro.export': 'Eksport video menegak media sosial',
       'pro.exportDesc': 'Klip 9:16 untuk TikTok / Reels / Shorts',
       'pro.room': 'Bilik Duel Aha dalam talian (tuan rumah)',
-      'pro.roomDesc': 'Jemput sehingga 4 rakan melalui kod bilik / QR (akan datang)',
+      'pro.roomDesc': 'Jemput hingga 4 rakan melalui kod bilik / QR',
       'pro.soon': 'Akan datang',
       'pro.plan': 'PRO ¥300 sekali bayar (harga pelancaran sehingga 31/01/2027)',
       'pro.planAfter': '¥500 sekali bayar mulai 01/02/2027',
-      'pro.planNote': 'Percuma: Aha pada babak janaan (30 saat→20 saat→10 saat→Petunjuk), cipta automatik daripada foto anda, 1–3 lokasi manual, hantar & terima teka-teki. PRO: Aha video, anjurkan Duel Aha (sehingga 4), pencipta terperinci (4–5 lokasi / 5–60 saat / tanpa tera air), eksport video menegak media sosial.',
-      'pro.unlocked': 'Cubaan PRO aktif!',
+      'pro.planFreeTitle': 'Percuma termasuk',
+      'pro.planFree1': 'Aha pada babak dijana (30 saat→20→10→Petunjuk)',
+      'pro.planFree2': 'Cipta automatik dari foto anda / 1–3 titik manual',
+      'pro.planFree3': 'Hantar & terima teka-teki dengan rakan',
+      'pro.planProTitle': 'PRO termasuk',
+      'pro.planPro1': 'Aha video',
+      'pro.planPro2': 'Anjurkan Duel Aha (hingga 4 pemain · 2 pada satu peranti)',
+      'pro.planPro3': 'Pencipta terperinci (4–5 titik / 5–60 saat / tanpa tera air)',
+      'pro.planPro4': 'Eksport video menegak media sosial',
+      'pro.planNote': 'Beli sekali sahaja, tiada caj tambahan. Guna "Pulihkan pembelian" bila perlu, contohnya tukar peranti.',
+      'pro.buy': 'Beli PRO (¥{price}, sekali bayar)',
+      'pro.buying': 'Memproses pembelian…',
+      'pro.restore': 'Pulihkan pembelian',
+      'pro.restored': 'Pembelian dipulihkan!',
+      'pro.restoreNone': 'Tiada pembelian untuk dipulihkan',
+      'pro.purchased': 'PRO telah dibeli!',
+      'pro.purchaseFail': 'Pembelian tidak berjaya. Sila cuba lagi',
+      'pro.statusPro': 'PRO aktif',
+      'pro.statusFree': 'Versi percuma',
+      'pro.lockLocal': 'Kembali ke versi percuma (untuk ujian)',
+      'pro.lockDone': 'Kembali ke versi percuma',
+      'pro.unlocked': 'PRO aktif!',
 
       'promodal.title': 'Apa yang PRO buka',
-      'promodal.lead': 'Ciri ini sebahagian daripada PRO. Anda boleh mencubanya dalam prototaip ini.',
+      'promodal.lead': 'Ciri ini dibuka dengan PRO. Beli sekali untuk semua di bawah.',
       'promodal.price': 'PRO ¥300 (sekali bayar, sehingga 31/01/2027) / ¥500 mulai 1/2',
-      'promodal.try': 'Cuba buka PRO (prototaip)',
+      'promodal.try': 'Aktifkan PRO',
       'promodal.fManual': 'Pencipta terperinci (4–5 lokasi) ialah ciri PRO. 1–3 lokasi percuma.',
       'promodal.fVideo': 'Aha video ialah ciri PRO.',
       'promodal.fBattle': 'Menganjurkan Duel Aha (sehingga 4) ialah ciri PRO. Tetamu menyertai percuma.',
       'promodal.fExport': 'Eksport video menegak media sosial ialah ciri PRO.',
-      'promodal.fRoom': 'Bilik tuan rumah dalam talian (sehingga 4) ialah ciri PRO. Akan datang!',
+      'promodal.fRoom': 'Bilik penganjur Duel Aha dalam talian (hingga 4) akan datang.',
       'promodal.f1': '🎬 Aha video',
       'promodal.f1d': 'Sebahagian video berubah perlahan-lahan',
       'promodal.f2': '⚡ Anjurkan Duel Aha (bilik tekan cepat, sehingga 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>Apakah pengalaman Aha?</h2>
-      <p>Sesuatu dalam foto atau video berubah perlahan-lahan lama-kelamaan… Perhatikan perubahan dan nikmati saat "Aha!" — latihan otak yang menyeronokkan.</p>
+      <p>Sesuatu dalam foto atau video berubah perlahan-lahan lama-kelamaan…</p>
+      <p>Perhatikan perubahan dan nikmati saat "Aha!" — latihan otak yang menyeronokkan.</p>
       <h2>Cara bermain</h2>
       <ol>
         <li>Pilih babak atau muat naik foto anda sendiri</li>
@@ -282,11 +313,16 @@
         <li>Jumpa semuanya untuk berjaya! Ada Petunjuk dan Tunjuk jawapan</li>
       </ol>
       <h2>Mencipta teka-teki</h2>
-      <p>Dalam "Cipta daripada foto" anda boleh guna <b>Auto</b> (analisis dalam peranti memilih lokasi semula jadi yang mudah dilihat) atau <b>Pilih lokasi</b> (ketik 1–5 lokasi; 6 jenis perubahan — warna, hilang, membesar, berputar, kabur, cahaya — serta saiz berus).</p>
+      <p>Dalam "Cipta daripada foto" anda boleh guna <b>Auto</b> (analisis dalam peranti memilih lokasi semula jadi yang mudah dilihat)</p>
+      <p>atau <b>Pilih lokasi</b> (ketik 1–5 lokasi; 6 jenis perubahan — warna, hilang, membesar, berputar, kabur, cahaya — serta saiz berus).</p>
       <h2>Hantar kepada rakan</h2>
       <p>Kongsi dengan <b>kod kongsi</b> atau <b>kod QR</b>. Rakan anda mengetik "Main teka-teki yang diterima" dan menampal kod.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Aha video</b>: sebahagian video berubah perlahan-lahan.<br>⚡ <b>Duel Aha</b>: dua pemain pada satu peranti — siapa tekan dulu dan capai 5 mata menang!<br>🛰️ Bilik dalam talian akan datang.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Aha video</b>: sebahagian video berubah perlahan-lahan.</li>
+        <li>⚡ <b>Duel Aha</b>: dua pemain pada satu peranti — siapa tekan dulu dan capai 5 mata menang!</li>
+        <li>🛰️ Bilik dalam talian akan datang.</li>
+      </ul>
       <p>PRO berharga ¥300 sekali bayar sehingga 31 Januari 2027 (harga pelancaran). Mulai 1 Februari 2027 harga biasa ialah ¥500.</p>
       <h2>Hubungi</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -295,15 +331,18 @@
       <h2>Dasar Privasi</h2>
       <p>AHA ("aplikasi ini") menghormati foto dan privasi anda.</p>
       <h2>1. Pengendalian foto dan video</h2>
-      <p>Foto dan video yang dipilih dianalisis, disunting dan dipaparkan <b>hanya dalam peranti anda</b>. Ia tidak pernah dimuat naik ke mana-mana pelayan luar.</p>
+      <p>Foto dan video yang dipilih dianalisis, disunting dan dipaparkan <b>hanya dalam peranti anda</b>.</p>
+      <p>Ia tidak pernah dimuat naik ke mana-mana pelayan luar.</p>
       <h2>2. Maklumat yang disimpan</h2>
-      <p>Tetapan (bahasa, saiz teks, kelantangan dll.) dan "Teka-teki saya" disimpan hanya dalam peranti ini (ruang simpanan aplikasi). Tiada pendaftaran akaun.</p>
+      <p>Tetapan (bahasa, saiz teks, kelantangan dll.) dan "Teka-teki saya" disimpan hanya dalam peranti ini (ruang simpanan aplikasi).</p>
+      <p>Tiada pendaftaran akaun.</p>
       <h2>3. Ciri kongsi</h2>
-      <p>Kod kongsi dan kod QR hanya diserahkan kepada penerima yang anda pilih apabila anda menekan "Hantar". Kod kongsi hanya mengandungi imej teka-teki (diperkecil dan dimampatkan) serta maklumat lokasi perubahan.</p>
+      <p>Kod kongsi dan kod QR hanya diserahkan kepada penerima yang anda pilih apabila anda menekan "Hantar".</p>
+      <p>Kod kongsi hanya mengandungi imej teka-teki (diperkecil dan dimampatkan) serta maklumat lokasi perubahan.</p>
       <h2>4. Iklan dan analitis capaian</h2>
       <p>Aplikasi ini tidak memaparkan iklan dan tidak menggunakan sebarang alat analitis capaian.</p>
       <h2>5. Hubungi</h2>
       <p>Sebarang pertanyaan tentang dasar ini boleh dihantar ke <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Dikuatkuasakan: Disember 2026</p>
-    `
+    `,
 };

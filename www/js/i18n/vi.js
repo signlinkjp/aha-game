@@ -96,6 +96,10 @@
       'play.again': 'Chơi lại',
       'play.shareProblem': 'Chia sẻ câu đố',
       'play.hintOn': 'Gợi ý: tìm bên trong vòng tròn phát sáng',
+      'play.hintDirLeft': 'Ở nửa bên trái!',
+      'play.hintDirRight': 'Ở nửa bên phải!',
+      'play.hintDirTop': 'Ở nửa trên!',
+      'play.hintDirBottom': 'Ở nửa dưới!',
       'play.resultTitle': 'Aha! Đã vượt qua!',
       'play.resultTitleReveal': 'Đáp án',
       'play.resultTime': 'Thời gian',
@@ -104,6 +108,12 @@
       'play.progress': 'Thay đổi',
       'play.pipsLabel': 'Đã tìm',
       'play.nextScene': 'Cảnh tiếp theo',
+      'review.side': 'Đặt cạnh nhau',
+      'review.before': 'Trước khi đổi',
+      'review.after': 'Sau khi đổi',
+      'review.boxOn': 'Khung thay đổi BẬT',
+      'review.boxOff': 'Khung thay đổi TẮT',
+      'review.again': 'Xem lại câu đố',
 
       'share.lead': 'Sao chép mã và gửi đi, hoặc để họ quét QR.',
       'share.code': 'Mã chia sẻ',
@@ -127,30 +137,50 @@
       'receive.demoName': 'Câu đố được chia sẻ (Bãi biển)',
 
       'pro.title': 'Gói PRO',
-      'pro.note': 'Trong bản thử nghiệm này, các tính năng PRO được mở để dùng thử.',
+      'pro.note': 'Mua PRO một lần để mở khóa toàn bộ tính năng bên dưới.',
       'pro.video': 'Aha video',
       'pro.videoDesc': 'Một phần của video thay đổi dần dần!',
       'pro.battle': 'Tổ chức Đấu Aha',
-      'pro.battleDesc': 'Phòng bấm nút, tối đa 4 người (khách mời miễn phí) / 2 người trên một thiết bị',
+      'pro.battleDesc': 'Phòng bấm chuông, tối đa 4 người (khách miễn phí) / 2 người trên một máy',
       'pro.export': 'Xuất video dọc cho mạng xã hội',
       'pro.exportDesc': 'Clip 9:16 cho TikTok / Reels / Shorts',
       'pro.room': 'Phòng Đấu Aha trực tuyến (chủ phòng)',
-      'pro.roomDesc': 'Mời tối đa 4 bạn bằng mã phòng / QR (sắp ra mắt)',
+      'pro.roomDesc': 'Mời tối đa 4 bạn bè bằng mã phòng / QR',
       'pro.soon': 'Sắp ra mắt',
       'pro.plan': 'PRO ¥300 mua một lần (giá ra mắt đến 31/01/2027)',
       'pro.planAfter': '¥500 mua một lần từ 01/02/2027',
-      'pro.planNote': 'Miễn phí: Aha trên cảnh tạo tự động (30→20→10 giây→Gợi ý), tạo tự động từ ảnh của bạn, 1–3 vị trí thủ công, gửi và nhận câu đố. PRO: Aha video, tổ chức Đấu Aha (tối đa 4), tạo câu đố chi tiết (4–5 vị trí / 5–60 giây / không watermark), xuất video dọc cho mạng xã hội.',
-      'pro.unlocked': 'Đang dùng thử PRO!',
+      'pro.planFreeTitle': 'Miễn phí gồm có',
+      'pro.planFree1': 'Aha trên cảnh tạo tự động (30 giây→20→10→Gợi ý)',
+      'pro.planFree2': 'Tạo tự động từ ảnh của bạn / chọn tay 1–3 điểm',
+      'pro.planFree3': 'Gửi và nhận câu đố với bạn bè',
+      'pro.planProTitle': 'PRO gồm có',
+      'pro.planPro1': 'Aha video',
+      'pro.planPro2': 'Tổ chức Đấu Aha (tối đa 4 người · 2 người trên một máy)',
+      'pro.planPro3': 'Tạo câu đố chi tiết (4–5 điểm / 5–60 giây / không watermark)',
+      'pro.planPro4': 'Xuất video dọc cho mạng xã hội',
+      'pro.planNote': 'Mua một lần, không phí thêm. Dùng "Khôi phục giao dịch" khi cần, ví dụ khi đổi máy.',
+      'pro.buy': 'Mua PRO (¥{price}, mua một lần)',
+      'pro.buying': 'Đang xử lý giao dịch…',
+      'pro.restore': 'Khôi phục giao dịch',
+      'pro.restored': 'Đã khôi phục giao dịch!',
+      'pro.restoreNone': 'Không tìm thấy giao dịch để khôi phục',
+      'pro.purchased': 'Đã mua PRO!',
+      'pro.purchaseFail': 'Không thể hoàn tất giao dịch. Vui lòng thử lại',
+      'pro.statusPro': 'PRO đang hoạt động',
+      'pro.statusFree': 'Bản miễn phí',
+      'pro.lockLocal': 'Chuyển về bản miễn phí (để kiểm tra)',
+      'pro.lockDone': 'Đã chuyển về bản miễn phí',
+      'pro.unlocked': 'PRO đã kích hoạt!',
 
       'promodal.title': 'PRO mở khoá những gì',
-      'promodal.lead': 'Tính năng này thuộc PRO. Bạn có thể dùng thử trong bản thử nghiệm.',
+      'promodal.lead': 'Tính năng này được mở khóa với PRO. Mua một lần dùng toàn bộ bên dưới.',
       'promodal.price': 'PRO ¥300 (mua một lần, đến 31/01/2027) / ¥500 từ 1/2',
-      'promodal.try': 'Mở khoá dùng thử PRO (bản thử nghiệm)',
+      'promodal.try': 'Bật PRO',
       'promodal.fManual': 'Tạo câu đố chi tiết (4–5 vị trí) là tính năng PRO. 1–3 vị trí được tạo miễn phí.',
       'promodal.fVideo': 'Aha video là tính năng PRO.',
       'promodal.fBattle': 'Tổ chức Đấu Aha (tối đa 4) là tính năng PRO. Khách mời tham gia miễn phí.',
       'promodal.fExport': 'Xuất video dọc cho mạng xã hội là tính năng PRO.',
-      'promodal.fRoom': 'Phòng chủ Đấu Aha trực tuyến (tối đa 4) là tính năng PRO. Sắp ra mắt!',
+      'promodal.fRoom': 'Phòng tổ chức Đấu Aha trực tuyến (tối đa 4 người) sắp ra mắt.',
       'promodal.f1': '🎬 Aha video',
       'promodal.f1d': 'Một phần của video thay đổi dần dần',
       'promodal.f2': '⚡ Tổ chức Đấu Aha (phòng bấm nút, tối đa 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>Trải nghiệm Aha là gì?</h2>
-      <p>Có gì đó trong ảnh hoặc video thay đổi dần dần theo thời gian… Hãy nhận ra thay đổi và tận hưởng khoảnh khắc "Aha!" — một trò luyện não vui vẻ.</p>
+      <p>Có gì đó trong ảnh hoặc video thay đổi dần dần theo thời gian…</p>
+      <p>Hãy nhận ra thay đổi và tận hưởng khoảnh khắc "Aha!" — một trò luyện não vui vẻ.</p>
       <h2>Cách chơi</h2>
       <ol>
         <li>Chọn một cảnh hoặc tải ảnh của bạn lên</li>
@@ -282,11 +313,16 @@
         <li>Tìm thấy hết để vượt qua! Có cả Gợi ý và Xem đáp án</li>
       </ol>
       <h2>Tạo câu đố</h2>
-      <p>Trong "Tạo từ ảnh", bạn có thể dùng <b>Tự động</b> (phân tích trên thiết bị chọn những vị trí tự nhiên, dễ thấy) hoặc <b>Chọn vị trí</b> (chạm 1–5 vị trí; 6 kiểu thay đổi — màu, biến mất, phóng to, xoay, làm mờ, sáng tối — kèm cỡ cọ).</p>
+      <p>Trong "Tạo từ ảnh", bạn có thể dùng <b>Tự động</b> (phân tích trên thiết bị chọn những vị trí tự nhiên, dễ thấy)</p>
+      <p>hoặc <b>Chọn vị trí</b> (chạm 1–5 vị trí; 6 kiểu thay đổi — màu, biến mất, phóng to, xoay, làm mờ, sáng tối — kèm cỡ cọ).</p>
       <h2>Gửi cho bạn bè</h2>
       <p>Chia sẻ bằng <b>mã chia sẻ</b> hoặc <b>mã QR</b>. Bạn của bạn chạm "Chơi câu đố được chia sẻ" và dán mã.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Aha video</b>: một phần của video thay đổi dần dần.<br>⚡ <b>Đấu Aha</b>: hai người trên một thiết bị — ai bấm trước và đến 5 điểm sẽ thắng!<br>🛰️ Phòng trực tuyến sắp ra mắt.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Aha video</b>: một phần của video thay đổi dần dần.</li>
+        <li>⚡ <b>Đấu Aha</b>: hai người trên một thiết bị — ai bấm trước và đến 5 điểm sẽ thắng!</li>
+        <li>🛰️ Phòng trực tuyến sắp ra mắt.</li>
+      </ul>
       <p>PRO có giá ¥300 mua một lần đến 31 tháng 1 năm 2027 (giá ra mắt). Từ ngày 1 tháng 2 năm 2027, giá thường là ¥500.</p>
       <h2>Liên hệ</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -295,15 +331,18 @@
       <h2>Chính sách quyền riêng tư</h2>
       <p>AHA ("ứng dụng") tôn trọng ảnh và quyền riêng tư của bạn.</p>
       <h2>1. Xử lý ảnh và video</h2>
-      <p>Ảnh và video được chọn chỉ được phân tích, chỉnh sửa và hiển thị <b>trên thiết bị của bạn</b>. Chúng không bao giờ được tải lên máy chủ bên ngoài.</p>
+      <p>Ảnh và video được chọn chỉ được phân tích, chỉnh sửa và hiển thị <b>trên thiết bị của bạn</b>.</p>
+      <p>Chúng không bao giờ được tải lên máy chủ bên ngoài.</p>
       <h2>2. Thông tin được lưu</h2>
-      <p>Cài đặt (ngôn ngữ, cỡ chữ, âm lượng…) và "Tác phẩm của tôi" chỉ được lưu trên thiết bị này (bộ nhớ của ứng dụng). Không cần đăng ký tài khoản.</p>
+      <p>Cài đặt (ngôn ngữ, cỡ chữ, âm lượng…) và "Tác phẩm của tôi" chỉ được lưu trên thiết bị này (bộ nhớ của ứng dụng).</p>
+      <p>Không cần đăng ký tài khoản.</p>
       <h2>3. Tính năng chia sẻ</h2>
-      <p>Mã chia sẻ và mã QR chỉ được chuyển cho người bạn chọn khi bạn nhấn "Gửi". Mã chia sẻ chỉ chứa ảnh câu đố (đã thu nhỏ và nén) và thông tin vị trí thay đổi.</p>
+      <p>Mã chia sẻ và mã QR chỉ được chuyển cho người bạn chọn khi bạn nhấn "Gửi".</p>
+      <p>Mã chia sẻ chỉ chứa ảnh câu đố (đã thu nhỏ và nén) và thông tin vị trí thay đổi.</p>
       <h2>4. Quảng cáo và phân tích truy cập</h2>
       <p>Ứng dụng không hiển thị quảng cáo và không dùng công cụ phân tích truy cập nào.</p>
       <h2>5. Liên hệ</h2>
       <p>Mọi câu hỏi về chính sách này xin gửi đến <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Ban hành: tháng 12 năm 2026</p>
-    `
+    `,
 };

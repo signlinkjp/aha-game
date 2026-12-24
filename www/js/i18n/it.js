@@ -96,6 +96,10 @@
       'play.again': 'Gioca ancora',
       'play.shareProblem': 'Condividi enigma',
       'play.hintOn': 'Indizio: guarda dentro il cerchio luminoso',
+      'play.hintDirLeft': 'Nella metà sinistra!',
+      'play.hintDirRight': 'Nella metà destra!',
+      'play.hintDirTop': 'Nella metà superiore!',
+      'play.hintDirBottom': 'Nella metà inferiore!',
       'play.resultTitle': 'Aha! Completato!',
       'play.resultTitleReveal': 'Risposta',
       'play.resultTime': 'Tempo',
@@ -104,6 +108,12 @@
       'play.progress': 'Cambiamento',
       'play.pipsLabel': 'Trovati',
       'play.nextScene': 'Scena successiva',
+      'review.side': 'Affiancati',
+      'review.before': 'Prima',
+      'review.after': 'Dopo',
+      'review.boxOn': 'Riquadri ON',
+      'review.boxOff': 'Riquadri OFF',
+      'review.again': 'Rivedi il problema',
 
       'share.lead': 'Copia il codice e invialo, oppure fai scansionare il QR.',
       'share.code': 'Codice di condivisione',
@@ -127,30 +137,50 @@
       'receive.demoName': 'Enigma ricevuto (Spiaggia)',
 
       'pro.title': 'Piano PRO',
-      'pro.note': 'In questo prototipo le funzioni PRO sono aperte per la prova.',
+      'pro.note': 'Acquista PRO una volta e sblocca tutte le funzioni qui sotto.',
       'pro.video': 'Video Aha',
       'pro.videoDesc': 'Parte di un video cambia lentamente!',
       'pro.battle': 'Organizza una Sfida Aha',
-      'pro.battleDesc': 'Stanza con pulsante, fino a 4 giocatori (ospiti gratis) / 2 giocatori su un dispositivo',
+      'pro.battleDesc': 'Stanza buzzer, fino a 4 giocatori (ospiti gratis) / 2 giocatori su un dispositivo',
       'pro.export': 'Esporta video verticale social',
       'pro.exportDesc': 'Clip 9:16 per TikTok / Reels / Shorts',
       'pro.room': 'Stanza online Sfida Aha (host)',
-      'pro.roomDesc': 'Invita fino a 4 amici con codice / QR (presto)',
-      'pro.soon': 'Presto',
+      'pro.roomDesc': 'Invita fino a 4 amici con codice / QR',
+      'pro.soon': 'In arrivo',
       'pro.plan': 'PRO ¥300 acquisto unico (prezzo di lancio fino al 31/01/2027)',
       'pro.planAfter': '¥500 acquisto unico dal 01/02/2027',
-      'pro.planNote': 'Gratis: Aha su scene generate (30 s→20 s→10 s→Indizio), creazione automatica dalla tua foto, 1–3 punti manuali, inviare e ricevere enigmi. PRO: Video Aha, organizza Sfida Aha (fino a 4), creatore avanzato (4–5 punti / 5–60 s / senza filigrana), esporta video verticale social.',
-      'pro.unlocked': 'Prova PRO attiva!',
+      'pro.planFreeTitle': 'Incluso nella versione gratuita',
+      'pro.planFree1': 'Aha sulle scene generate (30 s→20 s→10 s→Indizio)',
+      'pro.planFree2': 'Creazione automatica dalla tua foto / 1–3 punti manuali',
+      'pro.planFree3': 'Inviare e ricevere enigmi con gli amici',
+      'pro.planProTitle': 'Incluso in PRO',
+      'pro.planPro1': 'Video Aha',
+      'pro.planPro2': 'Organizza una Sfida Aha (fino a 4 giocatori · 2 su un dispositivo)',
+      'pro.planPro3': 'Creatore avanzato (4–5 punti / 5–60 s / senza filigrana)',
+      'pro.planPro4': 'Esporta video verticale per i social',
+      'pro.planNote': 'Acquisto unico, senza costi extra. Usa «Ripristina acquisto» quando serve, ad esempio cambiando dispositivo.',
+      'pro.buy': 'Acquista PRO (¥{price}, acquisto unico)',
+      'pro.buying': 'Elaborazione acquisto…',
+      'pro.restore': 'Ripristina acquisto',
+      'pro.restored': 'Acquisto ripristinato!',
+      'pro.restoreNone': 'Nessun acquisto da ripristinare trovato',
+      'pro.purchased': 'PRO acquistato!',
+      'pro.purchaseFail': 'Acquisto non riuscito. Riprova',
+      'pro.statusPro': 'PRO attivo',
+      'pro.statusFree': 'Versione gratuita',
+      'pro.lockLocal': 'Torna alla versione gratuita (per prova)',
+      'pro.lockDone': 'Tornato alla versione gratuita',
+      'pro.unlocked': 'PRO è attivo!',
 
       'promodal.title': 'Cosa sblocca PRO',
-      'promodal.lead': 'Questa funzione fa parte di PRO. Puoi provarla in questo prototipo.',
+      'promodal.lead': 'Questa funzione si sblocca con PRO. Un solo acquisto apre tutto quello che segue.',
       'promodal.price': 'PRO ¥300 (acquisto unico, fino al 31/01/2027) / ¥500 dal 1/2',
-      'promodal.try': 'Prova PRO (prototipo)',
+      'promodal.try': 'Attiva PRO',
       'promodal.fManual': 'Il creatore avanzato (4–5 punti) è una funzione PRO. 1–3 punti sono gratis.',
       'promodal.fVideo': 'Video Aha è una funzione PRO.',
       'promodal.fBattle': 'Organizzare una Sfida Aha (fino a 4) è una funzione PRO. Gli ospiti giocano gratis.',
       'promodal.fExport': "L'esportazione di video verticali social è una funzione PRO.",
-      'promodal.fRoom': 'Le stanze online per host (fino a 4) sono una funzione PRO. Presto!',
+      'promodal.fRoom': 'Le stanze online per organizzare Sfide Aha (fino a 4) arrivano presto.',
       'promodal.f1': '🎬 Video Aha',
       'promodal.f1d': 'Parte di un video cambia lentamente',
       'promodal.f2': '⚡ Organizza una Sfida Aha (stanza con pulsante, fino a 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>Cos'è un'esperienza Aha?</h2>
-      <p>Qualcosa in una foto o in un video cambia lentamente nel tempo… Nota il cambiamento e goditi quel momento "Aha!" — un divertente allenamento per il cervello.</p>
+      <p>Qualcosa in una foto o in un video cambia lentamente nel tempo…</p>
+      <p>Nota il cambiamento e goditi quel momento "Aha!" — un divertente allenamento per il cervello.</p>
       <h2>Come si gioca</h2>
       <ol>
         <li>Scegli una scena o carica la tua foto</li>
@@ -282,11 +313,16 @@
         <li>Trovalli tutti per completare! Hai Indizio e Mostra risposta</li>
       </ol>
       <h2>Creare enigmi</h2>
-      <p>In "Crea da una foto" puoi usare <b>Auto</b> (l'analisi sul dispositivo sceglie punti naturali e visibili) o <b>Scegli i punti</b> (tocca 1–5 punti; 6 tipi di cambiamento — colore, sparire, ingrandire, ruotare, sfocare, luce — più la dimensione del pennello).</p>
+      <p>In "Crea da una foto" puoi usare <b>Auto</b> (l'analisi sul dispositivo sceglie punti naturali e visibili) o <b>Scegli i</p>
+      <p>punti</b> (tocca 1–5 punti; 6 tipi di cambiamento — colore, sparire, ingrandire, ruotare, sfocare, luce — più la dimensione del pennello).</p>
       <h2>Inviare agli amici</h2>
       <p>Condividi con un <b>codice</b> o un <b>codice QR</b>. Gli amici toccano "Gioca a un enigma ricevuto" e incollano il codice.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Video Aha</b>: parte di un video cambia lentamente.<br>⚡ <b>Sfida Aha</b>: due giocatori su un dispositivo — chi preme prima e arriva a 5 vince!<br>🛰️ Le stanze online arriveranno presto.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Video Aha</b>: parte di un video cambia lentamente.</li>
+        <li>⚡ <b>Sfida Aha</b>: due giocatori su un dispositivo — chi preme prima e arriva a 5 vince!</li>
+        <li>🛰️ Le stanze online arriveranno presto.</li>
+      </ul>
       <p>PRO costa ¥300 in acquisto unico fino al 31 gennaio 2027 (prezzo di lancio). Dal 1° febbraio 2027 il prezzo normale è ¥500.</p>
       <h2>Contatti</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -299,11 +335,12 @@
       <h2>2. Dati salvati</h2>
       <p>Le impostazioni (lingua, dimensione testo, volume ecc.) e "I miei enigmi" sono salvati solo su questo dispositivo. Non c'è un account.</p>
       <h2>3. Condivisione</h2>
-      <p>Codici e codici QR vengono trasmessi solo quando premi Condividi, al destinatario che scegli. Un codice contiene solo l'immagine dell'enigma (ridotta e compressa) e i dati dei punti di cambiamento.</p>
+      <p>Codici e codici QR vengono trasmessi solo quando premi Condividi, al destinatario che scegli.</p>
+      <p>Un codice contiene solo l'immagine dell'enigma (ridotta e compressa) e i dati dei punti di cambiamento.</p>
       <h2>4. Pubblicità e analisi</h2>
       <p>L'app non mostra pubblicità e non usa strumenti di analisi.</p>
       <h2>5. Contatti</h2>
       <p>Domande: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">In vigore: dicembre 2026</p>
-    `
+    `,
 };

@@ -12,13 +12,30 @@
     { id: 'street', img: 'assets/samples/street.webp', key: 'scene.street' },
     { id: 'harbor', img: 'assets/samples/harbor.webp', key: 'scene.harbor' }
   ];
-  /* Difficulty: Easy = big & obvious, Normal = standard, Hard = small, subtle, multiple.
-     Count is picked per play inside [minCount..maxCount] with the play's seed (random spots & count every time). */
-  const DIFF = {
-    easy: { minCount: 1, maxCount: 1, r: 0.105, strength: 0.95 },
-    normal: { minCount: 1, maxCount: 2, r: 0.080, strength: 0.75 },
-    hard: { minCount: 2, maxCount: 3, r: 0.058, strength: 0.50 }
+  /* ---------- Difficulty profiles (extensible data table) ----------
+     easy is the baseline (largest, strongest, highest contrast, 1 spot).
+     normal / hard scale down from easy in stages; future very_hard / expert / master are
+     already defined (enabled:false) so a later update only flips them on — no code branches.
+     Count is picked per play inside [minCount..maxCount] with the play's seed. */
+  const DIFFICULTY_PROFILES = {
+    easy:      { order: 1, enabled: true,  labelKey: 'diff.easy',   minCount: 1, maxCount: 1, r: 0.128, strength: 1.00, contrast: 1.25 },
+    normal:    { order: 2, enabled: true,  labelKey: 'diff.normal', minCount: 1, maxCount: 2, r: 0.100, strength: 0.82, contrast: 1.05 },
+    hard:      { order: 3, enabled: true,  labelKey: 'diff.hard',   minCount: 2, maxCount: 3, r: 0.076, strength: 0.60, contrast: 0.90 },
+    very_hard: { order: 4, enabled: false, labelKey: 'diff.veryHard', minCount: 2, maxCount: 4, r: 0.060, strength: 0.48, contrast: 0.80 },
+    expert:    { order: 5, enabled: false, labelKey: 'diff.expert',   minCount: 3, maxCount: 4, r: 0.046, strength: 0.36, contrast: 0.70 },
+    master:    { order: 6, enabled: false, labelKey: 'diff.master',   minCount: 3, maxCount: 5, r: 0.034, strength: 0.26, contrast: 0.60 }
   };
+  function difficultyOrder() {
+    return Object.keys(DIFFICULTY_PROFILES)
+      .filter(k => DIFFICULTY_PROFILES[k].enabled)
+      .sort((a, b) => DIFFICULTY_PROFILES[a].order - DIFFICULTY_PROFILES[b].order);
+  }
+  function resolveDifficulty(key) {
+    const p = DIFFICULTY_PROFILES[key];
+    if (p && p.enabled) return Object.assign({ key }, p);
+    const fallback = difficultyOrder()[0] || 'easy';
+    return Object.assign({ key: fallback }, DIFFICULTY_PROFILES[fallback]);
+  }
   function diffCount(d, seed) {
     const rng = window.AhaAnalyze.mulberry32((seed ^ 0x9e3779b9) >>> 0);
     return d.minCount + Math.floor(rng() * (d.maxCount - d.minCount + 1));
@@ -172,12 +189,26 @@
   }
   window.addEventListener('settingschange', () => { applySettings(); if (S.screen === 'settings') refreshSettingsUI(); });
 
-  /* ---------- PRO gating + modal ---------- */
+  /* ---------- PRO gating + modal + purchase/restore ---------- */
   let proModalAction = null;
   function refreshProUI() {
     const pro = !!window.Settings.get().pro;
     const sub = $('#btnPro .cb-txt small');
     if (sub) sub.textContent = pro ? t('pro.unlocked') : t('home.proSub');
+    const pill = $('#proStatus');
+    if (pill) { pill.textContent = t(pro ? 'pro.statusPro' : 'pro.statusFree'); pill.classList.toggle('on', pro); }
+    const price = window.Pro ? window.Pro.currentPrice() : 300;
+    $$('.js-pro-buy').forEach(b => {
+      b.textContent = t('pro.buy', { price: String(price) });
+      b.classList.toggle('hidden', pro);
+      b.disabled = false;
+    });
+    const restoreBtns = $$('.js-pro-restore');
+    restoreBtns.forEach(b => b.classList.toggle('hidden', pro));
+    const restoreMain = $('#btnProRestore');
+    if (restoreMain) restoreMain.classList.toggle('hidden', pro);
+    const lockBtn = $('#btnProLockLocal');
+    if (lockBtn) lockBtn.classList.toggle('hidden', !pro);
     if (S.screen === 'play' && S.play) refreshPlayLabels();
     if (S.screen === 'create') refreshCreateLabels();
   }
@@ -186,15 +217,45 @@
     $('#proModalLead').textContent = t(leadKey || 'promodal.lead');
     $('#proModalList').innerHTML = ['f1', 'f2', 'f3', 'f4'].map(k =>
       '<li><b>' + escapeHtml(t('promodal.' + k)) + '</b><small>' + escapeHtml(t('promodal.' + k + 'd')) + '</small></li>').join('');
+    refreshProUI();
     $('#proModal').classList.remove('hidden');
   }
   function closeProModal() { $('#proModal').classList.add('hidden'); proModalAction = null; }
-  function tryPro() {
-    window.Settings.set('pro', true);
-    const act = proModalAction; closeProModal();
-    toast(t('pro.unlocked'));
+  async function purchasePro(action) {
+    const btns = $$('.js-pro-buy');
+    const prev = btns.map(b => b.textContent);
+    btns.forEach(b => { b.disabled = true; b.textContent = t('pro.buying'); });
+    try {
+      await window.Pro.purchase();
+      closeProModal();
+      toast(t('pro.purchased'));
+      window.Audio2.se('clear');
+      refreshProUI();
+      if (action) action();
+    } catch (e) {
+      toast(t('pro.purchaseFail'));
+      btns.forEach((b, i) => { b.disabled = false; b.textContent = prev[i]; });
+    }
     refreshProUI();
-    if (act) act();
+  }
+  async function restorePro(action) {
+    let res = { ok: false };
+    try { res = await window.Pro.restore(); } catch (e) { res = { ok: false }; }
+    if (res && res.ok) {
+      closeProModal();
+      toast(t('pro.restored'));
+      window.Audio2.se('found');
+      refreshProUI();
+      if (action) action();
+    } else {
+      toast(t('pro.restoreNone'));
+    }
+    refreshProUI();
+  }
+  function lockProLocal() {
+    window.Pro.lockLocal();
+    toast(t('pro.lockDone'));
+    refreshProUI();
   }
   function requirePro(leadKey, action) {
     if (window.Settings.get().pro) { action(); return; }
@@ -426,8 +487,21 @@
 
 
   /* ---------- GALLERY ---------- */
+  function renderDiffChips() {
+    const box = $('#diffChips');
+    if (!box) return;
+    const order = difficultyOrder();
+    if (order.indexOf(S.galleryDiff) < 0 && order.length) S.galleryDiff = order[0];
+    box.innerHTML = order.map(k => {
+      const p = DIFFICULTY_PROFILES[k];
+      return '<button type="button" class="chip' + (k === S.galleryDiff ? ' active' : '') + '" data-diff="' + escapeHtml(k) + '">' + escapeHtml(t(p.labelKey || k)) + '</button>';
+    }).join('');
+    $$('#diffChips .chip').forEach(c => c.addEventListener('click', () => {
+      S.galleryDiff = c.dataset.diff; window.Audio2.se('tap'); renderGallery();
+    }));
+  }
   function renderGallery() {
-    $$('#diffChips .chip').forEach(c => c.classList.toggle('active', c.dataset.diff === S.galleryDiff));
+    renderDiffChips();
     const grid = $('#sceneGrid');
     grid.innerHTML = '';
     SCENES.forEach(sc => {
@@ -443,15 +517,15 @@
     opts = opts || {};
     try {
       const base = await getSceneCanvas(sceneId);
-      const d = DIFF[opts.diffKey || S.galleryDiff] || DIFF.normal;
+      const d = resolveDifficulty(opts.diffKey || S.galleryDiff);
       const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
       let spots = opts.spots;
-      if (!spots || !spots.length) spots = window.AhaAnalyze.autoPick(base, { count: diffCount(d, seed), r: d.r, strength: d.strength, seed });
+      if (!spots || !spots.length) spots = window.AhaAnalyze.autoPick(base, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed });
       const sc = SCENES.find(x => x.id === sceneId);
       S.play = {
         baseCanvas: base, spots: stagger(spots), dur: 30, startDur: 30, speedIdx: 0,
         title: opts.title || (sc ? t(sc.key) : ''), scene: sceneId, seed,
-        diffKey: opts.diffKey || S.galleryDiff, photoImg: null, received: !!opts.received, _fresh: true
+        diffKey: d.key, photoImg: null, received: !!opts.received, _fresh: true
       };
       nav('play');
     } catch (e) {
@@ -585,6 +659,26 @@
   let playRaf = 0;
   let playToastTimer = 0;
   function stopPlayLoop() { if (playRaf) { cancelAnimationFrame(playRaf); playRaf = 0; } }
+  function capFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function hideHintDir() {
+    const box = $('#playHintDir');
+    if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+  }
+  /* Direction hint: always names the real half of the image (left/right + top/bottom)
+     computed from the spot's canvas coordinates — the canvas is never mirrored in RTL. */
+  function showHintDir(P) {
+    const dh = window.AhaAnalyze.directionHint(P.spots);
+    if (!dh) return null;
+    P.hintDir = { horizontal: dh.horizontal, vertical: dh.vertical, x: dh.x, y: dh.y };
+    const box = $('#playHintDir');
+    if (box) {
+      box.innerHTML = '<span class="hd-ico" aria-hidden="true">🧭</span><span class="hd-text"><span class="hd-line">' +
+        escapeHtml(t('play.hintDir' + capFirst(dh.horizontal))) + '</span><span class="hd-line">' +
+        escapeHtml(t('play.hintDir' + capFirst(dh.vertical))) + '</span></span>';
+      box.classList.remove('hidden');
+    }
+    return P.hintDir;
+  }
   function enterPlay() {
     const P = S.play; if (!P) return;
     // Photo puzzles play over the app BGM (honours the BGM ON/OFF setting).
@@ -596,13 +690,16 @@
       return;
     }
     P._fresh = false;
-    P.phase = 'ready'; P.q = 0; P.hint = false; P.revealed = false; P.t0 = 0; P.foundCount = 0;
+    P.phase = 'ready'; P.q = 0; P.hint = false; P.hintDir = null; P.revealed = false; P.t0 = 0; P.foundCount = 0;
+    P.cmpView = 'side'; P.cmpBoxes = true;
     P.foundCount = P.spots.filter(s => s.found).length;
     P.startDur = 30; P.speedIdx = 0; P.dur = 30;
     P.stage = new window.AhaRender.Stage($('#playCanvas'));
     P.stage.setProblem(P.baseCanvas, P.spots);
     refreshPlayLabels();
     updateSpeedUI();
+    hideHintDir();
+    hideAnswerReview();
     $('#playLadder').classList.add('hidden');
     $('#playResult').classList.add('hidden');
     $('#playControlsReady').classList.remove('hidden');
@@ -632,7 +729,9 @@
     const P = S.play; if (!P) return;
     P.startDur = sec; P.speedIdx = speedIdxOf(sec); P.dur = sec;
     P.phase = 'running'; P.t0 = performance.now(); P.q = 0;
-    P.hint = false; P.revealed = false;
+    P.hint = false; P.hintDir = null; P.revealed = false;
+    hideHintDir();
+    hideAnswerReview();
     window.Audio2.forPhoto();
     $('#playLadder').classList.add('hidden');
     $('#playResult').classList.add('hidden');
@@ -730,6 +829,7 @@
     if (hit) {
       hit.found = true; P.foundCount++;
       window.Audio2.se('found'); window.Audio2.vibrate(30);
+      if (P.hint && P.phase !== 'clear' && P.foundCount < P.spots.length) showHintDir(P);
       refreshPlayLabels();
       showBurst($('#playToast'), t('play.found'));
       if (P.foundCount >= P.spots.length) finishClear(false);
@@ -753,6 +853,7 @@
     const time = revealed ? null : ((performance.now() - P.t0) / 1000);
     P.clearTime = time;
     if (!revealed) { window.Audio2.se('clear'); window.Audio2.vibrate([30, 40, 60]); }
+    hideHintDir();
     refreshPlayLabels();
     $('#playLadder').classList.add('hidden');
     $('#playControlsReady').classList.add('hidden');
@@ -763,12 +864,81 @@
     res.innerHTML = '<h3>' + escapeHtml(t(revealed ? 'play.resultTitleReveal' : 'play.resultTitle')) + '</h3>' +
       '<div class="res-stats">' + (time != null ? '⏱ ' + time.toFixed(1) + t('play.resultSec') + ' ・ ' : '') + t('play.resultSpots') + ' ' + P.spots.length + '/' + P.spots.length + '</div>';
     $('#playMsg').textContent = '';
+    if (revealed) showAnswerReview(P); else hideAnswerReview();
   }
+
+  /* ---------- ANSWER REVIEW: Before / After comparison + "watch the puzzle again" ---------- */
+  function hideAnswerReview() {
+    const box = $('#answerReview');
+    if (box) box.classList.add('hidden');
+  }
+  function drawCompareCanvas(cv, P, after, boxes) {
+    if (!cv || !P || !P.baseCanvas) return;
+    const W = P.baseCanvas.width, H = P.baseCanvas.height;
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.globalAlpha = 1;
+    ctx.drawImage(P.baseCanvas, 0, 0);
+    if (after && P.stage && P.stage.patches) {
+      for (const p of P.stage.patches) {
+        ctx.globalAlpha = 1;
+        ctx.drawImage(p.canvas, p.x, p.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (boxes) {
+      P.spots.forEach((sp, i) => {
+        const cx = sp.x * W, cy = sp.y * H, rr = Math.max(8, sp.r * W * 1.08);
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(5, W * 0.009);
+        ctx.strokeStyle = after ? '#ffb400' : 'rgba(255,90,150,0.95)';
+        if (!after) ctx.setLineDash([Math.max(10, W * 0.02), Math.max(7, W * 0.014)]);
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(2, W * 0.003); ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.stroke();
+        if (P.spots.length > 1) {
+          const br = Math.max(12, W * 0.028);
+          ctx.beginPath(); ctx.arc(cx + rr * 0.72, cy - rr * 0.72, br, 0, Math.PI * 2);
+          ctx.fillStyle = after ? '#ffb400' : '#ff5a96'; ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '900 ' + Math.round(br * 1.25) + 'px system-ui,sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(i + 1), cx + rr * 0.72, cy - rr * 0.72 + 1);
+        }
+      });
+    }
+  }
+  function renderAnswerReview(P) {
+    const box = $('#answerReview'); if (!box) return;
+    const view = P.cmpView || 'side';
+    const boxes = P.cmpBoxes !== false;
+    const stage = $('#cmpStage');
+    if (stage) stage.className = 'cmp-stage view-' + view;
+    $$('#cmpViewSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    const tb = $('#btnCmpBox');
+    if (tb) {
+      tb.setAttribute('aria-pressed', boxes ? 'true' : 'false');
+      tb.textContent = t(boxes ? 'review.boxOn' : 'review.boxOff');
+    }
+    drawCompareCanvas($('#cmpBefore'), P, false, boxes);
+    drawCompareCanvas($('#cmpAfter'), P, true, boxes);
+  }
+  function showAnswerReview(P) {
+    const box = $('#answerReview'); if (!box) return;
+    if (!P.cmpView) P.cmpView = 'side';
+    if (P.cmpBoxes == null) P.cmpBoxes = true;
+    box.classList.remove('hidden');
+    renderAnswerReview(P);
+  }
+  /* Back to the start of the SAME puzzle: same seed, same spots, same difficulty.
+     (Never picks a new random problem — openSample is not called here.) */
   function resetPlay() {
     const P = S.play; if (!P) return;
-    P.phase = 'ready'; P.q = 0; P.hint = false; P.revealed = false; P.foundCount = 0;
+    P.phase = 'ready'; P.q = 0; P.hint = false; P.hintDir = null; P.revealed = false; P.foundCount = 0;
+    P.cmpView = 'side'; P.cmpBoxes = true;
     P.startDur = 30; P.speedIdx = 0; P.dur = 30;
     P.spots.forEach(sp => sp.found = false);
+    hideHintDir();
+    hideAnswerReview();
     refreshPlayLabels(); updateSpeedUI();
     $('#playLadder').classList.add('hidden');
     $('#playResult').classList.add('hidden');
@@ -1244,7 +1414,8 @@
     ctx.fillText(t('export.cap1'), W / 2, 806);
     ctx.fillStyle = '#dd2f6f'; ctx.font = '800 26px system-ui,sans-serif';
     ctx.fillText(t('export.cap2'), W / 2, 852);
-    if (!window.Settings.get().pro) {
+    EX.lastWatermark = !window.Settings.get().pro;
+    if (EX.lastWatermark) {
       ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = '900 22px system-ui,sans-serif'; ctx.textAlign = 'right';
       ctx.fillText(t('app.name'), W - 26, H - 24);
     }
@@ -1358,10 +1529,7 @@
     $('#btnFriendSave').addEventListener('click', saveFriendForm);
     $('#btnFriendCancel').addEventListener('click', () => { window.Audio2.se('tap'); resetFriendForm(); });
 
-    // gallery
-    $$('#diffChips .chip').forEach(c => c.addEventListener('click', () => {
-      S.galleryDiff = c.dataset.diff; window.Audio2.se('tap'); renderGallery();
-    }));
+    // gallery: difficulty chips are rendered from DIFFICULTY_PROFILES in renderDiffChips()
 
     // create
     $('#filePhoto').addEventListener('change', onCreateFile);
@@ -1408,11 +1576,24 @@
     });
     $('#btnHint').addEventListener('click', () => {
       const P = S.play; if (!P) return;
-      P.hint = true; $('#playMsg').textContent = t('play.hintOn'); window.Audio2.se('tap');
+      P.hint = true; showHintDir(P); $('#playMsg').textContent = t('play.hintOn'); window.Audio2.se('tap');
     });
     $('#btnReveal').addEventListener('click', () => { window.Audio2.se('tap'); finishClear(true); });
     $('#btnPlayAgain').addEventListener('click', () => { window.Audio2.se('tap'); resetPlay(); });
+    $('#btnReviewAgain').addEventListener('click', () => { window.Audio2.se('tap'); resetPlay(); });
     $('#btnPlayShare2').addEventListener('click', async () => { window.Audio2.se('tap'); openShare(await buildProblemFromPlay()); });
+    $$('#cmpViewSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+      const P = S.play; if (!P) return;
+      P.cmpView = b.dataset.view || 'side';
+      window.Audio2.se('tap');
+      renderAnswerReview(P);
+    }));
+    $('#btnCmpBox').addEventListener('click', () => {
+      const P = S.play; if (!P) return;
+      P.cmpBoxes = P.cmpBoxes === false;
+      window.Audio2.se('tap');
+      renderAnswerReview(P);
+    });
 
     // share
     $('#btnCopyCode').addEventListener('click', copyShareCode);
@@ -1429,10 +1610,25 @@
     $('#btnGoVideo').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fVideo', () => { enterVideo(); nav('video'); }); });
     $('#btnGoBattle').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fBattle', () => { enterBattle(); nav('battle'); }); });
     $('#btnGoExport').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fExport', () => { nav('export'); }); });
-    $('#btnGoRoom').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fRoom', () => { toast(t('pro.soon')); }); });
-    $('#btnProTry').addEventListener('click', () => { window.Audio2.se('tap'); tryPro(); });
+    $('#btnGoRoom').addEventListener('click', ev => { ev.preventDefault(); window.Audio2.se('tap'); toast(t('pro.soon')); });
+    // PRO purchase / restore / local lock
+    $$('.js-pro-buy').forEach(b => b.addEventListener('click', () => {
+      window.Audio2.se('tap');
+      const inModal = !!b.closest('#proModal');
+      const act = inModal ? proModalAction : null;
+      purchasePro(act);
+    }));
+    $$('.js-pro-restore').forEach(b => b.addEventListener('click', () => {
+      window.Audio2.se('tap');
+      const inModal = !!b.closest('#proModal');
+      const act = inModal ? proModalAction : null;
+      restorePro(act);
+    }));
+    $('#btnProLockLocal').addEventListener('click', () => { window.Audio2.se('tap'); lockProLocal(); });
+    $('#btnProRestore').addEventListener('click', () => { window.Audio2.se('tap'); restorePro(null); });
     $('#btnProClose').addEventListener('click', () => { window.Audio2.se('tap'); closeProModal(); });
     $('#proModal').addEventListener('click', ev => { if (ev.target === $('#proModal')) closeProModal(); });
+    window.addEventListener('prochange', () => { refreshProUI(); });
 
     // custom seconds (PRO)
     $('#customSecRange').addEventListener('input', ev => {
@@ -1517,10 +1713,38 @@
   /* test hook (used by automated Playwright checks) */
   window.__AHA_TEST__ = {
     screen: () => S.screen,
-    playSpots: () => S.play ? S.play.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, s: s.s, found: !!s.found })) : null,
-    playInfo: () => S.play ? { phase: S.play.phase, q: S.play.q, title: S.play.title, scene: S.play.scene, dur: S.play.dur, startDur: S.play.startDur, speedIdx: S.play.speedIdx, ladderVisible: !$('#playLadder').classList.contains('hidden'), fasterLabel: $('#btnPlayFaster').textContent, seed: S.play.seed, diffKey: S.play.diffKey, received: !!S.play.received } : null,
+    playSpots: () => S.play ? S.play.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, s: s.s, c: s.c, found: !!s.found })) : null,
+    playInfo: () => S.play ? { phase: S.play.phase, q: S.play.q, title: S.play.title, scene: S.play.scene, dur: S.play.dur, startDur: S.play.startDur, speedIdx: S.play.speedIdx, ladderVisible: !$('#playLadder').classList.contains('hidden'), fasterLabel: $('#btnPlayFaster').textContent, seed: S.play.seed, diffKey: S.play.diffKey, received: !!S.play.received, hintDir: S.play.hintDir || null, hintVisible: !$('#playHintDir').classList.contains('hidden'), reviewVisible: !$('#answerReview').classList.contains('hidden'), cmpView: S.play.cmpView || 'side', cmpBoxes: S.play.cmpBoxes !== false, reviewAgainLabel: $('#btnReviewAgain').textContent } : null,
+    hintText: () => ($('#playHintDir') || {}).textContent || '',
+    hintHalf: (spots) => window.AhaAnalyze.directionHint(spots),
+    comparisonInfo: () => {
+      const P = S.play; const before = $('#cmpBefore'), after = $('#cmpAfter');
+      if (!P || !before || !after || !before.width || !after.width) return null;
+      const bd = before.getContext('2d').getImageData(0, 0, before.width, before.height).data;
+      const ad = after.getContext('2d').getImageData(0, 0, after.width, after.height).data;
+      let sum = 0, n = 0, changed = 0;
+      for (let i = 0; i < bd.length; i += 16) {
+        const d = Math.abs(bd[i] - ad[i]) + Math.abs(bd[i + 1] - ad[i + 1]) + Math.abs(bd[i + 2] - ad[i + 2]);
+        sum += d; if (d > 12) changed++; n++;
+      }
+      return {
+        visible: !$('#answerReview').classList.contains('hidden'), view: P.cmpView || 'side', boxes: P.cmpBoxes !== false,
+        w: before.width, h: before.height, diffMean: +(sum / n / 3).toFixed(3), changedPixels: changed,
+        beforeVisible: getComputedStyle(before.closest('.cmp-fig')).display !== 'none',
+        afterVisible: getComputedStyle(after.closest('.cmp-fig')).display !== 'none',
+        boxPressed: $('#btnCmpBox').getAttribute('aria-pressed'), boxLabel: $('#btnCmpBox').textContent
+      };
+    },
     scenes: () => SCENES.map(s => s.id),
-    diff: () => DIFF,
+    diff: () => ({ profiles: DIFFICULTY_PROFILES, order: difficultyOrder() }),
+    addDifficulty: (key, profile) => { DIFFICULTY_PROFILES[key] = Object.assign({ order: 99, enabled: true, labelKey: 'diff.' + key, minCount: 1, maxCount: 1, r: 0.1, strength: 0.8, contrast: 1 }, profile || {}); DIFFICULTY_PROFILES[key].key = key; return DIFFICULTY_PROFILES[key]; },
+    removeDifficulty: (key) => { delete DIFFICULTY_PROFILES[key]; },
+    proInfo: () => ({
+      pro: !!window.Settings.get().pro, storeKit: window.Pro.storeKitAvailable(),
+      price: window.Pro.currentPrice(), productId: window.Pro.PRODUCT_ID,
+      entitlement: window.Pro.entitlement(),
+      priceAt: (ms) => window.Pro.currentPrice(ms)
+    }),
     shareText: () => composedShareText(),
     favKeys: () => ({ play: S.play ? playFavKey(S.play) : null }),
     home: () => { S.stack.length = 0; go('home'); },
@@ -1534,13 +1758,14 @@
       for (let i = 0; i < a.length; i += 16) { sum += Math.abs(a[i] - bb[i]) + Math.abs(a[i + 1] - bb[i + 1]) + Math.abs(a[i + 2] - bb[i + 2]); n++; }
       return +(sum / n / 3).toFixed(3);
     },
-    editorSpots: () => S.editor.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t })),
+    editorSpots: () => S.editor.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, c: s.c })),
     shareCode: () => S.shareCode,
     videoInfo: () => S.video ? { phase: S.video.phase, W: S.video.W, H: S.video.H, spots: S.video.spots, q: S.video.q, muted: S.video.el.muted, paused: S.video.el.paused, volume: S.video.el.volume, soundBlocked: !!S.video.soundBlocked } : null,
     audioInfo: () => window.Audio2.state(),
+    audioConfig: () => window.Audio2.config(),
     battleInfo: () => S.battle ? { phase: S.battle.phase, turn: S.battle.turn, p1: S.battle.p1, p2: S.battle.p2, spots: S.battle.spots.map(s => ({ x: s.x, y: s.y, r: s.r })) } : null,
     isPro: () => !!window.Settings.get().pro,
-    exportInfo: () => ({ busy: EX.busy, url: EX.url || '', size: EX.lastSize || 0, sec: EX.sec }),
+    exportInfo: () => ({ busy: EX.busy, url: EX.url || '', size: EX.lastSize || 0, sec: EX.sec, watermarked: EX.lastWatermark !== false }),
     openSample,
     playFromCode
   };

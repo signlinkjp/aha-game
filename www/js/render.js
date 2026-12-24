@@ -84,6 +84,8 @@
     const s = spot.s == null ? 0.7 : spot.s;
     const t = spot.t || 'hue';
     const dir = spot.dir || 1;
+    // contrast/visibility multiplier from the difficulty profile (1 = standard)
+    const c = spot.c == null ? 1 : Math.max(0.4, Math.min(1.6, spot.c));
 
     let blurred = null, bEx0 = 0, bEy0 = 0, bEw = 0;
     if (t === 'vanish' || t === 'blur') {
@@ -91,7 +93,7 @@
       bEx0 = Math.max(0, x0 - margin); bEy0 = Math.max(0, y0 - margin);
       const bEx1 = Math.min(W, x1 + margin), bEy1 = Math.min(H, y1 + margin);
       bEw = bEx1 - bEx0; const bEh = bEy1 - bEy0;
-      const R = t === 'vanish' ? Math.max(4, Math.round(rr * (0.42 + 0.25 * s))) : Math.max(2, Math.round(rr * (0.10 + 0.08 * s)));
+      const R = t === 'vanish' ? Math.max(4, Math.round(rr * (0.42 + 0.25 * s) * c)) : Math.max(2, Math.round(rr * (0.10 + 0.08 * s) * c));
       blurred = blurRegion(data, W, H, bEx0, bEy0, bEw, bEh, R);
     }
     let meanL = 0, cnt = 0;
@@ -102,12 +104,12 @@
       }
       meanL = cnt ? meanL / cnt : 0.5;
     }
-    const hueDeg = (95 + 120 * s) * dir;
+    const hueDeg = (95 + 120 * s) * dir * c;
     const tmp = [0, 0, 0];
-    const growK = 1 + (0.24 + 0.20 * s);
-    const ang = (0.42 + 0.30 * s) * (dir >= 0 ? 1 : -1);
+    const growK = 1 + (0.24 + 0.20 * s) * c;
+    const ang = (0.42 + 0.30 * s) * c * (dir >= 0 ? 1 : -1);
     const ca = Math.cos(ang), sa = Math.sin(ang);
-    const brightF = meanL > 0.5 ? 1 - 0.28 * (0.55 + 0.45 * s) : 1 + 0.55 * (0.6 + 0.4 * s);
+    const brightF = meanL > 0.5 ? Math.max(0.35, 1 - 0.28 * (0.55 + 0.45 * s) * c) : 1 + 0.55 * (0.6 + 0.4 * s) * c;
 
     for (let py = 0; py < bh; py++) {
       const gy = y0 + py;
@@ -130,8 +132,8 @@
             const f = brightF;
             r = data[si] * f; g = data[si + 1] * f; b = data[si + 2] * f;
           } else {
-            const c = hsl2rgb(hsl[0] + hueDeg / 360, Math.min(1, hsl[1] * 1.35 + 0.08), Math.max(0.05, Math.min(0.95, hsl[2] + (hsl[2] < 0.5 ? 0.05 : -0.03))));
-            r = c[0]; g = c[1]; b = c[2];
+            const cc = hsl2rgb(hsl[0] + hueDeg / 360, Math.min(1, hsl[1] * (1.35 * c) + 0.08 * c), Math.max(0.05, Math.min(0.95, hsl[2] + (hsl[2] < 0.5 ? 0.05 : -0.03) * c)));
+            r = cc[0]; g = cc[1]; b = cc[2];
           }
         } else if (t === 'bright') {
           const si = (gy * W + gx) * 4;

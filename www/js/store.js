@@ -38,7 +38,8 @@
       emit();
     },
     reset() {
-      cur = Object.assign({}, DEFAULTS, { lang: cur.lang });
+      // keep the language and a purchased PRO entitlement across "reset settings"
+      cur = Object.assign({}, DEFAULTS, { lang: cur.lang, pro: cur.pro });
       try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) { }
       emit();
     }

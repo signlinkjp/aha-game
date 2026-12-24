@@ -96,6 +96,10 @@
       'play.again': 'Maglaro muli',
       'play.shareProblem': 'I-share ang palaisipan',
       'play.hintOn': 'Hint: tumingin sa loob ng kumikinang na bilog',
+      'play.hintDirLeft': 'Nasa kaliwang kalahati!',
+      'play.hintDirRight': 'Nasa kanang kalahati!',
+      'play.hintDirTop': 'Nasa itaas na kalahati!',
+      'play.hintDirBottom': 'Nasa ibabang kalahati!',
       'play.resultTitle': 'Aha! Tagumpay!',
       'play.resultTitleReveal': 'Sagot',
       'play.resultTime': 'Oras',
@@ -104,6 +108,12 @@
       'play.progress': 'Pagbabago',
       'play.pipsLabel': 'Natagpuan',
       'play.nextScene': 'Susunod na eksena',
+      'review.side': 'Magkatabi',
+      'review.before': 'Bago',
+      'review.after': 'Pagkatapos',
+      'review.boxOn': 'Mga frame ON',
+      'review.boxOff': 'Mga frame OFF',
+      'review.again': 'Panooring muli ang puzzle',
 
       'share.lead': 'Kopyahin ang code at ipadala, o ipa-scan sa kanila ang QR.',
       'share.code': 'Share code',
@@ -127,7 +137,7 @@
       'receive.demoName': 'Natanggap na palaisipan (Dalampasigan)',
 
       'pro.title': 'PRO plan',
-      'pro.note': 'Sa prototype na ito, bukas ang mga PRO na feature para subukan.',
+      'pro.note': 'Bilhin ang PRO nang isang beses para mabuksan ang lahat ng feature sa ibaba.',
       'pro.video': 'Video Aha',
       'pro.videoDesc': 'May bahagi ng video na dahan-dahang nagbabago!',
       'pro.battle': 'Mag-host ng Duel Aha',
@@ -135,22 +145,42 @@
       'pro.export': 'Mag-export ng vertical na video para sa social media',
       'pro.exportDesc': '9:16 na clip para sa TikTok / Reels / Shorts',
       'pro.room': 'Online na Duel Aha room (host)',
-      'pro.roomDesc': 'Mag-imbita ng hanggang 4 na kaibigan gamit ang room code / QR (malapit na)',
+      'pro.roomDesc': 'Mag-imbita ng hanggang 4 na kaibigan gamit ang room code / QR',
       'pro.soon': 'Malapit na',
       'pro.plan': 'PRO ¥300 isang bayaran (presyo ng launch hanggang 31 Ene 2027)',
       'pro.planAfter': '¥500 isang bayaran mula 1 Peb 2027',
-      'pro.planNote': 'Libre: Aha sa mga generated na eksena (30→20→10 seg→Hint), awtomatikong paggawa mula sa iyong larawan, 1–3 manual na lokasyon, pagpapadala at pagtanggap ng palaisipan. PRO: Video Aha, pag-host ng Duel Aha (hanggang 4), detalyadong tagagawa (4–5 lokasyon / 5–60 seg / walang watermark), pag-export ng vertical na video para sa social media.',
-      'pro.unlocked': 'Aktibo ang PRO trial!',
+      'pro.planFreeTitle': 'Kasama sa libre',
+      'pro.planFree1': 'Aha sa mga generated na eksena (30→20→10 seg→Hint)',
+      'pro.planFree2': 'Awtomatikong paggawa mula sa larawan mo / 1–3 manual na lokasyon',
+      'pro.planFree3': 'Magpadala at makatanggap ng puzzle sa mga kaibigan',
+      'pro.planProTitle': 'Kasama sa PRO',
+      'pro.planPro1': 'Video Aha',
+      'pro.planPro2': 'Mag-host ng Duel Aha (hanggang 4 na manlalaro · 2 sa isang device)',
+      'pro.planPro3': 'Detalyadong tagagawa (4–5 lokasyon / 5–60 seg / walang watermark)',
+      'pro.planPro4': 'Pag-export ng vertical na video para sa social media',
+      'pro.planNote': 'Isang bayaran lang, walang dagdag na singil. Gamitin ang "I-restore ang purchase" kapag kailangan, hal. bagong device.',
+      'pro.buy': 'Bilhin ang PRO (¥{price}, isang bayaran)',
+      'pro.buying': 'Pinoproseso ang purchase…',
+      'pro.restore': 'I-restore ang purchase',
+      'pro.restored': 'Na-restore ang purchase!',
+      'pro.restoreNone': 'Walang nahanap na purchase na mare-restore',
+      'pro.purchased': 'Nabili na ang PRO!',
+      'pro.purchaseFail': 'Hindi natapos ang purchase. Pakisubukang muli',
+      'pro.statusPro': 'Aktibo ang PRO',
+      'pro.statusFree': 'Libreng bersyon',
+      'pro.lockLocal': 'Bumalik sa libre (para sa pagsubok)',
+      'pro.lockDone': 'Bumalik na sa libreng bersyon',
+      'pro.unlocked': 'Aktibo na ang PRO!',
 
       'promodal.title': 'Ano ang binubuksan ng PRO',
-      'promodal.lead': 'Bahagi ito ng PRO. Maaari mo itong subukan sa prototype na ito.',
+      'promodal.lead': 'Nabubuksan ang feature na ito sa PRO. Isang purchase lang, bukas na lahat sa ibaba.',
       'promodal.price': 'PRO ¥300 (isang bayaran, hanggang 31 Ene 2027) / ¥500 mula 1 Peb',
-      'promodal.try': 'Subukan ang PRO (prototype)',
+      'promodal.try': 'I-activate ang PRO',
       'promodal.fManual': 'Ang detalyadong tagagawa (4–5 lokasyon) ay feature ng PRO. Libre ang 1–3 lokasyon.',
       'promodal.fVideo': 'Ang Video Aha ay feature ng PRO.',
       'promodal.fBattle': 'Ang pag-host ng Duel Aha (hanggang 4) ay feature ng PRO. Libreng sumali ang mga bisita.',
       'promodal.fExport': 'Ang pag-export ng vertical na video para sa social media ay feature ng PRO.',
-      'promodal.fRoom': 'Ang online na host room (hanggang 4) ay feature ng PRO. Malapit na!',
+      'promodal.fRoom': 'Malapit na ang online na host room ng Duel Aha (hanggang 4).',
       'promodal.f1': '🎬 Video Aha',
       'promodal.f1d': 'May bahagi ng video na dahan-dahang nagbabago',
       'promodal.f2': '⚡ Mag-host ng Duel Aha (buzz room, hanggang 4)',
@@ -273,7 +303,8 @@
 
       'howto.body': `
       <h2>Ano ang karanasang Aha?</h2>
-      <p>May bahagi ng larawan o video na dahan-dahang nagbabago sa paglipas ng panahon… Pansinin ang pagbabago at tamasahin ang sandaling "Aha!" — isang masayang pagsasanay sa utak.</p>
+      <p>May bahagi ng larawan o video na dahan-dahang nagbabago sa paglipas ng panahon…</p>
+      <p>Pansinin ang pagbabago at tamasahin ang sandaling "Aha!" — isang masayang pagsasanay sa utak.</p>
       <h2>Paano maglaro</h2>
       <ol>
         <li>Pumili ng eksena o mag-upload ng sariling larawan</li>
@@ -282,11 +313,16 @@
         <li>Hanapin lahat upang matapos! May Hint at Tingnan ang sagot</li>
       </ol>
       <h2>Paggawa ng palaisipan</h2>
-      <p>Sa "Gumawa mula sa larawan", maaari mong gamitin ang <b>Auto</b> (pinipili ng analysis sa device ang natural at kapansin-pansing lokasyon) o <b>Pumili ng lokasyon</b> (i-tap ang 1–5 lokasyon; 6 na uri ng pagbabago — kulay, mawala, lumaki, umiikot, malabo, liwanag — kasama ang laki ng brush).</p>
+      <p>Sa "Gumawa mula sa larawan", maaari mong gamitin ang <b>Auto</b> (pinipili ng analysis sa device ang natural at kapansin-pansing lokasyon)</p>
+      <p>o <b>Pumili ng lokasyon</b> (i-tap ang 1–5 lokasyon; 6 na uri ng pagbabago — kulay, mawala, lumaki, umiikot, malabo, liwanag — kasama ang laki ng brush).</p>
       <h2>Pagpapadala sa mga kaibigan</h2>
       <p>I-share gamit ang <b>share code</b> o <b>QR code</b>. I-tap ng kaibigan mo ang "Maglaro ng natanggap na palaisipan" at i-paste ang code.</p>
       <h2>PRO</h2>
-      <p>🎬 <b>Video Aha</b>: dahan-dahang nagbabago ang bahagi ng video.<br>⚡ <b>Duel Aha</b>: dalawang manlalaro sa isang device — ang maunang pumindot at makakuha ng 5 puntos ang mananalo!<br>🛰️ Malapit na ang mga online room.</p>
+      <ul class="check-list">
+        <li>🎬 <b>Video Aha</b>: dahan-dahang nagbabago ang bahagi ng video.</li>
+        <li>⚡ <b>Duel Aha</b>: dalawang manlalaro sa isang device — ang maunang pumindot at makakuha ng 5 puntos ang mananalo!</li>
+        <li>🛰️ Malapit na ang mga online room.</li>
+      </ul>
       <p>Ang PRO ay ¥300 isang bayaran hanggang 31 Enero 2027 (presyo ng launch). Mula 1 Pebrero 2027, ang regular na presyo ay ¥500.</p>
       <h2>Makipag-ugnayan</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
@@ -295,15 +331,18 @@
       <h2>Patakaran sa Privacy</h2>
       <p>Iginagalang ng AHA ("ang app") ang iyong mga larawan at privacy.</p>
       <h2>1. Paghawak sa mga larawan at video</h2>
-      <p>Ang mga piniling larawan at video ay sinusuri, ine-edit at ipinapakita <b>sa iyong device lamang</b>. Hindi kailanman ina-upload sa anumang external server.</p>
+      <p>Ang mga piniling larawan at video ay sinusuri, ine-edit at ipinapakita <b>sa iyong device lamang</b>.</p>
+      <p>Hindi kailanman ina-upload sa anumang external server.</p>
       <h2>2. Impormasyong itinatago</h2>
-      <p>Ang mga setting (wika, laki ng teksto, volume atbp.) at "Aking mga gawa" ay naka-save lamang sa device na ito (storage ng app). Walang pagpaparehistro ng account.</p>
+      <p>Ang mga setting (wika, laki ng teksto, volume atbp.) at "Aking mga gawa" ay naka-save lamang sa device na ito (storage ng app).</p>
+      <p>Walang pagpaparehistro ng account.</p>
       <h2>3. Feature ng pagpapadala</h2>
-      <p>Ang share code at QR code ay ipinapasa lamang kapag pinindot mo ang "Ipadala", sa taong pinili mo. Ang share code ay naglalaman lamang ng larawan ng palaisipan (pinaliit at naka-compress) at impormasyon ng mga lokasyong nagbago.</p>
+      <p>Ang share code at QR code ay ipinapasa lamang kapag pinindot mo ang "Ipadala", sa taong pinili mo.</p>
+      <p>Ang share code ay naglalaman lamang ng larawan ng palaisipan (pinaliit at naka-compress) at impormasyon ng mga lokasyong nagbago.</p>
       <h2>4. Mga ad at pagsusuri ng access</h2>
       <p>Walang ipinapakitang ad ang app na ito at walang ginagamit na tool sa pagsusuri ng access.</p>
       <h2>5. Makipag-ugnayan</h2>
       <p>Para sa mga tanong tungkol sa patakarang ito, mag-email sa <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Petsa ng pagtatakda: Disyembre 2026</p>
-    `
+    `,
 };
