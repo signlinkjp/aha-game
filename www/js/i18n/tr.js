@@ -214,6 +214,10 @@
       'export.cap1': 'Yavaş yavaş değişiyor… fark edebilir misin?',
       'export.cap2': '#AHA #AhaDeneyimi #beyinantrenmanı',
 
+      'effect.objects': 'Nesneler',
+      'effect.tones': 'Renk ve ışık',
+      'effect.cover': 'Önü kapandığında değişir',
+      'effect.cut': 'Aniden değişir',
       'video.solve': 'Bulmacayı çöz',
       'video.make': 'Bulmaca oluştur',
       'video.solveHint': 'Yerler gizli. Bulduğun her değişikliğe dokun!',

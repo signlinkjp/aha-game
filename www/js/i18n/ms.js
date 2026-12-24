@@ -214,6 +214,10 @@
       'export.cap1': 'Berubah perlahan… nampak tak?',
       'export.cap2': '#AHA #PengalamanAha #latihanotak',
 
+      'effect.objects': 'Objek',
+      'effect.tones': 'Warna dan cahaya',
+      'effect.cover': 'Berubah apabila terlindung',
+      'effect.cut': 'Berubah serta-merta',
       'video.solve': 'Selesaikan teka-teki',
       'video.make': 'Cipta teka-teki',
       'video.solveHint': 'Lokasi dirahsiakan. Ketik setiap perubahan yang anda temui!',

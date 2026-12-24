@@ -214,6 +214,10 @@
       'export.cap1': '천천히 변해요… 눈치채셨나요?',
       'export.cap2': '#AHA #아하체험 #두뇌훈련',
 
+      'effect.objects': '사물 변화',
+      'effect.tones': '색과 밝기',
+      'effect.cover': '가려질 때 변화',
+      'effect.cut': '순간적으로 바뀌어요',
       'video.solve': '문제 풀기',
       'video.make': '문제 만들기',
       'video.solveHint': '변화 위치는 비밀이에요. 찾으면 탭하세요!',

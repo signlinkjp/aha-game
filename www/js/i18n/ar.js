@@ -214,6 +214,10 @@
       'export.cap1': 'يتغيّر ببطء… هل تلاحظ؟',
       'export.cap2': '#AHA #تجربة_آها #تدريب_الذهن',
 
+      'effect.objects': 'الأشياء',
+      'effect.tones': 'اللون والإضاءة',
+      'effect.cover': 'يتغير أثناء حجبه',
+      'effect.cut': 'يتغير في لحظة',
       'video.solve': 'حلّ اللغز',
       'video.make': 'إنشاء لغز',
       'video.solveHint': 'المواضع مخفية. اضغط على كل تغيير تلاحظه!',

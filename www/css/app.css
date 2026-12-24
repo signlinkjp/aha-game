@@ -617,3 +617,7 @@ body.fx-off .hint-dir{animation:none}
 #videoStage .btn-row button{flex:1 1 8rem}
 #videoStage .video-status{min-height:2.5rem}
 #videoStage .video-answer{margin-top:.4rem}
+
+.effect-picker{display:flex;max-width:30rem;width:100%;margin:.45rem auto .7rem;background:#ece7ff}
+.effect-picker button{min-height:42px;flex:1;padding:.4rem .45rem;font-size:.88rem}
+.effect-picker button.active{color:#5631a2}

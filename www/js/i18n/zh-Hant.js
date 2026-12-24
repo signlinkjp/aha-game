@@ -214,6 +214,10 @@
       'export.cap1': '慢慢變化… 能發現嗎？',
       'export.cap2': '#AHA #啊哈體驗 #健腦訓練',
 
+      'effect.objects': '物件變化',
+      'effect.tones': '色彩與明暗',
+      'effect.cover': '被遮住時變化',
+      'effect.cut': '瞬間切換',
       'video.solve': '挑戰解題',
       'video.make': '自己出題',
       'video.solveHint': '變化位置已隱藏，找到就點一下！',

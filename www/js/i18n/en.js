@@ -214,6 +214,10 @@
       'export.cap1': 'It changes slowly… can you spot it?',
       'export.cap2': '#AHA #AhaExperience #braintraining',
 
+      'effect.objects': 'Objects',
+      'effect.tones': 'Color & light',
+      'effect.cover': 'Changes behind a passing object',
+      'effect.cut': 'Changes in an instant',
       'video.solve': 'Solve a puzzle',
       'video.make': 'Create a puzzle',
       'video.solveHint': 'The spots are hidden. Tap each change you find!',

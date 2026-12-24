@@ -214,6 +214,10 @@
       'export.cap1': 'Es verändert sich langsam… merkst du es?',
       'export.cap2': '#AHA #AhaErlebnis #Gehirntraining',
 
+      'effect.objects': 'Objekte',
+      'effect.tones': 'Farbe und Licht',
+      'effect.cover': 'Änderung bei Verdeckung',
+      'effect.cut': 'Wechselt schlagartig',
       'video.solve': 'Rätsel lösen',
       'video.make': 'Rätsel erstellen',
       'video.solveHint': 'Die Stellen bleiben verborgen. Tippe auf jede entdeckte Änderung!',

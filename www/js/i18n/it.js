@@ -214,6 +214,10 @@
       'export.cap1': 'Cambia lentamente… riesci a notarlo?',
       'export.cap2': '#AHA #EsperienzaAha #allenamentocervello',
 
+      'effect.objects': 'Oggetti',
+      'effect.tones': 'Colore e luce',
+      'effect.cover': 'Cambia quando è coperto',
+      'effect.cut': 'Cambia in un istante',
       'video.solve': 'Risolvi',
       'video.make': 'Crea una sfida',
       'video.solveHint': 'Le zone sono nascoste. Tocca ogni cambiamento che trovi!',

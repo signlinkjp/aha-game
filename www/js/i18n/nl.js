@@ -214,6 +214,10 @@
       'export.cap1': 'Het verandert langzaam… zie je het?',
       'export.cap2': '#AHA #AhaErvaring #breintraining',
 
+      'effect.objects': 'Voorwerpen',
+      'effect.tones': 'Kleur en licht',
+      'effect.cover': 'Verandert bij afdekking',
+      'effect.cut': 'Verandert in een flits',
       'video.solve': 'Puzzel oplossen',
       'video.make': 'Puzzel maken',
       'video.solveHint': 'De plekken zijn verborgen. Tik op elke verandering die je ziet!',

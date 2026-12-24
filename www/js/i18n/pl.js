@@ -214,6 +214,10 @@
       'export.cap1': 'Zmienia się powoli… zauważysz?',
       'export.cap2': '#AHA #DoświadczenieAha #treningmózgu',
 
+      'effect.objects': 'Przedmioty',
+      'effect.tones': 'Kolor i światło',
+      'effect.cover': 'Zmiana podczas zasłonięcia',
+      'effect.cut': 'Zmienia się w mgnieniu oka',
       'video.solve': 'Rozwiąż zagadkę',
       'video.make': 'Utwórz zagadkę',
       'video.solveHint': 'Miejsca są ukryte. Dotknij każdej zauważonej zmiany!',

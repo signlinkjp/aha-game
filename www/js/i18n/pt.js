@@ -214,6 +214,10 @@
       'export.cap1': 'Vai mudando devagar… consegue notar?',
       'export.cap2': '#AHA #ExperiênciaAha #treinomental',
 
+      'effect.objects': 'Objetos',
+      'effect.tones': 'Cor e luz',
+      'effect.cover': 'Muda quando fica oculto',
+      'effect.cut': 'Muda num instante',
       'video.solve': 'Resolver',
       'video.make': 'Criar um desafio',
       'video.solveHint': 'Os locais estão ocultos. Toque em cada mudança que encontrar!',

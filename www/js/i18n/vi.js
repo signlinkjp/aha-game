@@ -214,6 +214,10 @@
       'export.cap1': 'Thay đổi dần dần… bạn có nhận ra không?',
       'export.cap2': '#AHA #TrảiNghiệmAha #luyệnnãobộ',
 
+      'effect.objects': 'Vật thể',
+      'effect.tones': 'Màu và ánh sáng',
+      'effect.cover': 'Thay đổi khi bị che',
+      'effect.cut': 'Đổi ngay lập tức',
       'video.solve': 'Giải đố',
       'video.make': 'Tạo câu đố',
       'video.solveHint': 'Vị trí thay đổi được ẩn. Hãy chạm khi bạn tìm thấy!',

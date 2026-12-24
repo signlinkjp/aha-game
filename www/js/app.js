@@ -80,6 +80,7 @@
 
   const S = {
     screen: 'home', stack: [],
+    effects: window.Settings.get().effects === 'tones' ? 'tones' : 'objects',
     galleryDiff: 'easy',
     videoDiff: 'easy', videoMode: 'solve',
     editor: { base: null, spots: [], mode: 'auto', purpose: null, diff: 'normal', type: 'hue', brushR: 0.075, seed: 1, srcName: '' },
@@ -124,7 +125,7 @@
   }
   function stagger(spots) {
     const n = spots.length;
-    return spots.map((s, i) => Object.assign({}, s, { start: n > 1 ? +(i * (0.4 / n)).toFixed(3) : 0, found: false }));
+    return spots.map((s, i) => Object.assign({}, s, { start: (AhaObjects.defs[s.t]?.pair || String(s.t).startsWith('U~swap~')) ? 0 : n > 1 ? +(i * (0.4 / n)).toFixed(3) : 0, found: false }));
   }
   function fileToDataURL(file) {
     return new Promise((res, rej) => {
@@ -560,6 +561,7 @@
       const d = resolveDifficulty(opts.diffKey || S.galleryDiff);
       const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
       let spots = opts.spots;
+      if ((!spots || !spots.length) && S.effects==='objects') spots=AhaObjects.photo(sceneId,d,diffCount(d,seed),seed);
       if (!spots || !spots.length) spots = window.AhaAnalyze.autoPick(base, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed });
       const sc = SCENES.find(x => x.id === sceneId);
       S.play = {
@@ -627,16 +629,25 @@
       toast(t('create.readErr'));
     }
   }
+  function uploadSpots(base,d,seed,avoid=[]){
+    const count=diffCount(d,seed);
+    const selected=S.effects==='objects' ? AhaSubjects.plan(AhaSubjects.scan(base),base.width,base.height,
+      d,Array(count).fill('gradual'),seed,avoid,false) : [];
+    if(selected.length===count)return selected;
+    const fallback=AhaAnalyze.autoPick(base,{count,r:d.r,strength:d.strength,contrast:d.contrast,seed,avoid:avoid.concat(selected)});
+    return AhaSubjects.complete(selected,fallback,base.height/base.width);
+  }
   function runAutoSpots() {
     const ed = S.editor;
     const d = resolveDifficulty(ed.diff || 'normal');
-    ed.spots = window.AhaAnalyze.autoPick(ed.base, { count: diffCount(d, ed.seed), r: d.r, strength: d.strength, contrast: d.contrast, seed: ed.seed });
+    ed.spots = uploadSpots(ed.base,d,ed.seed);
     updateCreateMode();
     drawEditor();
   }
   function updateCreatePurpose() {
     const ed = S.editor;
     const make = ed.purpose === 'make';
+    $('#createEditor .effect-picker').classList.toggle('hidden',make&&ed.mode==='manual');
     $('#makePane').classList.toggle('hidden', !make);
     $('#btnFavCreate').classList.toggle('hidden', !make);
     $('#btnPurposeMake').classList.toggle('active', make);
@@ -728,7 +739,7 @@
     if (!ed.base) return;
     const d = resolveDifficulty(ed.diff || 'normal');
     const seed = Math.floor(Math.random() * 1e9);
-    const spots = window.AhaAnalyze.autoPick(ed.base, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed });
+    const spots = uploadSpots(ed.base,d,seed);
     S.play = {
       baseCanvas: ed.base, spots: stagger(spots), dur: 30, startDur: 30, speedIdx: 0,
       title: t('create.title'), scene: null, photoImg: null, seed, diffKey: d.key, received: false, _fresh: true
@@ -902,12 +913,14 @@
   }
   function playHitTest(P, x, y) {
     const W = P.stage.W, H = P.stage.H;
+    let best=Infinity, hit=null;
     for (const sp of P.spots) {
       if (sp.found) continue;
       const dx = (x - sp.x) * W, dy = (y - sp.y) * H;
-      if (Math.hypot(dx, dy) <= Math.max(sp.r * W * 1.18, 0.045 * W)) return sp;
+      const dist=Math.hypot(dx,dy);
+      if(dist<=Math.max(sp.r*W*1.12,.04*W)&&dist<best){best=dist;hit=sp;}
     }
-    return null;
+    return hit;
   }
   function onPlayTap(ev) {
     const P = S.play; if (!P || S.screen !== 'play') return;
@@ -1052,7 +1065,9 @@
     if (seed === P.seed) seed = (seed + 7919) % 1e9;
     let spots = null;
     for (let tries = 0; tries < 12; tries++) {
-      spots = window.AhaAnalyze.autoPick(P.baseCanvas, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed, avoid: P.spots });
+      spots = S.effects==='objects' && P.scene && AhaObjects.photo(P.scene,d,diffCount(d,seed),seed,P.spots);
+      if (!P.scene) spots=uploadSpots(P.baseCanvas,d,seed,P.spots);
+      if (!spots) spots = window.AhaAnalyze.autoPick(P.baseCanvas, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed, avoid: P.spots });
       if (spotsSig(spots) !== oldSig) break;
       seed = (seed + 104729) % 1e9;
     }
@@ -1229,6 +1244,11 @@
   function pauseVideoForResult() {
     const V = S.video; if (!V || !V.el) return;
     try { V.el.pause(); } catch (e) { }
+    // Some objects enter late or are briefly obscured. Compare the same clear frame.
+    if ((V.phase==='found'||V.phase==='reveal') && V.spots.some(sp=>sp.t) && V.el.currentTime < V.dur*.95) {
+      V.el.currentTime=V.dur*.96;
+      V.dirty=true;
+    }
     setVideoSoundUI();
     window.Audio2.release();
   }
@@ -1239,6 +1259,7 @@
       b.classList.toggle('active', selected);
       b.setAttribute('aria-pressed', String(selected));
     });
+    $('#videoPick .effect-picker').classList.toggle('hidden',mode==='make');
     $('#videoModeHint').textContent = t(mode === 'solve' ? 'video.solveHint' : 'video.msgPick');
     renderVideoDiffChips();
   }
@@ -1381,12 +1402,22 @@
     const radius = videoSpotRadius(d);
     const seen = opts.avoidPrev ? (V.seen || []) : [];
     const prevEff = opts.avoidPrev ? (V.prevEffects || []) : [];
+    if (V.mode==='solve' && S.effects==='objects' && V.sampleId) {
+      V.spots=AhaObjects.video(V.sampleId,d,kinds,V.seed,prevEff);
+      V.planKinds=V.spots.map(s=>s.kind);
+      return;
+    }
+    const selected=V.mode==='solve'&&S.effects==='objects'&&V.subjects ?
+      AhaSubjects.plan(V.subjects,V.W,V.H,d,kinds,V.seed,seen,true) : [];
+    if(selected.length===kinds.length){
+      V.spots=selected;V.planKinds=selected.map(s=>s.kind);return;
+    }
     const occAll = videoOcclusionPeaks(V);
     const cols = 12, rows = 7;
 
     function attempt(rng) {
       const spots = [];
-      const taken = [];
+      const taken = selected.slice();
       for (let i = 0; i < kinds.length; i++) {
         const kind = kinds[i];
         let cell, at = null, onOcc = false, effect;
@@ -1435,8 +1466,8 @@
       if (sc > bestScore) { best = spots; bestScore = sc; }
       if (sc === 7) break;
     }
-    V.spots = best;
-    V.planKinds = kinds;
+    V.spots = AhaSubjects.complete(selected,best,V.H/V.W);
+    V.planKinds = V.spots.map(s=>s.kind);
   }
   /* Sample frames evenly across the puzzle interval and measure frame-to-frame change on a 12x7 grid.
      Returns { motion: Float32Array (0..1 normalised), occ: [...] } where occ holds each cell's
@@ -1508,7 +1539,7 @@
     let max = 1e-6;
     for (let c = 0; c < cols * rows; c++) {
       let sum = 0; for (let k = 0; k < steps; k++) sum += series[c][k];
-      mot[c] = sum / steps;
+      mot[c] = sum / Math.max(1,steps);
       if (mot[c] > max) max = mot[c];
     }
     for (let i = 0; i < mot.length; i++) mot[i] = mot[i] / max;
@@ -1539,7 +1570,9 @@
       }
     }
     for (let i=0; i<detail.length; i++) detail[i] = Math.min(1, detail[i]);
-    return { motion: mot, occ, tones, detail, complete };
+    const subjects=complete&&!V.sampleId&&V.mode==='solve'&&S.effects==='objects'
+      ? AhaSubjects.scan(V.canvas,frames) : [];
+    return { motion: mot, occ, tones, detail, complete, subjects };
   }
   function refreshVideoLabels() {
     const V = S.video; if (!V) return;
@@ -1586,7 +1619,7 @@
       const kind = sp.kind === 'sudden' ? 'sudden' : 'gradual';
       return '<li class="va-row" data-kind="' + kind + '"><span class="va-num">' + (i + 1) + '</span>' +
         '<span class="va-txt"><b>' + escapeHtml(t(kind === 'sudden' ? 'video.kindSudden' : 'video.kindGradual')) + '</b>' +
-        '<small>' + escapeHtml(t(kind === 'sudden' ? 'video.kindSuddenDesc' : 'video.kindGradualDesc')) + '</small></span></li>';
+        '<small>' + escapeHtml(t(sp.occ && sp.cut ? 'effect.cover' : sp.cut ? 'effect.cut' : kind === 'sudden' ? 'video.kindSuddenDesc' : 'video.kindGradualDesc')) + '</small></span></li>';
     }).join('');
   }
   async function setupVideo(src, opts) {
@@ -1720,9 +1753,9 @@
     const run = V.run = {};
     V.patches = V.spots.map(sp => {
       const cell = Math.min(6, Math.floor(sp.y*7))*12 + Math.min(11, Math.floor(sp.x*12));
-      return window.AhaRender.livePatch(V.W, V.H, sp, V.tones ? V.tones[cell] : 128);
+      return AhaObjects.compile(sp,V.W,V.H,true) || window.AhaRender.livePatch(V.W, V.H, sp, V.tones ? V.tones[cell] : 128);
     });
-    V.phase = 'playing'; V.q = 0; V.before = false; V.soundBlocked = false;
+    V.anchored=false; V.phase = 'playing'; V.q = 0; V.before = false; V.soundBlocked = false;
     $('#videoBar').style.width = '0%';
     refreshVideoLabels();
     V.ctx.clearRect(0,0,V.W,V.H);
@@ -1798,6 +1831,11 @@
       videoRaf = requestAnimationFrame(videoLoop); return;
     }
     if (V.phase === 'playing') {
+      // Avoid duplicate canvas reads at 60/120 Hz, especially on battery-powered devices.
+      if (!V.dirty && !el.ended && el.currentTime < V.dur && Math.floor(el.currentTime*30)===V.lastTick) {
+        videoRaf = requestAnimationFrame(videoLoop);return;
+      }
+      V.lastTick=Math.floor(el.currentTime*30);
       V.q = el.ended ? 1 : Math.min(1, el.currentTime / V.dur);
       $('#videoBar').style.width = (100 * V.q) + '%';
       if (V.q >= 1) {
@@ -1807,6 +1845,10 @@
     }
     V.lastPaint = V.phase; V.dirty = false;
     ctx.drawImage(el, 0, 0, V.W, V.H);
+    if (V.phase==='playing' && V.q<.1 && !V.sampleId && !V.anchored){
+      AhaObjects.anchor(ctx,V.patches);
+      V.anchored=true;
+    }
     if (V.q > 0 && !V.before) window.AhaRender.drawLive(ctx, V.patches, V.q);
     const marking = V.mode === 'make' && V.phase === 'ready';
     const result = V.phase === 'found' || V.phase === 'reveal';
@@ -1874,7 +1916,8 @@
       const base = await getSceneCanvas(sc.id);
       if (S.battle !== B) return;
       const seed = Math.floor(Math.random() * 1e9);
-      const spots = window.AhaAnalyze.autoPick(base, { count: 1, r: 0.085, strength: 0.85, seed });
+      const spots = (S.effects==='objects'&&AhaObjects.photo(sc.id,resolveDifficulty('easy'),1,seed))||
+        window.AhaAnalyze.autoPick(base, { count: 1, r: 0.085, strength: 0.85, seed });
       spots[0].found = false;
       B.scene = sc.id; B.seed = seed;
       B.spots = spots;
@@ -2040,7 +2083,8 @@
     $$('#exportScenes .export-scene').forEach(b => b.classList.toggle('active', b.dataset.scene === id));
     try {
       EX.base = await getSceneCanvas(id);
-      EX.spots = window.AhaAnalyze.autoPick(EX.base, { count: 1, r: 0.085, strength: 0.85, seed: Math.floor(Math.random() * 1e9) });
+      EX.spots = (S.effects==='objects'&&AhaObjects.photo(id,resolveDifficulty('easy'),1,Math.floor(Math.random()*1e9)))||
+        window.AhaAnalyze.autoPick(EX.base, { count: 1, r: 0.085, strength: 0.85, seed: Math.floor(Math.random() * 1e9) });
       EX.work = document.createElement('canvas'); EX.work.width = EX.base.width; EX.work.height = EX.base.height;
       EX.stage = new window.AhaRender.Stage(EX.work);
       EX.stage.setProblem(EX.base, EX.spots);
@@ -2096,7 +2140,19 @@
   }
 
   /* ---------- EVENTS ---------- */
+  function refreshEffects(){
+    $$('.effect-picker button').forEach(b=>{
+      const active=b.dataset.style===S.effects;
+      b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
+    });
+  }
   function bind() {
+    refreshEffects();
+    $$('.effect-picker button').forEach(b=>b.addEventListener('click',()=>{
+      S.effects=b.dataset.style; refreshEffects();
+      window.Settings.set('effects',S.effects);
+      if(b.closest('#createEditor')&&S.editor.base&&S.editor.mode==='auto')runAutoSpots();
+    }));
     // opening
     $('#btnOpeningStart').addEventListener('click', () => {
       $('#opening').classList.add('gone');
@@ -2310,7 +2366,7 @@
     $('#tgFx').addEventListener('click', () => { const s = window.Settings.get(); window.Settings.set('fx', !s.fx); refreshSettingsUI(); });
     $('#rgBgm').addEventListener('input', ev => window.Settings.set('bgmVol', +ev.target.value));
     $('#rgSe').addEventListener('input', ev => window.Settings.set('seVol', +ev.target.value));
-    $('#btnResetSettings').addEventListener('click', () => { window.Settings.reset(); refreshSettingsUI(); applySettings(); toast(t('settings.reset')); });
+    $('#btnResetSettings').addEventListener('click', () => { window.Settings.reset(); S.effects='objects'; refreshEffects(); refreshSettingsUI(); applySettings(); toast(t('settings.reset')); });
   }
 
   /* ---------- INIT ---------- */

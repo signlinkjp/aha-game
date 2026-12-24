@@ -214,6 +214,10 @@
       'export.cap1': 'Cambia poco a poco… ¿lo notas?',
       'export.cap2': '#AHA #ExperienciaAja #entrenamientocerebral',
 
+      'effect.objects': 'Objetos',
+      'effect.tones': 'Color y luz',
+      'effect.cover': 'Cambia al quedar oculto',
+      'effect.cut': 'Cambia en un instante',
       'video.solve': 'Resolver',
       'video.make': 'Crear un reto',
       'video.solveHint': 'Las zonas están ocultas. ¡Toca cada cambio que veas!',

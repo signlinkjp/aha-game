@@ -87,6 +87,10 @@
     <!-- ===== GALLERY ===== -->
     <section id="scr-gallery" class="screen">
       <p class="lead" data-i18n="gallery.sub"></p>
+      <div class="seg effect-picker" role="group">
+        <button type="button" class="seg-btn" data-style="objects" data-i18n="effect.objects"></button>
+        <button type="button" class="seg-btn" data-style="tones" data-i18n="effect.tones"></button>
+      </div>
       <div class="diff-row">
         <span class="lbl" data-i18n="gallery.diff"></span>
         <div class="chips" id="diffChips"></div>
@@ -115,6 +119,10 @@
           <span class="lbl" data-i18n="gallery.diff"></span>
           <div class="chips" id="createDiffChips"></div>
         </div>
+        <div class="seg effect-picker" role="group">
+        <button type="button" class="seg-btn" data-style="objects" data-i18n="effect.objects"></button>
+        <button type="button" class="seg-btn" data-style="tones" data-i18n="effect.tones"></button>
+      </div>
         <p id="createDiffRule" class="hint center"></p>
         <div id="createPurpose" class="purpose-row">
           <button type="button" id="btnPurposePlay" class="purpose-btn play">
@@ -347,6 +355,10 @@
           <button type="button" class="seg-btn active" data-mode="solve" aria-pressed="true" data-i18n="video.solve"></button>
           <button type="button" class="seg-btn" data-mode="make" aria-pressed="false" data-i18n="video.make"></button>
         </div>
+        <div class="seg effect-picker" role="group">
+        <button type="button" class="seg-btn" data-style="objects" data-i18n="effect.objects"></button>
+        <button type="button" class="seg-btn" data-style="tones" data-i18n="effect.tones"></button>
+      </div>
         <p id="videoModeHint" class="hint center"></p>
         <p class="hint" data-i18n="video.note"></p>
         <div class="diff-row video-diff-row">
@@ -580,6 +592,8 @@
 <script src="js/render.js"></script>
 <script src="js/share.js"></script>
 <script src="js/video-maps.js"></script>
+<script src="js/objects.js"></script>
+<script src="js/subjects.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

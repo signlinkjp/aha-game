@@ -1,7 +1,7 @@
 # あは（AHA - Aha Experience Maker）— iOS app / TestFlight
 
 `work/aha-mvp/` の Web MVP を **Capacitor 7.6.11（Swift Package Manager）** でラップした iOS プロジェクトです。
-App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Experience Maker**）、Bundle ID は **`jp.tmaks.aha`**、Version **1.0** / Build **105**。
+App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Experience Maker**）、Bundle ID は **`jp.tmaks.aha`**、Version **1.0** / Build **106**。
 
 > **Safari 作業の手順は [`SETUP_SAFARI.md`](./SETUP_SAFARI.md) を見てください。**（GitHub 新規 Private リポ `aha-game` → ASC 新規アプリ → プロファイル → Secrets → ワークフロー貼付 → Actions 手動実行）
 
@@ -11,10 +11,10 @@ App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Exper
 work/aha-ios/
   package.json / package-lock.json  … Capacitor 7.6.11・yaml（テスト用）
   capacitor.config.json             … appId jp.tmaks.aha / appName あは / webDir www
-  www/                              … aha-mvp の Web 一式（57ファイル・オフライン完結）
+  www/                              … aha-mvp の Web 一式（59ファイル・オフライン完結）
   assets/icon-1024.png              … AppIcon の原本（1024×1024 RGB・透過なし）
   ios/
-    App/App.xcodeproj/project.pbxproj … MARKETING_VERSION 1.0 / CURRENT_PROJECT_VERSION 105
+    App/App.xcodeproj/project.pbxproj … MARKETING_VERSION 1.0 / CURRENT_PROJECT_VERSION 106
     App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme
     App/App/AppDelegate.swift
     App/App/Info.plist              … カメラ/写真(選択・保存)/マイクの日英用途文言、暗号化=false
@@ -93,6 +93,16 @@ Capacitor 7 は CLI の `--packagemanager SPM` で Swift Package Manager 構成�
 - **PRO動画作問画面に固定カメラ撮影の案内**（20言語・3行・`white-space: pre-line`）。375/390・特大文字・横向き844×390で切れ・重なり・横溢れ0
 - 20言語×306キー、E2E は 442 PASS / 0 FAIL / console 0 / pageerror 0、`npm test` は 25/25 PASS
 - 確認スクショ：`downloads/aha-v104-preview/`
+
+## v1.0.6 の Web 更新（www/ 同期済み・Build 106）
+
+- **「物の変化」を既定の出題に追加（従来の「色と明暗」も選択可）**：写真・動画の選択画面に2択のセグメント（`effect.objects`／`effect.tones`）を追加。初期値は「物の変化」で設定は端末保存、リセットで「物の変化」に戻る。`js/objects.js` に同梱写真28対象・動画18対象のレシピ（配置・変化種）を登録し、`still`／`compile`／`draw` で元の画素から形状変化（waist/narrow/flip/knob/bend）、色変化（wine/red/peach/amber/tea/aqua/autumn/stripe/fabric/lights/parasols）、複製（add）、入れ替え（swap）を局所合成
+- **入れ替えは2カ所同時**：`pair:1` の対象は両方とも `start:0`、両方タップで正解。夜道動画は提灯2つの同時切り替え（`cut`）と遮蔽トリガー（bollard/post、0.6531付近）に対応。動画の急変説明は `effect.cover`（前を横切る間に変化）／`effect.cut`（一瞬で切り替わる）を使い分け
+- **持ち込み写真・動画の端末内解析**：`js/subjects.js` が長辺208px以内へ縮小し、色・輪郭・周囲との差・動きの安定度から候補を抽出（最大36件、クラスラベルや外部送信なし）。6種の処理（swap/add/waist/flip/narrow/material）を抽選し、候補不足時は従来の `AhaAnalyze.autoPick` で補完。共有コードには `U~op~…` の数値レシピを埋め込み復元可能
+- **動画の描画負荷対策**：再生中は同一1/30秒区間の再描画を省略、縦横比を保ったまま幅640・高さ1138px上限で描画。答え合わせを早く開いた場合、物の問題は再生区間の96%へ移動して同じ時点比較を保証。`drawLive` は交換元を変更前に読み出し
+- **20言語へ4キー追加**（`effect.objects`／`effect.tones`／`effect.cover`／`effect.cut`）。ja の `gallery.autoNote` を入れ替え説明へ更新。全20言語×313キーで一致
+- 検証：`objects.cjs`（2,400プラン・46対象の描画・タップ・共有・再抽選）PASS、`uploads.cjs`（420件＋同梱JPG5枚・MP4 3本の持ち込み）PASS、`solve.cjs` PASS、`live.cjs` 9問 PASS、E2E 442 PASS / 0 FAIL、`npm test` は 25/25 PASS
+- 変更内容と検証範囲：`work/aha-mvp/QA-v1.0.6.md`・`OBJECT-DESIGN.md`（同梱はしていない）
 
 ## v1.0.5 の Web 更新（www/ 同期済み・Build 105）
 

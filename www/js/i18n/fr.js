@@ -214,6 +214,10 @@
       'export.cap1': 'Ça change doucement… vous le voyez ?',
       'export.cap2': '#AHA #ExpérienceAha #entraînementcerveau',
 
+      'effect.objects': 'Objets',
+      'effect.tones': 'Couleur et lumière',
+      'effect.cover': 'Change pendant le passage',
+      'effect.cut': 'Change en un instant',
       'video.solve': 'Résoudre',
       'video.make': 'Créer un défi',
       'video.solveHint': 'Les zones sont cachées. Touchez chaque changement repéré !',

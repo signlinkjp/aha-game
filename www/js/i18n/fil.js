@@ -214,6 +214,10 @@
       'export.cap1': 'Dahan-dahang nagbabago… mahahalata mo ba?',
       'export.cap2': '#AHA #KaranasangAha #pagsasanayngutak',
 
+      'effect.objects': 'Mga bagay',
+      'effect.tones': 'Kulay at liwanag',
+      'effect.cover': 'Nagbabago kapag natakpan',
+      'effect.cut': 'Biglang nagbabago',
       'video.solve': 'Sagutan ang palaisipan',
       'video.make': 'Gumawa ng palaisipan',
       'video.solveHint': 'Nakatago ang mga lugar. I-tap ang bawat pagbabagong makita mo!',

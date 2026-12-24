@@ -199,15 +199,31 @@
       start: sp.start || 0, at: sp.at == null ? 0.5 : sp.at };
   }
   function videoAlpha(p, q) {
+    if (p.cut) return q >= p.at ? 1 : 0;
     if (p.kind !== 'sudden') return ease((q - p.start) / Math.max(0.001, 1 - p.start));
     // A brief, continuous change around a crossing instead of a one-frame flash.
     const u = clamp01((q - p.at) / 0.16 + 0.5);
     return u * u * (3 - 2 * u);
   }
   function drawLive(ctx, patches, q) {
-    for (const p of patches) {
+    // Collect live sources BEFORE overwriting any target, including both halves of swaps.
+    const inputs=patches.map(p=>{
+      if(!AhaObjects.needsSource(p)||videoAlpha(p,q)<=0)return null;
+      const s=p.src;return ctx.getImageData(s.x,s.y,s.w,s.h);
+    });
+    for (let idx=0;idx<patches.length;idx++) {
+      const p=patches[idx];
       const a = videoAlpha(p, q);
       if (a <= 0 || p.w <= 0 || p.h <= 0) continue;
+      if(p.object){
+        // Reuse the already decoded target when this or another remap read it.
+        const k=inputs.findIndex((data,j)=>{
+          if(!data)return false;
+          const r=patches[j].src;
+          return r.x===p.x&&r.y===p.y&&r.w===p.w&&r.h===p.h;
+        });
+        AhaObjects.draw(ctx,p,a,inputs[idx],inputs[k]);continue;
+      }
       const img = ctx.getImageData(p.x, p.y, p.w, p.h), d = img.data;
       const shift = p.sign * (p.warm ? 0.68 : 1);
       for (let n=0, i=0; i<d.length; n++, i+=4) {
@@ -233,7 +249,7 @@
     this.W = baseCanvas.width; this.H = baseCanvas.height;
     this.canvas.width = this.W; this.canvas.height = this.H;
     const full = baseCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, this.W, this.H);
-    this.patches = spots.map(sp => buildPatch(full, this.W, this.H, sp));
+    this.patches = spots.map(sp => (window.AhaObjects && AhaObjects.still(full,this.W,this.H,sp)) || buildPatch(full, this.W, this.H, sp));
   };
   Stage.prototype.render = function (q) {
     const ctx = this.ctx;
