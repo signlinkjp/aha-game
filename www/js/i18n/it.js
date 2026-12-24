@@ -214,6 +214,9 @@
       'export.cap1': 'Cambia lentamente… riesci a notarlo?',
       'export.cap2': '#AHA #EsperienzaAha #allenamentocervello',
 
+      'video.solve': 'Risolvi',
+      'video.make': 'Crea una sfida',
+      'video.solveHint': 'Le zone sono nascoste. Tocca ogni cambiamento che trovi!',
       'video.title': 'Video Aha',
       'video.note': 'I video vengono elaborati sul tuo dispositivo (nessun caricamento).',
       'video.demo': 'Prova il video demo',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Cambiamento graduale',
       'video.kindSudden': 'Cambiamento improvviso',
       'video.kindGradualDesc': 'Cambia piano piano',
-      'video.kindSuddenDesc': "Cambia nell'istante in cui qualcosa passa davanti",
+      'video.kindSuddenDesc': 'Cambia in poco tempo',
       'video.answerTitle': 'Risposte (dove è cambiato)',
       'video.sampleSub': 'Video di esempio',
       'video.camTip': '📹 Meglio posare la fotocamera e riprendere con inquadratura fissa\n※ Muovendo la fotocamera è difficile creare il puzzle e si scopre subito',

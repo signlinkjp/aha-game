@@ -214,6 +214,9 @@
       'export.cap1': 'Zmienia się powoli… zauważysz?',
       'export.cap2': '#AHA #DoświadczenieAha #treningmózgu',
 
+      'video.solve': 'Rozwiąż zagadkę',
+      'video.make': 'Utwórz zagadkę',
+      'video.solveHint': 'Miejsca są ukryte. Dotknij każdej zauważonej zmiany!',
       'video.title': 'Aha wideo',
       'video.note': 'Wideo są przetwarzane na twoim urządzeniu (bez przesyłania).',
       'video.demo': 'Wypróbuj wideo demo',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Powolna zmiana',
       'video.kindSudden': 'Nagła zmiana',
       'video.kindGradualDesc': 'Zmienia się stopniowo',
-      'video.kindSuddenDesc': 'Zmienia się, gdy coś przechodzi przed nim',
+      'video.kindSuddenDesc': 'Zmienia się w krótkim czasie',
       'video.answerTitle': 'Odpowiedzi (gdzie się zmieniło)',
       'video.sampleSub': 'Przykładowe wideo',
       'video.camTip': '📹 Najlepiej postawić kamerę i nagrać nieruchomy kadr\n※ Przy ruchomej kamerze trudno zrobić zagadkę i od razu ją widać',

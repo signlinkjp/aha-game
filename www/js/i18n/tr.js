@@ -214,6 +214,9 @@
       'export.cap1': 'Yavaş yavaş değişiyor… fark edebilir misin?',
       'export.cap2': '#AHA #AhaDeneyimi #beyinantrenmanı',
 
+      'video.solve': 'Bulmacayı çöz',
+      'video.make': 'Bulmaca oluştur',
+      'video.solveHint': 'Yerler gizli. Bulduğun her değişikliğe dokun!',
       'video.title': 'Video Aha',
       'video.note': 'Videolar yalnızca cihazında işlenir (yükleme yok).',
       'video.demo': 'Demo videoyu dene',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Yavaş değişim',
       'video.kindSudden': 'Ani değişim',
       'video.kindGradualDesc': 'Yavaş yavaş değişir',
-      'video.kindSuddenDesc': 'Önünden bir şey geçtiği anda değişir',
+      'video.kindSuddenDesc': 'Kısa sürede değişir',
       'video.answerTitle': 'Cevaplar (değişen yerler)',
       'video.sampleSub': 'Örnek video',
       'video.camTip': '📹 Kamerayı sabit bırakıp sabit çekim yapmanız önerilir\n※ Kamerayı hareket ettirerek çekmek soru yapmayı zorlaştırır ve hemen anlaşılır',

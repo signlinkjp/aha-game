@@ -601,3 +601,19 @@ body.fx-off .hint-dir{animation:none}
   #exportCanvas,#exportVideo{width:min(36vw,16rem)}
   .export-grid{grid-template-columns:repeat(5,1fr)}
 }
+
+/* Video puzzle and authoring modes */
+#videoModes,#videoCompare{display:flex;width:100%;max-width:32rem;margin:.5rem auto}
+#videoModes button,#videoCompare button{flex:1;min-height:44px;font-size:.92rem}
+#videoModeHint{color:var(--ink);font-weight:800;margin:.25rem 0}
+#videoBar{background:linear-gradient(90deg,#ffb640,#ff4f8f);width:0;height:100%;border-radius:inherit}
+#videoStage .btn-row .btn{min-width:0;padding-inline:.5rem;overflow-wrap:anywhere}
+#videoStage .sound-btn{position:static}
+#videoStage .btn-row .btn{text-wrap:balance}
+#videoStage #videoMsg{flex:1 1 10rem;line-height:1.5;text-wrap:balance}
+#videoStage .video-status{margin-top:.5rem}
+:lang(ja) #btnVideoNew,:lang(ja) #btnVideoAuto{font-size:.86rem}
+#videoStage .btn-row{flex-wrap:wrap}
+#videoStage .btn-row button{flex:1 1 8rem}
+#videoStage .video-status{min-height:2.5rem}
+#videoStage .video-answer{margin-top:.4rem}

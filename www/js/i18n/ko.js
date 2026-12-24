@@ -214,6 +214,9 @@
       'export.cap1': '천천히 변해요… 눈치채셨나요?',
       'export.cap2': '#AHA #아하체험 #두뇌훈련',
 
+      'video.solve': '문제 풀기',
+      'video.make': '문제 만들기',
+      'video.solveHint': '변화 위치는 비밀이에요. 찾으면 탭하세요!',
       'video.title': '영상 아하 체험',
       'video.note': '영상은 기기 안에서만 처리됩니다 (업로드 없음).',
       'video.demo': '데모 영상으로 체험',
@@ -231,7 +234,7 @@
       'video.kindGradual': '서서히 변화',
       'video.kindSudden': '갑자기 변화',
       'video.kindGradualDesc': '점점·서서히 변해요',
-      'video.kindSuddenDesc': '뭔가 가로질러 지나가는 순간 바뀌어요',
+      'video.kindSuddenDesc': '짧은 시간 동안 변해요',
       'video.answerTitle': '정답 (변한 곳)',
       'video.sampleSub': '동영상 샘플',
       'video.camTip': '📹 카메라를 고정해 고정 화면으로 촬영하는 걸 추천해요\n※ 카메라를 움직이며 찍으면 문제로 만들기 어렵고 금방 들통나요',

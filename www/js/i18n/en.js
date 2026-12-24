@@ -214,6 +214,9 @@
       'export.cap1': 'It changes slowly… can you spot it?',
       'export.cap2': '#AHA #AhaExperience #braintraining',
 
+      'video.solve': 'Solve a puzzle',
+      'video.make': 'Create a puzzle',
+      'video.solveHint': 'The spots are hidden. Tap each change you find!',
       'video.title': 'Video Aha',
       'video.note': 'Videos are processed on your device (no upload).',
       'video.demo': 'Try the demo video',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Gradual change',
       'video.kindSudden': 'Sudden change',
       'video.kindGradualDesc': 'Changes slowly, bit by bit',
-      'video.kindSuddenDesc': 'Changes the moment movement crosses by',
+      'video.kindSuddenDesc': 'Changes over a short interval',
       'video.answerTitle': 'Answers (where it changed)',
       'video.sampleSub': 'Video sample',
       'video.camTip': '📹 Best to set the camera down and shoot a fixed view\n※ Moving the camera makes puzzles hard to make and easy to see through',

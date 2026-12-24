@@ -214,6 +214,9 @@
       'export.cap1': 'Dahan-dahang nagbabago… mahahalata mo ba?',
       'export.cap2': '#AHA #KaranasangAha #pagsasanayngutak',
 
+      'video.solve': 'Sagutan ang palaisipan',
+      'video.make': 'Gumawa ng palaisipan',
+      'video.solveHint': 'Nakatago ang mga lugar. I-tap ang bawat pagbabagong makita mo!',
       'video.title': 'Video Aha',
       'video.note': 'Pinoproseso lang ang mga video sa iyong device (walang upload).',
       'video.demo': 'Subukan ang demo video',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Unti-unting pagbabago',
       'video.kindSudden': 'Biglang pagbabago',
       'video.kindGradualDesc': 'Dahan-dahang nagbabago',
-      'video.kindSuddenDesc': 'Nagbabago sa sandaling may dumaan sa harap',
+      'video.kindSuddenDesc': 'Nagbabago sa maikling panahon',
       'video.answerTitle': 'Mga sagot (saan nagbago)',
       'video.sampleSub': 'Halimbawang video',
       'video.camTip': '📹 Inirerekomendang ilapag ang camera at kumuha ng nakapirming kuha\n※ Kapag ginagalaw ang camera, mahirap gawing puzzle at agad itong mahuhuli',

@@ -214,6 +214,9 @@
       'export.cap1': 'Es verändert sich langsam… merkst du es?',
       'export.cap2': '#AHA #AhaErlebnis #Gehirntraining',
 
+      'video.solve': 'Rätsel lösen',
+      'video.make': 'Rätsel erstellen',
+      'video.solveHint': 'Die Stellen bleiben verborgen. Tippe auf jede entdeckte Änderung!',
       'video.title': 'Video-Aha',
       'video.note': 'Videos werden auf deinem Gerät verarbeitet (kein Upload).',
       'video.demo': 'Demo-Video testen',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Allmähliche Änderung',
       'video.kindSudden': 'Plötzliche Änderung',
       'video.kindGradualDesc': 'Ändert sich nach und nach',
-      'video.kindSuddenDesc': 'Ändert sich, sobald etwas vorbeizieht',
+      'video.kindSuddenDesc': 'Ändert sich in kurzer Zeit',
       'video.answerTitle': 'Antworten (wo sich etwas ändert)',
       'video.sampleSub': 'Videobeispiel',
       'video.camTip': '📹 Am besten die Kamera hinstellen und ein festes Bild filmen\n※ Mit bewegter Kamera lässt sich schwer ein Rätsel machen und man durchschaut es sofort',

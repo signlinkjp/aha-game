@@ -214,6 +214,9 @@
       'export.cap1': '慢慢变化… 能发现吗？',
       'export.cap2': '#AHA #啊哈体验 #大脑训练',
 
+      'video.solve': '挑战答题',
+      'video.make': '制作题目',
+      'video.solveHint': '变化位置已隐藏，发现后点一下！',
       'video.title': '视频啊哈',
       'video.note': '视频仅在本机处理（不上传）。',
       'video.demo': '试用演示视频',
@@ -231,7 +234,7 @@
       'video.kindGradual': '渐渐变化',
       'video.kindSudden': '突然变化',
       'video.kindGradualDesc': '慢慢·逐渐地变化',
-      'video.kindSuddenDesc': '有东西横穿而过的瞬间改变',
+      'video.kindSuddenDesc': '在短时间内变化',
       'video.answerTitle': '答案（变化的位置）',
       'video.sampleSub': '视频示例',
       'video.camTip': '📹 建议把相机放好，固定画面拍摄\n※ 边移动相机边拍很难出题，而且一眼就会被看穿',

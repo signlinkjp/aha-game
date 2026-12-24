@@ -214,6 +214,9 @@
       'export.cap1': 'Berubah perlahan… nampak tak?',
       'export.cap2': '#AHA #PengalamanAha #latihanotak',
 
+      'video.solve': 'Selesaikan teka-teki',
+      'video.make': 'Cipta teka-teki',
+      'video.solveHint': 'Lokasi dirahsiakan. Ketik setiap perubahan yang anda temui!',
       'video.title': 'Aha video',
       'video.note': 'Video diproses hanya dalam peranti anda (tanpa muat naik).',
       'video.demo': 'Cuba video demo',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Perubahan beransur',
       'video.kindSudden': 'Perubahan mendadak',
       'video.kindGradualDesc': 'Berubah perlahan-lahan',
-      'video.kindSuddenDesc': 'Berubah sebaik sahaja sesuatu melintas di depan',
+      'video.kindSuddenDesc': 'Berubah dalam masa singkat',
       'video.answerTitle': 'Jawapan (tempat yang berubah)',
       'video.sampleSub': 'Contoh video',
       'video.camTip': '📹 Elok letakkan kamera dan rakam dengan paparan tetap\n※ Kalau kamera digerakkan, susah dijadikan soalan dan mudah diteka',

@@ -214,6 +214,9 @@
       'export.cap1': 'Thay đổi dần dần… bạn có nhận ra không?',
       'export.cap2': '#AHA #TrảiNghiệmAha #luyệnnãobộ',
 
+      'video.solve': 'Giải đố',
+      'video.make': 'Tạo câu đố',
+      'video.solveHint': 'Vị trí thay đổi được ẩn. Hãy chạm khi bạn tìm thấy!',
       'video.title': 'Aha video',
       'video.note': 'Video chỉ được xử lý trên thiết bị của bạn (không tải lên).',
       'video.demo': 'Thử video mẫu',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Thay đổi từ từ',
       'video.kindSudden': 'Thay đổi đột ngột',
       'video.kindGradualDesc': 'Thay đổi dần dần',
-      'video.kindSuddenDesc': 'Đổi ngay khi có thứ gì đó lướt qua',
+      'video.kindSuddenDesc': 'Thay đổi trong thời gian ngắn',
       'video.answerTitle': 'Đáp án (vị trí đã thay đổi)',
       'video.sampleSub': 'Video mẫu',
       'video.camTip': '📹 Nên đặt máy cố định và quay khung hình tĩnh\n※ Vừa quay vừa di chuyển máy sẽ khó ra đề và bị phát hiện ngay',

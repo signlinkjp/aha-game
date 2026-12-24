@@ -214,6 +214,9 @@
       'export.cap1': 'Het verandert langzaam… zie je het?',
       'export.cap2': '#AHA #AhaErvaring #breintraining',
 
+      'video.solve': 'Puzzel oplossen',
+      'video.make': 'Puzzel maken',
+      'video.solveHint': 'De plekken zijn verborgen. Tik op elke verandering die je ziet!',
       'video.title': 'Video-Aha',
       'video.note': "Video's worden op je apparaat verwerkt (geen upload).",
       'video.demo': 'De demovideo proberen',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Geleidelijke verandering',
       'video.kindSudden': 'Plotselinge verandering',
       'video.kindGradualDesc': 'Verandert langzaam beetje bij beetje',
-      'video.kindSuddenDesc': 'Verandert zodra er iets langs beweegt',
+      'video.kindSuddenDesc': 'Verandert in korte tijd',
       'video.answerTitle': 'Antwoorden (waar het veranderde)',
       'video.sampleSub': 'Videovoorbeeld',
       'video.camTip': '📹 Zet de camera neer en film met een vast beeld\n※ Met een bewegende camera is er moeilijk een puzzel van te maken en valt het meteen op',

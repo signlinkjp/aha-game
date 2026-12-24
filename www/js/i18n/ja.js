@@ -150,7 +150,7 @@
       'pro.title': 'PROプラン',
       'pro.note': 'PROを買い切ると、下の機能がすべて使えます。',
       'pro.video': '動画のアハ体験',
-      'pro.videoDesc': '動画の一部がじわじわ変化！',
+      'pro.videoDesc': '問題を解く・出題用に作る',
       'pro.battle': 'アハ対戦の主催',
       'pro.battleDesc': '早押しルーム・最大4人（ゲスト参加は無料）／1台2人プレイ対応',
       'pro.export': 'SNS用の縦動画書き出し',
@@ -214,6 +214,9 @@
       'export.cap1': 'じわじわ変わる… 気づける？',
       'export.cap2': '#あは #アハ体験 #脳トレ',
 
+      'video.solve': '問題を解く',
+      'video.make': '出題用に作る',
+      'video.solveHint': '変わる場所はヒミツ。見つけたらタップ！',
       'video.title': '動画のアハ体験',
       'video.note': '動画は端末の中だけで処理します（アップロードなし）。',
       'video.demo': 'デモ動画でためす',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'じわじわ変化',
       'video.kindSudden': '急に変化',
       'video.kindGradualDesc': 'だんだん・じわじわ変わる',
-      'video.kindSuddenDesc': '動きが横切った瞬間に変わる',
+      'video.kindSuddenDesc': '短い間にすっと変わる',
       'video.answerTitle': 'こたえ（変化した場所）',
       'video.sampleSub': '動画サンプル',
       'video.camTip': '📹 カメラを置いて固定画面で撮るのがおすすめです\n※カメラを動かしながら撮ると問題にしにくく、\nすぐに見破られます',
@@ -341,7 +344,7 @@
       <p>作った問題は「友達に送る」から<b>共有コード</b>や<b>QRコード</b>で渡せます。もらった人は「もらった問題をあそぶ」に貼り付けて遊べます。</p>
       <h2>PRO</h2>
       <ul class="check-list">
-        <li>🎬 <b>動画のアハ体験</b>：動画の一部がじわじわ変化します。</li>
+        <li>🎬 <b>動画のアハ体験</b>：「問題を解く」では変わった場所をタップ。再生後も探せます。「出題用に作る」では場所を指定できます。</li>
         <li>⚡ <b>アハ対戦</b>：1台2人で早押しアハ対戦。先に5点取ったほうが勝ち！</li>
         <li>🛰️ 通信ルームは近日公開です。</li>
       </ul>

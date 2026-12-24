@@ -214,6 +214,9 @@
       'export.cap1': 'Cambia poco a poco… ¿lo notas?',
       'export.cap2': '#AHA #ExperienciaAja #entrenamientocerebral',
 
+      'video.solve': 'Resolver',
+      'video.make': 'Crear un reto',
+      'video.solveHint': 'Las zonas están ocultas. ¡Toca cada cambio que veas!',
       'video.title': 'Video Ajá',
       'video.note': 'Los videos se procesan en tu dispositivo (sin subir nada).',
       'video.demo': 'Probar el video de demostración',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Cambio gradual',
       'video.kindSudden': 'Cambio repentino',
       'video.kindGradualDesc': 'Cambia poco a poco',
-      'video.kindSuddenDesc': 'Cambia justo cuando algo cruza por delante',
+      'video.kindSuddenDesc': 'Cambia en poco tiempo',
       'video.answerTitle': 'Respuestas (dónde cambió)',
       'video.sampleSub': 'Vídeo de ejemplo',
       'video.camTip': '📹 Mejor colocar la cámara y grabar un plano fijo\n※ Si mueves la cámara, cuesta crear el puzzle y se descubre enseguida',

@@ -214,6 +214,9 @@
       'export.cap1': '慢慢變化… 能發現嗎？',
       'export.cap2': '#AHA #啊哈體驗 #健腦訓練',
 
+      'video.solve': '挑戰解題',
+      'video.make': '自己出題',
+      'video.solveHint': '變化位置已隱藏，找到就點一下！',
       'video.title': '影片啊哈',
       'video.note': '影片只會在本機處理（不會上傳）。',
       'video.demo': '試用示範影片',
@@ -231,7 +234,7 @@
       'video.kindGradual': '漸漸變化',
       'video.kindSudden': '突然變化',
       'video.kindGradualDesc': '慢慢·逐漸地變化',
-      'video.kindSuddenDesc': '有東西橫穿而過的瞬間改變',
+      'video.kindSuddenDesc': '在短時間內變化',
       'video.answerTitle': '答案（變化的位置）',
       'video.sampleSub': '影片範例',
       'video.camTip': '📹 建議把相機放好，固定畫面拍攝\n※ 邊移動相機邊拍很難出題，而且一眼就會被看穿',

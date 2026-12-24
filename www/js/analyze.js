@@ -90,7 +90,7 @@
       const border = (cell.gx === 0 || cell.gx === cols - 1 || cell.gy === 0 || cell.gy === rows - 1) ? 0.14 : 0;
       cell.eN = eN; cell.sN = sN;
       // prefer textured, colorful, mid-frame cells; small deterministic jitter from rng
-      cell.score = 0.52 * eN + 0.30 * sN + 0.18 * centerBias - border + rng() * 0.05;
+      cell.score = 0.52 * eN + 0.30 * sN + 0.18 * centerBias - border + rng() * 0.24;
     }
     cells.sort((a, b) => b.score - a.score);
 
@@ -124,11 +124,10 @@
     const spots = picked.map((cell, idx) => {
       const cx = (cell.gx + 0.5) / cols + (rng() - 0.5) * 0.04;
       const cy = (cell.gy + 0.5) / rows + (rng() - 0.5) * 0.06;
-      let pool;
-      if (cell.sN > 0.55 && rng() < 0.65) pool = ['hue', 'hue', 'rotate'];
-      else if (cell.eN > 0.45) pool = ['rotate', 'grow', 'vanish', 'hue'];
-      else pool = ['blur', 'bright', 'hue'];
-      const t = pool[Math.floor(rng() * pool.length)];
+      // Use tone and colour for automatic puzzles. A geometric warp or
+      // heavy blur often gives away a circular patch, especially on faces.
+      // Manual editing still offers all six effects.
+      const t = cell.s > 0.10 && rng() < 0.66 ? 'hue' : 'bright';
       return {
         x: Math.min(0.92, Math.max(0.08, cx)),
         y: Math.min(0.9, Math.max(0.1, cy)),

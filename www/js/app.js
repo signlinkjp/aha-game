@@ -81,7 +81,7 @@
   const S = {
     screen: 'home', stack: [],
     galleryDiff: 'easy',
-    videoDiff: 'easy',
+    videoDiff: 'easy', videoMode: 'solve',
     editor: { base: null, spots: [], mode: 'auto', purpose: null, diff: 'normal', type: 'hue', brushR: 0.075, seed: 1, srcName: '' },
     play: null,
     share: null, shareCode: '', shareFriendId: null,
@@ -301,6 +301,12 @@
   }
 
   /* ---------- HOME ---------- */
+  // Old favorites may have been saved from a marked answer canvas.
+  function cleanThumb(item) {
+    if (item.kind !== 'video') return item.thumb || '';
+    const sample = VIDEO_SAMPLES.find(v => v.src === item.src);
+    return sample ? sample.thumb : 'assets/icon-192.png';
+  }
   function renderMine() {
     const list = window.Library.list();
     const sec = $('#mineSec');
@@ -310,7 +316,7 @@
     list.slice(0, 8).forEach(item => {
       const d = document.createElement('div');
       d.className = 'mine-item';
-      d.innerHTML = '<img alt="" src="' + item.thumb + '"><span>' + escapeHtml(item.title || '') + '</span><button class="mi-del" aria-label="delete">×</button>';
+      d.innerHTML = '<img alt="" src="' + cleanThumb(item) + '"><span>' + escapeHtml(item.title || '') + '</span><button class="mi-del" aria-label="delete">×</button>';
       d.addEventListener('click', async ev => {
         if (ev.target.classList.contains('mi-del')) {
           window.Library.remove(item.id); renderMine(); return;
@@ -408,8 +414,7 @@
     window.Audio2.se('tap');
     const existing = window.Library.find(key);
     if (existing) { window.Library.remove(existing.id); toast(t('fav.removed')); refreshFavButtons(); return; }
-    let thumb = '';
-    try { thumb = V.canvas.toDataURL('image/jpeg', 0.5); } catch (e) { }
+    const thumb = cleanThumb({kind: 'video', src: V.src});
     const item = {
       id: 'l' + Date.now() + Math.floor(Math.random() * 900 + 100), key, kind: 'video', title: t('video.title'),
       thumb: thumb || '', code: '', src: (V.src || '').startsWith('assets/') ? V.src : null,
@@ -434,7 +439,7 @@
       row.dataset.kind = item.kind || 'photo';
       row.dataset.key = item.key || '';
       row.innerHTML =
-        (item.thumb ? '<img alt="" src="' + item.thumb + '">' : '<div class="lib-thumb-empty">🎬</div>') +
+        (item.thumb ? '<img alt="" src="' + cleanThumb(item) + '">' : '<div class="lib-thumb-empty">🎬</div>') +
         '<div class="lib-info"><b>' + escapeHtml(item.title || '') + '</b><small>' + escapeHtml(kindLabel(item.kind)) + '</small>' +
         '<div class="lib-btns">' +
         '<button class="chip lib-play">▶ ' + escapeHtml(t('library.play')) + '</button>' +
@@ -459,14 +464,7 @@
       nav('video');
       try {
         if (!item.src) { toast(t('library.noCode')); return; }
-        await setupVideo(item.src, { sampleId: (VIDEO_SAMPLES.find(v => v.src === item.src) || {}).id || null });
-        const V = S.video; if (!V) return;
-        if (item.diffKey && DIFFICULTY_PROFILES[item.diffKey] && DIFFICULTY_PROFILES[item.diffKey].enabled) { V.diffKey = item.diffKey; S.videoDiff = item.diffKey; }
-        if (Array.isArray(item.spots) && item.spots.length) V.spots = item.spots.map(sp => Object.assign({}, sp, { found: false }));
-        else if (item.spot) V.spots = [Object.assign({ x: 0.5, y: 0.52, r: 0.12, kind: 'gradual', found: false, start: 0 }, item.spot)];
-        V.phase = 'ready';
-        renderVideoDiffChips();
-        refreshVideoLabels(); refreshFavButtons();
+        await setupVideo(item.src, { sampleId: (VIDEO_SAMPLES.find(v => v.src === item.src) || {}).id || null, saved: item });
       } catch (e) { toast(t('video.readErr')); }
     };
     requirePro('promodal.fVideo', open);
@@ -1207,7 +1205,7 @@
 
   /* ---------- VIDEO (v1.0.3: 3 real moving samples + gradual/sudden difficulty rules) ---------- */
   let videoRaf = 0;
-  let videoToastTimer = 0;
+
   function stopVideoLoop() { if (videoRaf) { cancelAnimationFrame(videoRaf); videoRaf = 0; } }
   function setVideoSoundUI() {
     const V = S.video;
@@ -1217,9 +1215,13 @@
   /* Leaving the video screen: stop sound, silence the element, give the speakers back to BGM. */
   function exitVideoPlayback() {
     const V = S.video; if (!V || !V.el) return;
-    try { V.el.pause(); V.el.currentTime = 0; } catch (e) { }
-    V.el.muted = true;
-    V.soundBlocked = false;
+    S.video = null;
+    stopVideoLoop();
+    V.abort.abort();
+    V.el.pause(); V.el.muted = true;
+    V.el.removeAttribute('src'); V.el.load();
+    if (V.src.startsWith('blob:')) URL.revokeObjectURL(V.src);
+    V.canvas.width = V.W;
     setVideoSoundUI();
     window.Audio2.release();
   }
@@ -1230,13 +1232,24 @@
     setVideoSoundUI();
     window.Audio2.release();
   }
+  function setVideoMode(mode) {
+    S.videoMode = mode;
+    $$('#videoModes button').forEach(b => {
+      const selected = b.dataset.mode === mode;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-pressed', String(selected));
+    });
+    $('#videoModeHint').textContent = t(mode === 'solve' ? 'video.solveHint' : 'video.msgPick');
+    renderVideoDiffChips();
+  }
   function enterVideo() {
+    exitVideoPlayback();
+    setVideoMode('solve');
     $('#videoStage').classList.add('hidden');
     $('#videoPick').classList.remove('hidden');
     $('#videoPlayControls').classList.add('hidden');
     $('#videoPickControls').classList.remove('hidden');
     renderVideoSamples();
-    renderVideoDiffChips();
   }
   function renderVideoSamples() {
     const grid = $('#videoSampleGrid'); if (!grid) return;
@@ -1268,7 +1281,7 @@
       box.innerHTML = html;
       box.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setVideoDiff(c.dataset.vdiff)));
     });
-    const ruleKey = 'video.rule' + capFirst(S.videoDiff);
+    const ruleKey = (S.videoMode === 'solve' ? 'create.rule' : 'video.rule') + capFirst(S.videoDiff);
     ['#videoRule', '#videoStageRule'].forEach(sel => { const el = $(sel); if (el) el.textContent = t(ruleKey); });
   }
   function setVideoDiff(k) {
@@ -1276,7 +1289,7 @@
     S.videoDiff = k;
     renderVideoDiffChips();
     const V = S.video;
-    if (V && V.el && (V.phase === 'pick' || V.phase === 'ready')) {
+    if (V && !V._busy && V.phase === 'ready' && k !== V.diffKey) {
       rememberVideoPlan(V);
       V.diffKey = k;
       V.seed = Math.floor(Math.random() * 1e9);
@@ -1291,17 +1304,13 @@
   function rememberVideoPlan(V) {
     if (V && V.spots && V.spots.length) {
       V.seen = V.spots.map(sp => ({ x: sp.x, y: sp.y }));
-      V.prevEffects = V.spots.map(sp => sp.effect || 'freeze');
+      V.prevEffects = V.spots.map(sp => sp.effect || 'bright');
     }
   }
   /* Same natural radius as the photo engine (easy .105 / normal .080 / hard .058). */
   function videoSpotRadius(d) { return d.r; }
-  /* Video change types (both gradual and sudden use the same natural pool):
-       freeze    — the moving area stops (frozen frame)
-       tint      — warm colour wash    /  tintCool — cool colour wash
-       dark      — slightly darker     /  bright   — slightly brighter
-       vanish    — the area softens / blurs away */
-  const VIDEO_EFFECTS = ['freeze', 'tint', 'tintCool', 'dark', 'bright', 'vanish'];
+  // Colour temperature and local exposure preserve moving subjects.
+  const VIDEO_EFFECTS = ['tint', 'tintCool', 'dark', 'bright'];
   function vPickWeighted(items, weights, rng) {
     let total = 0; for (const w of weights) total += w;
     let x = rng() * total;
@@ -1315,7 +1324,7 @@
     }
     return true;
   }
-  /* Weighted random cell from the sampled motion map (moving cells preferred, centre bias),
+  /* Weighted random cell from the sampled motion map (prefer textured areas with moderate motion),
      interior cells only (so the spot circle + label stay inside the 16:9 canvas), steering
      away from `avoid` positions when possible. */
   function pickMotionCell(V, rng, avoid) {
@@ -1326,17 +1335,17 @@
       const m = mot ? mot[gy * cols + gx] : 0.5;
       const cx = (gx + 0.5) / cols, cy = (gy + 0.5) / rows;
       const center = 1 - Math.min(1, Math.hypot(cx - 0.5, (cy - 0.5) * 0.8) / 0.62);
-      all.push({ gx, gy, cx, cy, w: Math.pow(0.06 + m, 2.1) * (0.55 + 0.45 * Math.max(0, center)) });
+      all.push({ gx, gy, cx, cy, w: (0.18 + (V.detail ? V.detail[gy * cols + gx] : 0.5)) * (1 - 0.65 * m) * (0.55 + 0.45 * Math.max(0, center)) });
     }
     const avoidList = avoid || [];
     const ok = all.filter(c => vPosFarFrom({ x: c.cx, y: c.cy }, avoidList, 0.13));
     const pool = ok.length ? ok : all;
     return vPickWeighted(pool, pool.map(c => Math.max(0.0001, c.w)), rng);
   }
-  /* Keep the spot (and its ring) inside the canvas: radius r is a fraction of width, the canvas is 16:9. */
-  function vCellPos(cell, rng, r) {
+  /* Use actual aspect ratio for landscape and portrait uploads. */
+  function vCellPos(cell, rng, r, aspect) {
     const rr = r == null ? 0.08 : r;
-    const yPad = Math.min(0.40, rr * 16 / 9 + 0.012);
+    const yPad = Math.min(0.40, rr * aspect + 0.012);
     const xPad = Math.min(0.40, rr + 0.012);
     const x = cell.cx + (rng() - 0.5) * 0.03, y = cell.cy + (rng() - 0.5) * 0.04;
     return {
@@ -1363,7 +1372,7 @@
      v1.0.4: every roll uses the random play seed and a WEIGHTED RANDOM pick on the motion map,
      so spots & change types differ every play and avoid the last roll's places (avoidPrev).
      A sudden spot takes the strongest occlusion peak in the frame (someone/something crossing)
-     and flips 0→1 at that peak's moment; if the clip has no crossing, the switch falls back to
+     and transitions around the peak; if the clip has no crossing, the switch falls back to
      42–60% of the run. Radius / strength / contrast are the same natural values as the photos. */
   function planVideoSpots(V, opts) {
     opts = opts || {};
@@ -1402,7 +1411,7 @@
           cell = pickMotionCell(V, rng, taken.concat(seen));
           effect = pickVideoEffect(rng, prevEff[i]);
         }
-        const pos = vCellPos(cell, rng, radius);
+        const pos = vCellPos(cell, rng, radius, V.W / V.H);
         taken.push(pos);
         const sp = { x: pos.x, y: pos.y, r: radius, kind, found: false, start: 0, effect, s: d.strength, c: d.contrast };
         if (kind === 'sudden') { sp.at = at; sp.occ = onOcc; }
@@ -1417,39 +1426,70 @@
     for (let t = 0; t < 30; t++) {
       const rng = window.AhaAnalyze.mulberry32(((V.seed >>> 0) ^ ((0xabc983 + t * 0x9e3779b1) >>> 0)) >>> 0);
       const spots = attempt(rng);
+      // Distances in image space, including portrait uploads.
+      const disjoint = spots.every((a,i) => spots.slice(i+1).every(b =>
+        Math.hypot(a.x-b.x, (a.y-b.y)*V.H/V.W) > 2.08 * radius));
       const fresh = spots.every(p => vPosFarFrom(p, seen, 0.12));
       const effDiff = prevEff.length === 0 || spots.map(p => p.effect).join(',') !== prevEff.join(',');
-      const sc = (fresh ? 2 : 0) + (effDiff ? 1 : 0);
+      const sc = (disjoint ? 4 : 0) + (fresh ? 2 : 0) + (effDiff ? 1 : 0);
       if (sc > bestScore) { best = spots; bestScore = sc; }
-      if (sc === 3) break;
+      if (sc === 7) break;
     }
     V.spots = best;
     V.planKinds = kinds;
   }
-  /* Sample ~20 frames evenly across the clip and measure frame-to-frame change on a 12x7 grid.
+  /* Sample frames evenly across the puzzle interval and measure frame-to-frame change on a 12x7 grid.
      Returns { motion: Float32Array (0..1 normalised), occ: [...] } where occ holds each cell's
      strongest transient change spike (occlusion: a person / car / shadow crossing the region). */
-  async function analyzeVideoMotion(el) {
+  function waitMedia(el, event, signal, timeout, start) {
+    return new Promise((resolve, reject) => {
+      const done = () => finish(true);
+      const fail = () => finish(false);
+      const timer = setTimeout(fail, timeout);
+      function finish(ok) {
+        clearTimeout(timer);
+        el.removeEventListener(event, done);
+        el.removeEventListener('error', fail);
+        signal.removeEventListener('abort', fail);
+        if (ok) resolve(); else reject(new Error('video ' + event));
+      }
+      if (signal.aborted) return fail();
+      el.addEventListener(event, done);
+      el.addEventListener('error', fail);
+      signal.addEventListener('abort', fail);
+      try { start(); } catch (e) { fail(); }
+    });
+  }
+  async function analyzeVideoMotion(V) {
+    const el = V.el, signal = V.abort.signal;
+    const seek = (time, ms) => waitMedia(el, 'seeked', signal, ms, () => { el.currentTime = time; });
     const cols = 12, rows = 7, gw = cols * 8, gh = rows * 8;
     const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh;
     const cx = cv.getContext('2d', { willReadFrequently: true });
-    const dur = (isFinite(el.duration) && el.duration > 0.2) ? el.duration : 8;
-    const N = 20;
+    const dur = V.dur;
+    const building = window.__AHA_ENABLE_TESTS__ && window.__AHA_BUILD_MAPS__;
+    const N = building ? 20 : 12;
+    const deadline = performance.now() + (building ? 90000 : 5500);
     const frames = [];
     for (let k = 0; k < N; k++) {
       const t = Math.min(Math.max(0, dur - 0.06), dur * k / (N - 1));
-      await new Promise((res) => {
-        let done = false;
-        const fin = () => { if (!done) { done = true; res(); } };
-        el.addEventListener('seeked', fin, { once: true });
-        setTimeout(fin, 600);
-        try { el.currentTime = t; } catch (e) { fin(); }
-      });
+      if (k || el.currentTime > 0) {
+        const left = deadline - performance.now();
+        if (left <= 0) break;
+        try { await seek(t, Math.min(left, building ? 6000 : 1800)); } catch (e) {
+          if (signal.aborted || el.error) throw e;
+          break;
+        }
+      }
       if (!el.videoWidth) continue;
       try { cx.drawImage(el, 0, 0, gw, gh); frames.push(cx.getImageData(0, 0, gw, gh).data); } catch (e) { }
     }
-    try { el.currentTime = 0; } catch (e) { }
-    if (frames.length < 3) return null;
+    if (el.currentTime > 0 || el.seeking) await seek(0, 3500);
+    if (!frames.length) return null;
+    // Even a slow file supplies tone and texture. Do not infer a crossing
+    // time from an incomplete scan or rescale it to the entire clip.
+    const complete = frames.length === N;
+    const sampled = frames.length;
     const steps = frames.length - 1;
     const series = Array.from({ length: cols * rows }, () => new Float32Array(steps));
     for (let f = 1; f < frames.length; f++) {
@@ -1474,6 +1514,7 @@
     for (let i = 0; i < mot.length; i++) mot[i] = mot[i] / max;
     const occ = [];
     for (let c = 0; c < cols * rows; c++) {
+      if (!complete) break;
       const srt = Array.from(series[c]).sort((x, y) => x - y);
       const med = srt[Math.floor(srt.length / 2)];
       let pk = -1, pi = 0;
@@ -1488,15 +1529,46 @@
         score: +(prom * Math.min(12, spike)).toFixed(2)
       });
     }
-    return { motion: mot, occ };
+    // Sample tones over time so one passing object cannot set the exposure.
+    const tones = new Float32Array(cols*rows), detail = new Float32Array(cols*rows);
+    for (const data of frames) {
+      for (let y=0; y<gh; y++) for (let x=0; x<gw; x++) {
+        const i = (y*gw+x)*4, cell = (y>>3)*cols+(x>>3);
+        tones[cell] += (data[i]*0.299 + data[i+1]*0.587 + data[i+2]*0.114) / (sampled*64);
+        if (x%8) detail[cell] += Math.abs(data[i+1]-data[i-3]) / (sampled*56*24);
+      }
+    }
+    for (let i=0; i<detail.length; i++) detail[i] = Math.min(1, detail[i]);
+    return { motion: mot, occ, tones, detail, complete };
   }
   function refreshVideoLabels() {
     const V = S.video; if (!V) return;
-    const msgKey = V.phase === 'pick' ? 'video.msgPick' : V.phase === 'ready' ? 'video.msgReady' : V.phase === 'playing' ? 'video.msgPlaying' : V.phase === 'found' ? 'video.msgFound' : 'video.msgReveal';
+    V.dirty = true;
+    const ready = V.phase === 'ready', solve = V.mode === 'solve';
+    const result = V.phase === 'found' || V.phase === 'reveal';
+    const msgKey = V.phase === 'loading' ? 'receive.loading' :
+      ready ? (solve ? 'video.solveHint' : 'video.msgPick') :
+      V.phase === 'playing' ? 'video.msgPlaying' : V.phase === 'ended' ? 'play.msgDone' :
+      V.phase === 'found' ? 'video.msgFound' : 'video.msgReveal';
     $('#videoMsg').textContent = t(msgKey);
+    $('#btnVideoStart').textContent = t(solve ? 'play.tapStart' : 'video.spotSet');
+    $('#btnVideoAuto').textContent = t(solve ? 'clearbar.new' : 'video.auto');
+    $('#videoPickControls').classList.toggle('hidden', !ready);
+    $('#videoPlayControls').classList.toggle('hidden', !result && V.phase !== 'playing' && V.phase !== 'ended');
+    $('#btnVideoReveal').classList.toggle('hidden', result);
+    $('#btnVideoNew').classList.toggle('hidden', !result || !solve);
+    $('#videoCompare').classList.toggle('hidden', !result);
+    $$('#videoCompare button').forEach(b => {
+      const on = V.before === (b.dataset.before === '1');
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $('#videoProgress').classList.toggle('hidden', V.phase !== 'playing' && V.phase !== 'ended');
+    $('#btnFavVideo').classList.toggle('hidden', V._busy || !V.sampleId);
+    setVideoSoundUI();
     const pips = $('#videoPips');
     if (pips) pips.innerHTML = V.spots.map(sp => '<i class="pip' + (sp.found ? ' found' : '') + '"></i>').join('');
-    const picking = V.phase === 'pick' || V.phase === 'ready';
+    const picking = ready;
     $('#videoStageDiff').classList.toggle('hidden', !picking);
     $('#videoStageRule').classList.toggle('hidden', !picking);
     renderVideoAnswer();
@@ -1508,7 +1580,7 @@
     const V = S.video;
     const show = !!(V && (V.phase === 'found' || V.phase === 'reveal'));
     box.classList.toggle('hidden', !show);
-    if (!show) return;
+    if (!show) { $('#videoAnswerList').textContent = ''; $('#videoAnswerTitle').textContent = ''; return; }
     $('#videoAnswerTitle').textContent = t('video.answerTitle');
     $('#videoAnswerList').innerHTML = V.spots.map((sp, i) => {
       const kind = sp.kind === 'sudden' ? 'sudden' : 'gradual';
@@ -1518,49 +1590,58 @@
     }).join('');
   }
   async function setupVideo(src, opts) {
-    const o = opts || {};
+    exitVideoPlayback();
+    const o = opts || {}, saved = o.saved;
     const el = $('#videoEl');
-    const seed = Math.floor(Math.random() * 1e9);
+    if (saved && saved.diffKey) S.videoDiff = resolveDifficulty(saved.diffKey).key;
     const V = S.video = {
-      el, canvas: $('#videoCanvas'), src, W: 640, H: 360, spots: [], phase: 'pick', snap: null, patches: [],
-      t0: 0, q: 0, dur: 10, reveal: false, soundBlocked: false, diffKey: S.videoDiff, seed, motion: null, occ: null,
-      seen: [], prevEffects: [], planKinds: [], sampleId: o.sampleId || null, title: o.title || t('video.title'), videoDur: 8, _busy: true
+      el, canvas: $('#videoCanvas'), src, W: 640, H: 360, spots: [], phase: 'loading', patches: [],
+      q: 0, dur: 10, before: false, soundBlocked: false, diffKey: S.videoDiff,
+      seed: saved && saved.seed != null ? saved.seed : Math.floor(Math.random()*1e9),
+      seen: [], prevEffects: [], sampleId: o.sampleId || null, _busy: true,
+      mode: saved ? 'solve' : S.videoMode, abort: new AbortController()
     };
-    window.Audio2.release();
-    el.classList.remove('hidden');
-    el.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
-    el.muted = true; el.playsInline = true; el.loop = true;
-    await new Promise((res, rej) => {
-      const done = () => res(); const err = () => rej(new Error('video'));
-      el.addEventListener('loadeddata', done, { once: true });
-      el.addEventListener('error', err, { once: true });
-      el.src = src; el.load();
-    }).catch(() => { throw new Error('video'); });
-    try { el.pause(); } catch (e) { }
-    const vw = el.videoWidth || 960, vh = el.videoHeight || 540;
-    const k = Math.min(1, 640 / vw);
-    V.W = Math.round(vw * k); V.H = Math.round(vh * k);
-    V.videoDur = (isFinite(el.duration) && el.duration > 0.2) ? el.duration : 8;
-    V.canvas.width = V.W; V.canvas.height = V.H;
-    // Show the stage BEFORE sampling: a <video> inside a display:none container can hand back
-    // blank/undecoded frames while seeking, which would corrupt the motion / occlusion maps.
     $('#videoPick').classList.add('hidden');
     $('#videoStage').classList.remove('hidden');
-    $('#videoPickControls').classList.remove('hidden');
-    $('#videoPlayControls').classList.add('hidden');
-    const analyzed = await analyzeVideoMotion(el);
-    V.motion = analyzed ? analyzed.motion : null;
-    V.occ = analyzed ? analyzed.occ : null;
-    planVideoSpots(V);
-    V.phase = V.spots.length ? 'ready' : 'pick';
-    V._busy = false;
-    renderVideoDiffChips();
+    $('#videoToast').classList.add('hidden');
+    V.canvas.width = V.W; V.canvas.height = V.H;
+    V.ctx = V.canvas.getContext('2d', {willReadFrequently:true});
     refreshVideoLabels();
-    stopVideoLoop();
-    videoRaf = requestAnimationFrame(videoLoop);
+    el.classList.remove('hidden');
+    el.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+    el.muted = true; el.playsInline = true; el.loop = false;
+    try {
+      await waitMedia(el, 'loadeddata', V.abort.signal, 15000, () => { el.src = src; el.load(); });
+      if (S.video !== V) return;
+      el.pause();
+      const vw = el.videoWidth, vh = el.videoHeight;
+      if (!vw || !vh || !isFinite(el.duration) || el.duration <= 0) throw new Error('video');
+      const k = Math.min(1, 640/vw, 1138/vh);
+      V.W = V.canvas.width = Math.round(vw*k); V.H = V.canvas.height = Math.round(vh*k);
+      V.videoDur = el.duration;
+      V.dur = Math.min(10, el.duration);
+      V.ctx.drawImage(el, 0, 0, V.W, V.H);
+      const sample = VIDEO_SAMPLES.find(v => v.id === V.sampleId && v.src === src);
+      const cached = sample && window.AhaVideoMaps && window.AhaVideoMaps[sample.id];
+      const analyzed = cached || await analyzeVideoMotion(V);
+      if (S.video !== V) return;
+      Object.assign(V, analyzed);
+      const stored = saved && (saved.spots && saved.spots.length ? saved.spots : saved.spot ? [saved.spot] : null);
+      if (stored) V.spots = stored.map(sp => Object.assign({kind:'gradual'}, sp, {found:false}));
+      else planVideoSpots(V);
+      V._busy = false;
+      V.phase = 'ready';
+      renderVideoDiffChips();
+      refreshVideoLabels();
+      videoLoop();
+    } catch (e) {
+      if (S.video !== V) return;
+      enterVideo();
+      throw e;
+    }
   }
   function videoAutoSpot() {
-    const V = S.video; if (!V || V._busy) return;
+    const V = S.video; if (!V || V._busy || V.phase !== 'ready') return;
     rememberVideoPlan(V);
     V.seed = Math.floor(Math.random() * 1e9);
     planVideoSpots(V, { avoidPrev: true });
@@ -1571,7 +1652,7 @@
     const V = S.video; if (!V || S.screen !== 'video') return;
     const cv = V.canvas; const r = cv.getBoundingClientRect();
     const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
-    if (V.phase === 'pick' || V.phase === 'ready') {
+    if (V.phase === 'ready' && V.mode === 'make') {
       if (x < 0 || x > 1 || y < 0 || y > 1) return;
       const W = V.W, H = V.H;
       let near = -1, nearD = 1e9;
@@ -1595,7 +1676,7 @@
         V.spots.push(sp);
       }
       V.phase = 'ready'; window.Audio2.se('tap'); refreshVideoLabels();
-    } else if (V.phase === 'playing') {
+    } else if (V.phase === 'playing' || V.phase === 'ended') {
       const W = V.W, H = V.H;
       let hit = null, best = 1e9;
       V.spots.forEach(sp => {
@@ -1608,7 +1689,7 @@
         window.Audio2.se('found'); window.Audio2.vibrate(30);
         showBurst($('#videoToast'), t('video.msgFound'));
         if (V.spots.every(sp => sp.found)) {
-          V.phase = 'found';
+          V.phase = 'found'; V.q = 1;
           pauseVideoForResult();
           $('#videoPlayControls').classList.remove('hidden');
         }
@@ -1618,38 +1699,34 @@
       }
     }
   }
-  /* Natural, photo-like change strength for the video patches (same for gradual & sudden;
-     gradual is a touch gentler). No extreme pops: scaled by the profile strength `sp.s`. */
-  function videoPatchOpts(sp) {
-    const s = sp.s == null ? 0.75 : sp.s;
-    const k = sp.kind === 'sudden' ? 1 : 0.8;
-    const cl = v => Math.max(0, Math.min(1, v));
-    switch (sp.effect) {
-      case 'tint': return { tint: [255, 205, 120, +(cl(0.15 + 0.20 * s) * k).toFixed(3)] };
-      case 'tintCool': return { tint: [130, 190, 255, +(cl(0.14 + 0.18 * s) * k).toFixed(3)] };
-      case 'dark': return { gain: +(1 - cl(0.14 + 0.22 * s) * k).toFixed(3) };
-      case 'bright': return { gain: +(1 + cl(0.12 + 0.20 * s) * k).toFixed(3) };
-      case 'vanish': return { blurK: +(0.42 + 0.25 * s).toFixed(3) };
-      default: return null;   // freeze (the area stops / frozen frame)
-    }
-  }
-  function buildVideoPatches(V, snap) {
-    V.patches = V.spots.map(sp => {
-      const p = window.AhaRender.buildSnapshotPatch(snap, sp, videoPatchOpts(sp));
-      p.kind = sp.kind; p.at = sp.at == null ? 0.5 : sp.at; p.start = sp.start || 0;
-      return p;
-    });
+  function resetVideo(newPuzzle) {
+    const V = S.video;
+    if (!V || V._busy) return;
+    V.run = null;
+    V.phase = 'ready'; V.q = 0; V.before = false; V.soundBlocked = false;
+    V.patches = [];
+    V.el.pause(); V.el.muted = true;
+    V.ctx.clearRect(0, 0, V.W, V.H);
+    $('#videoToast').classList.add('hidden');
+    try { V.el.currentTime = 0; } catch (e) { }
+    V.spots.forEach(sp => { sp.found = false; });
+    window.Audio2.release();
+    if (newPuzzle) videoAutoSpot();
+    else refreshVideoLabels();
   }
   async function videoStart() {
-    const V = S.video; if (!V || !V.spots.length || V._busy) return;
+    const V = S.video; if (!V || V.phase !== 'ready' || !V.spots.length || V._busy) return;
     const el = V.el;
-    try { el.currentTime = 0; } catch (e) { }
-    const snap = document.createElement('canvas'); snap.width = V.W; snap.height = V.H;
-    const sctx = snap.getContext('2d');
-    if (el.readyState >= 2) sctx.drawImage(el, 0, 0, V.W, V.H);
-    V.snap = snap;
-    buildVideoPatches(V, snap);
-    V.phase = 'playing'; V.t0 = performance.now(); V.q = 0; V.reveal = false; V.soundBlocked = false;
+    const run = V.run = {};
+    V.patches = V.spots.map(sp => {
+      const cell = Math.min(6, Math.floor(sp.y*7))*12 + Math.min(11, Math.floor(sp.x*12));
+      return window.AhaRender.livePatch(V.W, V.H, sp, V.tones ? V.tones[cell] : 128);
+    });
+    V.phase = 'playing'; V.q = 0; V.before = false; V.soundBlocked = false;
+    $('#videoBar').style.width = '0%';
+    refreshVideoLabels();
+    V.ctx.clearRect(0,0,V.W,V.H);
+    if (el.currentTime > 0) el.currentTime = 0;
     // Video Aha: auto-pause BGM and play the video with its own sound.
     // el.play() is called synchronously inside the tap gesture so iOS allows sound.
     window.Audio2.hold();
@@ -1658,15 +1735,17 @@
     try {
       await el.play();
     } catch (e) {
-      // Sound playback was blocked → fall back to muted playback + a small "Sound ON" button.
+      if (S.video !== V || V.run !== run || V.phase !== 'playing') return;
       V.soundBlocked = true;
       el.muted = true;
-      try { await el.play(); } catch (e2) { }
+      try { await el.play(); } catch (err) {
+        if (S.video === V && V.run === run && V.phase === 'playing') {
+          resetVideo(false); toast(t('video.readErr'));
+        }
+        return;
+      }
     }
-    $('#videoPickControls').classList.add('hidden');
-    $('#videoPlayControls').classList.remove('hidden');
-    setVideoSoundUI();
-    refreshVideoLabels();
+    if (S.video === V && V.run === run) setVideoSoundUI();
   }
   function vRoundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -1706,48 +1785,52 @@
     const above = cy - rr - 10;
     return (above - ph >= 4) ? above : (cy + rr + 10 + ph);
   }
-  function videoLoop(now) {
+  function videoLoop() {
     const V = S.video; if (!V || S.screen !== 'video') { videoRaf = 0; return; }
-    const ctx = V.canvas.getContext('2d');
-    const el = V.el;
-    if (el.readyState >= 2) ctx.drawImage(el, 0, 0, V.W, V.H);
-    else { ctx.fillStyle = '#17142e'; ctx.fillRect(0, 0, V.W, V.H); }
-    if (V.phase === 'playing' || V.phase === 'found' || V.phase === 'reveal') {
-      if (V.phase === 'playing') V.q = Math.min(1, (now - V.t0) / (V.dur * 1000));
-      V.patches.forEach(p => {
-        let a;
-        if (p.kind === 'sudden') a = (V.q >= p.at) ? 1 : 0;
-        else {
-          const local = p.start >= 1 ? 1 : Math.max(0, Math.min(1, (V.q - p.start) / (1 - p.start)));
-          a = window.AhaRender.ease(local);
-        }
-        if (a <= 0.001) return;
-        ctx.globalAlpha = a;
-        ctx.drawImage(p.canvas, p.x, p.y);
-        ctx.globalAlpha = 1;
-      });
+    const ctx = V.ctx, el = V.el;
+    // Skip repeated paints of the same paused image (also on the answer screen).
+    if (V.phase !== 'playing' && V.lastPaint === V.phase && !V.dirty && !el.seeking) {
+      videoRaf = requestAnimationFrame(videoLoop); return;
     }
+    // Drive the effect with decoded media time. A stalled frame never keeps
+    // changing. At the end keep the final image playable without revealing it.
+    if (el.seeking || el.readyState < 2) {
+      videoRaf = requestAnimationFrame(videoLoop); return;
+    }
+    if (V.phase === 'playing') {
+      V.q = el.ended ? 1 : Math.min(1, el.currentTime / V.dur);
+      $('#videoBar').style.width = (100 * V.q) + '%';
+      if (V.q >= 1) {
+        V.phase = 'ended';
+        pauseVideoForResult(); refreshVideoLabels();
+      }
+    }
+    V.lastPaint = V.phase; V.dirty = false;
+    ctx.drawImage(el, 0, 0, V.W, V.H);
+    if (V.q > 0 && !V.before) window.AhaRender.drawLive(ctx, V.patches, V.q);
+    const marking = V.mode === 'make' && V.phase === 'ready';
+    const result = V.phase === 'found' || V.phase === 'reveal';
     const showNumbers = V.spots.length > 1;
-    V.spots.forEach((sp, i) => {
+    if (marking || result) V.spots.forEach((sp, i) => {
       const cx = sp.x * V.W, cy = sp.y * V.H, rr = sp.r * V.W;
       const sudden = sp.kind === 'sudden';
       const col = sudden ? '#ff3d7f' : '#ffb400';
       const kindLabel = t(sudden ? 'video.kindSudden' : 'video.kindGradual');
-      if (V.phase === 'pick' || V.phase === 'ready') {
+      if (marking) {
         ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 5; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, rr * 0.94, 0, Math.PI * 2);
         ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.setLineDash(sudden ? [7, 8] : [13, 10]); ctx.stroke(); ctx.setLineDash([]);
         if (showNumbers) vNumberBadge(ctx, cx + rr * 0.72, cy - rr * 0.72, rr * 0.3, col, String(i + 1));
         vKindTag(ctx, cx, vTagAnchor(ctx, cy, rr), (showNumbers ? (i + 1) + '. ' : '') + kindLabel, col);
-      } else if (V.phase === 'found' || V.phase === 'reveal') {
-        const pulse = 1.06 + 0.06 * Math.sin(now / 160);
-        ctx.beginPath(); ctx.arc(cx, cy, rr * pulse, 0, Math.PI * 2);
+      } else if (result) {
+        const ring = 1.06;
+        ctx.beginPath(); ctx.arc(cx, cy, rr * ring, 0, Math.PI * 2);
         ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx, cy, rr * pulse, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(cx, cy, rr * ring, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 3; ctx.stroke();
         if (showNumbers) vNumberBadge(ctx, cx + rr * 0.72, cy - rr * 0.72, rr * 0.3, col, String(i + 1));
-        vKindTag(ctx, cx, vTagAnchor(ctx, cy, rr * pulse), (showNumbers ? (i + 1) + '. ' : '') + kindLabel, col);
+        // Details are in the numbered list. Keep adjacent answers unobstructed.
       }
     });
     videoRaf = requestAnimationFrame(videoLoop);
@@ -2134,7 +2217,7 @@
     $('#btnReceiveDemo').addEventListener('click', insertDemoCode);
 
     // pro (PRO-gated actions open the PRO modal when locked)
-    $('#btnGoVideo').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fVideo', () => { enterVideo(); nav('video'); }); });
+    $('#btnGoVideo').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fVideo', () => nav('video')); });
     $('#btnGoBattle').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fBattle', () => { enterBattle(); nav('battle'); }); });
     $('#btnGoExport').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fExport', () => { nav('export'); }); });
     $('#btnGoRoom').addEventListener('click', ev => { ev.preventDefault(); window.Audio2.se('tap'); toast(t('pro.soon')); });
@@ -2173,6 +2256,15 @@
     $('#btnExportStart').addEventListener('click', () => { window.Audio2.se('tap'); startExport(); });
 
     // video
+    $$('#videoModes button').forEach(b => b.addEventListener('click', () => setVideoMode(b.dataset.mode)));
+    $('#btnVideoChoose').addEventListener('click', enterVideo);
+    $('#btnVideoNew').addEventListener('click', () => resetVideo(true));
+    $$('#videoCompare button').forEach(b => b.addEventListener('click', () => {
+      const V = S.video;
+      if (!V || (V.phase !== 'found' && V.phase !== 'reveal')) return;
+      V.before = b.dataset.before === '1';
+      refreshVideoLabels();
+    }));
     $('#fileVideo').addEventListener('change', async ev => {
       const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
       if (!f) return;
@@ -2183,27 +2275,21 @@
     $('#btnVideoStart').addEventListener('click', () => { window.Audio2.se('tap'); videoStart(); });
     $('#btnVideoReveal').addEventListener('click', () => {
       const V = S.video; if (!V) return;
-      V.phase = 'reveal'; V.reveal = true; V.q = 1; window.Audio2.se('tap'); pauseVideoForResult(); refreshVideoLabels();
+      if (V.phase !== 'playing' && V.phase !== 'ended') return;
+      V.phase = 'reveal'; V.q = 1; window.Audio2.se('tap'); pauseVideoForResult(); refreshVideoLabels();
     });
-    $('#btnVideoAgain').addEventListener('click', () => {
-      const V = S.video; if (!V) return;
-      V.phase = 'ready'; V.q = 0; V.reveal = false; V.soundBlocked = false;
-      try { V.el.pause(); V.el.currentTime = 0; } catch (e) { }
-      V.el.muted = true;
-      V.spots.forEach(sp => { sp.found = false; });
-      $('#videoPlayControls').classList.add('hidden');
-      $('#videoPickControls').classList.remove('hidden');
-      setVideoSoundUI();
-      window.Audio2.release();
-      refreshVideoLabels(); window.Audio2.se('tap');
-    });
+    $('#btnVideoAgain').addEventListener('click', () => { resetVideo(false); window.Audio2.se('tap'); });
     $('#btnVideoSound').addEventListener('click', async () => {
-      const V = S.video; if (!V) return;
+      const V = S.video; if (!V || V.phase !== 'playing') return;
       V.soundBlocked = false;
       V.el.muted = false;
       try { V.el.volume = 1; } catch (e) { }
       window.Audio2.hold();
-      try { await V.el.play(); } catch (e) { V.soundBlocked = true; V.el.muted = true; }
+      const run = V.run;
+      try { await V.el.play(); } catch (e) {
+        if (S.video !== V || V.run !== run || V.phase !== 'playing') return;
+        V.soundBlocked = true; V.el.muted = true;
+      }
       setVideoSoundUI();
       window.Audio2.se('tap');
     });
@@ -2235,7 +2321,7 @@
   go('home');
 
   /* test hook (used by automated Playwright checks) */
-  window.__AHA_TEST__ = {
+  if (window.__AHA_ENABLE_TESTS__ === true) window.__AHA_TEST__ = {
     screen: () => S.screen,
     playSpots: () => S.play ? S.play.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, s: s.s, c: s.c, found: !!s.found })) : null,
     playInfo: () => S.play ? { phase: S.play.phase, q: S.play.q, title: S.play.title, scene: S.play.scene, dur: S.play.dur, startDur: S.play.startDur, speedIdx: S.play.speedIdx, ladderVisible: !$('#playLadder').classList.contains('hidden'), fasterLabel: $('#btnPlayFaster').textContent, seed: S.play.seed, diffKey: S.play.diffKey, received: !!S.play.received, hintDir: S.play.hintDir || null, hintVisible: !$('#playHintDir').classList.contains('hidden'), reviewVisible: !$('#answerReview').classList.contains('hidden'), cmpView: S.play.cmpView || 'side', cmpBoxes: S.play.cmpBoxes !== false, clearVisible: !$('#clearActions').classList.contains('hidden'), clearLabels: { new: $('#btnClearNew').textContent, same: $('#btnClearSame').textContent, back: $('#btnClearBack').textContent }, shareVisible: !$('#playControlsDone').classList.contains('hidden'), shareLabel: $('#btnPlayShare2').textContent } : null,
@@ -2286,21 +2372,22 @@
     editorDiff: () => { const ed = S.editor; if (!ed.base) return null; const c = document.getElementById('editCanvas'); if (!c.width) return null; const b = document.createElement('canvas'); b.width = c.width; b.height = c.height; b.getContext('2d').drawImage(ed.base, 0, 0); const ad = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const bd = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let n = 0; for (let i = 0; i < ad.length; i += 16) { if (Math.abs(ad[i] - bd[i]) + Math.abs(ad[i + 1] - bd[i + 1]) + Math.abs(ad[i + 2] - bd[i + 2]) > 12) n++; } return n; },
     createInfo: () => ({ purpose: S.editor.purpose, diff: S.editor.diff, mode: S.editor.mode, makePaneVisible: !$('#makePane').classList.contains('hidden'), purposePlayLabel: $('#btnPurposePlay b').textContent, purposePlayDesc: $('#btnPurposePlay small').textContent, purposeMakeLabel: $('#btnPurposeMake b').textContent, purposeMakeDesc: $('#btnPurposeMake small').textContent, rule: $('#createDiffRule').textContent, hint: $('#createHint').textContent, favVisible: !$('#btnFavCreate').classList.contains('hidden'), diffChips: Array.from(document.querySelectorAll('#createDiffChips .chip')).map(c => c.dataset.cdiff) }),
     shareCode: () => S.shareCode,
-    videoInfo: () => S.video ? { phase: S.video.phase, W: S.video.W, H: S.video.H, spots: S.video.spots.map(sp => ({ x: sp.x, y: sp.y, r: sp.r, kind: sp.kind, at: sp.at == null ? null : sp.at, effect: sp.effect || null, s: sp.s == null ? null : sp.s, occ: !!sp.occ, found: !!sp.found, start: sp.start || 0 })), q: S.video.q, muted: S.video.el.muted, paused: S.video.el.paused, volume: S.video.el.volume, soundBlocked: !!S.video.soundBlocked, diffKey: S.video.diffKey, seed: S.video.seed, src: S.video.src, sampleId: S.video.sampleId, videoDur: S.video.videoDur, motion: !!S.video.motion, occPeaks: videoOcclusionPeaks(S.video).length, occTop: videoOcclusionPeaks(S.video).slice(0, 16).map(c => ({ gx: c.gx, gy: c.gy, frac: c.frac, prom: c.prom, spike: c.spike, score: c.score })), occAll: videoOcclusionPeaks(S.video).map(c => ({ gx: c.gx, gy: c.gy, frac: c.frac })), occFracs: Array.from(new Set(videoOcclusionPeaks(S.video).map(c => c.frac))).slice(0, 24), patches: S.video.patches.length, answerVisible: !$('#videoAnswer').classList.contains('hidden'), answerTitle: $('#videoAnswerTitle').textContent, answerRows: Array.from(document.querySelectorAll('#videoAnswerList .va-row')).map(r => ({ kind: r.dataset.kind, label: r.querySelector('b').textContent, desc: r.querySelector('small').textContent })), ruleText: $('#videoStageRule').textContent, pickRuleText: $('#videoRule').textContent, diffChipsVisible: !$('#videoStageDiff').classList.contains('hidden'), pips: $('#videoPips').querySelectorAll('.pip').length, foundPips: $('#videoPips').querySelectorAll('.pip.found').length } : null,
+    measurements: () => {
+      const v = S.video;
+      if (!v || !v.complete) return null;
+      const trim = a => Array.from(a, x => +x.toFixed(4));
+      return {motion:trim(v.motion), occ:v.occ.filter(c => c.transient), detail:trim(v.detail), tones:trim(v.tones)};
+    },
+    videoInfo: () => S.video ? { mode:S.video.mode, phase: S.video.phase, W: S.video.W, H: S.video.H, spots: S.video.spots.map(sp => ({ x: sp.x, y: sp.y, r: sp.r, kind: sp.kind, at: sp.at == null ? null : sp.at, effect: sp.effect || null, s: sp.s == null ? null : sp.s, occ: !!sp.occ, found: !!sp.found, start: sp.start || 0 })), q: S.video.q, muted: S.video.el.muted, paused: S.video.el.paused, volume: S.video.el.volume, soundBlocked: !!S.video.soundBlocked, diffKey: S.video.diffKey, seed: S.video.seed, src: S.video.src, sampleId: S.video.sampleId, videoDur: S.video.videoDur, motion: !!S.video.motion, occPeaks: videoOcclusionPeaks(S.video).length, occTop: videoOcclusionPeaks(S.video).slice(0, 16).map(c => ({ gx: c.gx, gy: c.gy, frac: c.frac, prom: c.prom, spike: c.spike, score: c.score })), occAll: videoOcclusionPeaks(S.video).map(c => ({ gx: c.gx, gy: c.gy, frac: c.frac })), occFracs: Array.from(new Set(videoOcclusionPeaks(S.video).map(c => c.frac))).slice(0, 24), patches: S.video.patches.length, answerVisible: !$('#videoAnswer').classList.contains('hidden'), answerTitle: $('#videoAnswerTitle').textContent, answerRows: Array.from(document.querySelectorAll('#videoAnswerList .va-row')).map(r => ({ kind: r.dataset.kind, label: r.querySelector('b').textContent, desc: r.querySelector('small').textContent })), ruleText: $('#videoStageRule').textContent, pickRuleText: $('#videoRule').textContent, diffChipsVisible: !$('#videoStageDiff').classList.contains('hidden'), pips: $('#videoPips').querySelectorAll('.pip').length, foundPips: $('#videoPips').querySelectorAll('.pip.found').length } : null,
     audioInfo: () => window.Audio2.state(),
     audioConfig: () => window.Audio2.config(),
     videoSamples: () => VIDEO_SAMPLES.map(v => ({ id: v.id, src: v.src, thumb: v.thumb, key: v.key })),
     videoPlan: (diffKey, seed) => videoPlanKinds(diffKey, seed),
-    videoSeekQ: (q) => { const V = S.video; if (V) V.t0 = performance.now() - Math.max(0, Math.min(1, q)) * V.dur * 1000; },
+    videoSeekQ: q => { const V = S.video; if (V) V.el.currentTime = window.AhaRender.clamp01(q)*V.dur; },
     videoAlphas: () => {
       const V = S.video; if (!V) return null;
-      const q = V.phase === 'playing' ? Math.min(1, Math.max(0, (performance.now() - V.t0) / (V.dur * 1000))) : V.q;
-      return V.patches.map(p => {
-        let a;
-        if (p.kind === 'sudden') a = (q >= p.at) ? 1 : 0;
-        else { const local = p.start >= 1 ? 1 : Math.max(0, Math.min(1, (q - p.start) / (1 - p.start))); a = window.AhaRender.ease(local); }
-        return { kind: p.kind, at: p.at, alpha: +a.toFixed(4) };
-      });
+      return V.patches.map(p => ({kind: p.kind, at: p.at,
+        alpha: +window.AhaRender.videoAlpha(p, V.el.currentTime/V.dur).toFixed(4)}));
     },
     battleInfo: () => S.battle ? { phase: S.battle.phase, turn: S.battle.turn, p1: S.battle.p1, p2: S.battle.p2, spots: S.battle.spots.map(s => ({ x: s.x, y: s.y, r: s.r })) } : null,
     isPro: () => !!window.Settings.get().pro,

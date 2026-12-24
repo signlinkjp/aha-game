@@ -1,7 +1,13 @@
 /* Canvas gradual-change engine (no AI / no server): local pixel transforms + crossfade */
 (function () {
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function ease(t) { t = clamp01(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  // Short smooth ramps with a long constant-speed middle. Peak speed is 1.14x.
+  function ease(t) {
+    t = clamp01(t);
+    const ramp = 0.12, x = Math.min(t, 1 - t);
+    const y = (x < ramp ? x * x / (2 * ramp) : x - ramp / 2) / (1 - ramp);
+    return t < 0.5 ? y : 1 - y;
+  }
 
   function hsl2rgb(h, s, l) {
     h = ((h % 1) + 1) % 1;
@@ -69,6 +75,15 @@
     const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
   }
 
+  // A broad falloff with a slightly asymmetric contour. No hard circular edge.
+  function feather(dx, dy, side) {
+    const r2 = dx * dx + dy * dy;
+    if (r2 >= 1) return 0;
+    const u = clamp01((1 - r2 * (1.12 + 0.21 * side * dx + 0.28 * dy * dy)) / 0.93);
+    return u * u * (3 - 2 * u);
+  }
+  function light(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b; }
+
   /* Build one masked "after" patch for a spot */
   function buildPatch(full, W, H, spot) {
     const data = full.data;
@@ -96,57 +111,61 @@
       const R = t === 'vanish' ? Math.max(4, Math.round(rr * (0.42 + 0.25 * s) * c)) : Math.max(2, Math.round(rr * (0.10 + 0.08 * s) * c));
       blurred = blurRegion(data, W, H, bEx0, bEy0, bEw, bEh, R);
     }
-    let meanL = 0, cnt = 0;
-    if (t === 'bright') {
-      for (let gy = y0; gy < y1; gy += 2) for (let gx = x0; gx < x1; gx += 2) {
-        const i = (gy * W + gx) * 4;
-        meanL += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255; cnt++;
-      }
-      meanL = cnt ? meanL / cnt : 0.5;
+    // Estimate the material in the centre. Pixels of a very different tone
+    // receive less of the change, so that surrounding objects keep their edges.
+    let sum = 0, cnt = 0;
+    for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) {
+      if ((x-cx)**2 + (y-cy)**2 > (rr * 0.38)**2) continue;
+      const i = (y * W + x) * 4;
+      sum += light(data[i], data[i+1], data[i+2]); cnt++;
     }
-    const hueDeg = (95 + 120 * s) * dir * c;
+    const mean = cnt ? sum / cnt : 128;
+    const power = Math.min(1.1, (0.16 + 0.84 * s) * c);
+    const hueDeg = (10 + 26 * power) * dir;
     const tmp = [0, 0, 0];
-    const growK = 1 + (0.24 + 0.20 * s) * c;
-    const ang = (0.42 + 0.30 * s) * c * (dir >= 0 ? 1 : -1);
-    const ca = Math.cos(ang), sa = Math.sin(ang);
-    const brightF = meanL > 0.5 ? Math.max(0.35, 1 - 0.28 * (0.55 + 0.45 * s) * c) : 1 + 0.55 * (0.6 + 0.4 * s) * c;
+    const exposure = (mean > 142 ? -1 : 1) * (10 + 29 * power);
 
     for (let py = 0; py < bh; py++) {
       const gy = y0 + py;
       for (let px = 0; px < bw; px++) {
         const gx = x0 + px;
         const di = (py * bw + px) * 4;
-        // radial mask
-        const dist = Math.hypot(gx + 0.5 - cx, gy + 0.5 - cy);
-        let a;
-        if (dist <= rr * 0.66) a = 1;
-        else if (dist >= rr) a = 0;
-        else { const u = (rr - dist) / (rr * 0.34); a = u * u * (3 - 2 * u); }
-        if (a <= 0) { out[di + 3] = 0; continue; }
-
+        const dx = gx + 0.5 - cx, dy = gy + 0.5 - cy;
+        let a = feather(dx / rr, dy / rr, dir);
+        if (!a) continue;
+        const si = (gy * W + gx) * 4;
+        const R = data[si], G = data[si + 1], B = data[si + 2];
+        const L = light(R, G, B);
+        const affinity = 1 / (1 + ((L - mean) / 77)**2);
         let r, g, b;
-        if (t === 'hue') {
-          const si = (gy * W + gx) * 4;
-          const hsl = AhaAnalyze.rgb2hsl(data[si], data[si + 1], data[si + 2]);
-          if (hsl[1] < 0.06) { // grayish → brightness instead
-            const f = brightF;
-            r = data[si] * f; g = data[si + 1] * f; b = data[si + 2] * f;
-          } else {
-            const cc = hsl2rgb(hsl[0] + hueDeg / 360, Math.min(1, hsl[1] * (1.35 * c) + 0.08 * c), Math.max(0.05, Math.min(0.95, hsl[2] + (hsl[2] < 0.5 ? 0.05 : -0.03) * c)));
-            r = cc[0]; g = cc[1]; b = cc[2];
+        if (t === 'hue' || t === 'bright') {
+          a *= 0.54 + 0.46 * affinity;
+          const shift = exposure * (0.74 + 0.26 * (1 - Math.abs(L - 128) / 128));
+          r = R; g = G; b = B;
+          let delta = shift;
+          if (t === 'hue') {
+            const hsl = AhaAnalyze.rgb2hsl(R, G, B);
+            const rgb = hsl2rgb(hsl[0] + hueDeg / 360, hsl[1], hsl[2]);
+            const offset = L - light(...rgb);
+            const change = rgb.map((v,i) => v + offset - data[si+i]);
+            // Bound hue shifts and smoothly substitute exposure on neutral pixels.
+            const chroma = Math.max(...change.map(Math.abs));
+            const scale = Math.min(1, (18 + 34 * power) / (chroma || 1));
+            delta *= 1 - 0.76 * clamp01(chroma / 45);
+            r += scale * change[0]; g += scale * change[1]; b += scale * change[2];
           }
-        } else if (t === 'bright') {
-          const si = (gy * W + gx) * 4;
-          r = data[si] * brightF; g = data[si + 1] * brightF; b = data[si + 2] * brightF;
-        } else if (t === 'grow') {
-          bilinear(data, W, H, cx + (gx + 0.5 - cx) / growK - 0.5, cy + (gy + 0.5 - cy) / growK - 0.5, tmp);
-          r = tmp[0]; g = tmp[1]; b = tmp[2];
-        } else if (t === 'rotate') {
-          const dx = gx + 0.5 - cx, dy = gy + 0.5 - cy;
+          r += delta; g += delta; b += delta;
+        } else if (t === 'grow' || t === 'rotate') {
+          // Taper the displacement itself to zero at the boundary.
+          const k = t === 'grow' ? 1 / (1 + a * power * 0.19) : 1;
+          const ang = t === 'rotate' ? a * dir * power * 0.21 : 0;
+          const ca = Math.cos(ang) * k, sa = Math.sin(ang) * k;
           bilinear(data, W, H, cx + dx * ca + dy * sa - 0.5, cy - dx * sa + dy * ca - 0.5, tmp);
           r = tmp[0]; g = tmp[1]; b = tmp[2];
+          a = 1;
         } else if (t === 'vanish' || t === 'blur') {
           const bi = ((gy - bEy0) * bEw + (gx - bEx0)) * 3;
+          a *= (t === 'vanish' ? 0.98 : 0.84) * (0.45 + 0.55 * power);
           r = blurred[bi]; g = blurred[bi + 1]; b = blurred[bi + 2];
         } else {
           const si = (gy * W + gx) * 4; r = data[si]; g = data[si + 1]; b = data[si + 2];
@@ -161,55 +180,47 @@
     return { canvas: patch, x: x0, y: y0, cx, cy, rr, start: spot.start || 0 };
   }
 
-  /* Masked snapshot patch for video Aha spots (the same radial mask as the photo
-     engine: solid up to 0.66 r, feathered out to 1.0 r).
-     opts (optional — every video change type goes through here):
-       gain:  brightness multiplier (e.g. 0.7 = darker, 1.3 = brighter)
-       tint:  [r, g, b, alpha] colour wash mixed into the frozen frame
-       blurK: blur radius as a fraction of r (e.g. 0.5 → soft / vanished) */
-  function buildSnapshotPatch(snapCanvas, spot, opts) {
-    const o = opts || {};
-    const gain = o.gain == null ? 1 : o.gain;
-    const tint = o.tint || null;
-    const W = snapCanvas.width, H = snapCanvas.height;
-    const cx = spot.x * W, cy = spot.y * H, rr = Math.max(6, spot.r * W);
-    const pad = Math.ceil(rr * 1.05);
-    const x0 = Math.max(0, Math.floor(cx - pad)), y0 = Math.max(0, Math.floor(cy - pad));
-    const x1 = Math.min(W, Math.ceil(cx + pad)), y1 = Math.min(H, Math.ceil(cy + pad));
-    const bw = x1 - x0, bh = y1 - y0;
-    const patch = makeCanvas(bw, bh);
-    const pctx = patch.getContext('2d');
-    pctx.drawImage(snapCanvas, x0, y0, bw, bh, 0, 0, bw, bh);
-    const img = pctx.getImageData(0, 0, bw, bh);
-    const d = img.data;
-    let blurred = null;
-    if (o.blurK) {
-      const full = snapCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H);
-      const R = Math.max(2, Math.round(rr * o.blurK));
-      blurred = blurRegion(full.data, W, H, x0, y0, bw, bh, R);
+  // Cache only the falloff and exposure settings, NEVER old video pixels.
+  // Work on the decoded frame's small bounding box, with no per-pixel allocations.
+  function livePatch(W, H, sp, mean) {
+    const rr = Math.max(4, sp.r * W), cx = sp.x * W, cy = sp.y * H;
+    const x = Math.max(0, Math.floor(cx - rr)), y = Math.max(0, Math.floor(cy - rr));
+    const w = Math.min(W, Math.ceil(cx + rr)) - x, h = Math.min(H, Math.ceil(cy + rr)) - y;
+    const mask = new Float32Array(w * h);
+    const side = sp.effect === 'tintCool' || sp.effect === 'dark' ? -1 : 1;
+    for (let j=0; j<h; j++) for (let i=0; i<w; i++) {
+      mask[j*w+i] = feather((x+i+0.5-cx)/rr, (y+j+0.5-cy)/rr, side);
     }
-    for (let py = 0; py < bh; py++) {
-      for (let px = 0; px < bw; px++) {
-        const dist = Math.hypot(x0 + px + 0.5 - cx, y0 + py + 0.5 - cy);
-        let a;
-        if (dist <= rr * 0.66) a = 1;
-        else if (dist >= rr) a = 0;
-        else { const u = (rr - dist) / (rr * 0.34); a = u * u * (3 - 2 * u); }
-        const i = (py * bw + px) * 4;
-        d[i + 3] = Math.round(a * d[i + 3]);
-        if (a > 0) {
-          let r = d[i], g = d[i + 1], b = d[i + 2];
-          if (blurred) { const bi = (py * bw + px) * 3; r = blurred[bi]; g = blurred[bi + 1]; b = blurred[bi + 2]; }
-          if (gain !== 1) { r *= gain; g *= gain; b *= gain; }
-          if (tint) { r = r * (1 - tint[3]) + tint[0] * tint[3]; g = g * (1 - tint[3]) + tint[1] * tint[3]; b = b * (1 - tint[3]) + tint[2] * tint[3]; }
-          d[i] = Math.max(0, Math.min(255, Math.round(r)));
-          d[i + 1] = Math.max(0, Math.min(255, Math.round(g)));
-          d[i + 2] = Math.max(0, Math.min(255, Math.round(b)));
-        }
+    // Fix direction once per spot, never switch polarity during playback.
+    const sign = mean < 80 ? 1 : mean > 175 ? -1 : side;
+    const warm = sp.effect === 'tint' ? 1 : sp.effect === 'tintCool' ? -1 : 0;
+    const amount = (9 + 28 * (sp.s == null ? 0.75 : sp.s)) * (sp.kind === 'sudden' ? 0.86 : 1);
+    return { x, y, w, h, mask, sign, warm, amount, kind: sp.kind,
+      start: sp.start || 0, at: sp.at == null ? 0.5 : sp.at };
+  }
+  function videoAlpha(p, q) {
+    if (p.kind !== 'sudden') return ease((q - p.start) / Math.max(0.001, 1 - p.start));
+    // A brief, continuous change around a crossing instead of a one-frame flash.
+    const u = clamp01((q - p.at) / 0.16 + 0.5);
+    return u * u * (3 - 2 * u);
+  }
+  function drawLive(ctx, patches, q) {
+    for (const p of patches) {
+      const a = videoAlpha(p, q);
+      if (a <= 0 || p.w <= 0 || p.h <= 0) continue;
+      const img = ctx.getImageData(p.x, p.y, p.w, p.h), d = img.data;
+      const shift = p.sign * (p.warm ? 0.68 : 1);
+      for (let n=0, i=0; i<d.length; n++, i+=4) {
+        if (!p.mask[n]) continue;
+        const l = light(d[i], d[i+1], d[i+2]) / 255;
+        // Soft highlight/shadow roll-off, retaining the live texture and motion.
+        const k = a * p.amount * p.mask[n] * (0.60 + 1.6 * l * (1 - l));
+        d[i] += k * (shift + 0.72 * p.warm);
+        d[i+1] += k * shift;
+        d[i+2] += k * (shift - 0.82 * p.warm);
       }
+      ctx.putImageData(img, p.x, p.y);
     }
-    pctx.putImageData(img, 0, 0);
-    return { canvas: patch, x: x0, y: y0, cx, cy, rr, start: spot.start || 0 };
   }
 
   function Stage(canvas) {
@@ -238,5 +249,5 @@
     ctx.globalAlpha = 1;
   };
 
-  window.AhaRender = { Stage, buildPatch, buildSnapshotPatch, makeCanvas, ease, clamp01 };
+  window.AhaRender = { Stage, buildPatch, livePatch, drawLive, videoAlpha, makeCanvas, ease, clamp01 };
 })();

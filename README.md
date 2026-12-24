@@ -1,7 +1,7 @@
 # あは（AHA - Aha Experience Maker）— iOS app / TestFlight
 
 `work/aha-mvp/` の Web MVP を **Capacitor 7.6.11（Swift Package Manager）** でラップした iOS プロジェクトです。
-App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Experience Maker**）、Bundle ID は **`jp.tmaks.aha`**、Version **1.0** / Build **104**。
+App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Experience Maker**）、Bundle ID は **`jp.tmaks.aha`**、Version **1.0** / Build **105**。
 
 > **Safari 作業の手順は [`SETUP_SAFARI.md`](./SETUP_SAFARI.md) を見てください。**（GitHub 新規 Private リポ `aha-game` → ASC 新規アプリ → プロファイル → Secrets → ワークフロー貼付 → Actions 手動実行）
 
@@ -11,10 +11,10 @@ App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Exper
 work/aha-ios/
   package.json / package-lock.json  … Capacitor 7.6.11・yaml（テスト用）
   capacitor.config.json             … appId jp.tmaks.aha / appName あは / webDir www
-  www/                              … aha-mvp の Web 一式（56ファイル・オフライン完結）
+  www/                              … aha-mvp の Web 一式（57ファイル・オフライン完結）
   assets/icon-1024.png              … AppIcon の原本（1024×1024 RGB・透過なし）
   ios/
-    App/App.xcodeproj/project.pbxproj … MARKETING_VERSION 1.0 / CURRENT_PROJECT_VERSION 104
+    App/App.xcodeproj/project.pbxproj … MARKETING_VERSION 1.0 / CURRENT_PROJECT_VERSION 105
     App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme
     App/App/AppDelegate.swift
     App/App/Info.plist              … カメラ/写真(選択・保存)/マイクの日英用途文言、暗号化=false
@@ -93,6 +93,15 @@ Capacitor 7 は CLI の `--packagemanager SPM` で Swift Package Manager 構成�
 - **PRO動画作問画面に固定カメラ撮影の案内**（20言語・3行・`white-space: pre-line`）。375/390・特大文字・横向き844×390で切れ・重なり・横溢れ0
 - 20言語×306キー、E2E は 442 PASS / 0 FAIL / console 0 / pageerror 0、`npm test` は 25/25 PASS
 - 確認スクショ：`downloads/aha-v104-preview/`
+
+## v1.0.5 の Web 更新（www/ 同期済み・Build 105）
+
+- **動画アハを「問題を解く」と「出題用に作る」に分離**：初期選択は「問題を解く」。スタート前・再生中とも正解の枠は表示せず位置も動かない。全カ所見つけるか「答えを見る」で答えと種類を表示。再生終了後も回答可。`変わる前`／`変わった後` を同じ時点のフレームで比較、`もう一度`（同じ問題）／`場所を変えてもう一問`／`動画をえらぶ` を追加
+- **変化の見え方を自然に**：写真の自動生成は `hue`／`bright` の明暗・色味の小さな変化に限定（手動作問の6種は維持）、`render.js` は硬い円形マスクをやめ非対称フェザー＋輝度アフィニティで輪郭を目立たせない。ease は短いランプ＋長い定速区間。動画は `livePatch`／`drawLive` でフレームの動きを保ったまま色温度・露出を変え、`sudden` は瞬間切替ではなく短い連続フェード（0.16 区間）
+- **動画の事前計測を同梱**：`js/video-maps.js`（同梱3本の motion/occ/detail/tones、12×7）を読み込み、端末からの動画のみ実測（解析は5.5秒上限・部分結果でも作問）。同梱動画の☆お気に入りはサムネを静的画像に修正、端末動画は☆非表示
+- **PRO/動画まわりのUI整理**：`#videoModes` セグメント、進捗バー `#videoProgress`、`#btnVideoChoose`／`#btnVideoNew`／`#videoCompare` を追加（20言語へ `video.solve`／`video.make`／`video.solveHint` の3キー追加）。急に変化の説明文を「短い間にすっと変わる」へ
+- 20言語×309キー、E2E は 442 PASS / 0 FAIL / console 0 / pageerror 0、`live.cjs` 9問 PASS、`solve.cjs` PASS、`npm test` は 25/25 PASS
+- 変更内容と検証範囲：`work/aha-mvp/QA-v1.0.5.md`（同梱はしていない）
 
 ## 注意
 

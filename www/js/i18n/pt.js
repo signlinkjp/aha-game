@@ -214,6 +214,9 @@
       'export.cap1': 'Vai mudando devagar… consegue notar?',
       'export.cap2': '#AHA #ExperiênciaAha #treinomental',
 
+      'video.solve': 'Resolver',
+      'video.make': 'Criar um desafio',
+      'video.solveHint': 'Os locais estão ocultos. Toque em cada mudança que encontrar!',
       'video.title': 'Aha em vídeo',
       'video.note': 'Os vídeos são processados no seu aparelho (sem envio).',
       'video.demo': 'Testar o vídeo de demonstração',
@@ -231,7 +234,7 @@
       'video.kindGradual': 'Mudança gradual',
       'video.kindSudden': 'Mudança repentina',
       'video.kindGradualDesc': 'Muda aos poucos',
-      'video.kindSuddenDesc': 'Muda no instante em que algo passa à frente',
+      'video.kindSuddenDesc': 'Muda em pouco tempo',
       'video.answerTitle': 'Respostas (onde mudou)',
       'video.sampleSub': 'Vídeo de exemplo',
       'video.camTip': '📹 Melhor colocar a câmera e gravar um plano fixo\n※ Filmar movendo a câmera dificulta criar o enigma e ele é descoberto na hora',
