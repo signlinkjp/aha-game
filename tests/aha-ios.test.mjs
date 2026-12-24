@@ -345,8 +345,19 @@ test('Splash images exist as 2732×2732 RGB PNGs', () => {
 
 // ----------------------------------------------------------------- workflow
 
-test('docs/ios-testflight.yml and .github/workflows/ios-testflight.yml are identical', () => {
-  assert.equal(sha256(read('docs/ios-testflight.yml')), sha256(read('.github/workflows/ios-testflight.yml')));
+test('docs/ios-testflight.yml and the .github/workflows copy are identical', () => {
+  // Prefer the active workflow; fall back to the legacy name only when it is a regular file
+  // (a directory left behind at that path must never cause EISDIR).
+  const candidates = ['.github/workflows/aha-testflight.yml', '.github/workflows/ios-testflight.yml'];
+  const repoWorkflow = candidates.find((rel) => {
+    try {
+      return fs.statSync(path.join(ROOT, rel)).isFile();
+    } catch {
+      return false;
+    }
+  });
+  assert.ok(repoWorkflow, `no workflow file found in: ${candidates.join(', ')}`);
+  assert.equal(sha256(read('docs/ios-testflight.yml')), sha256(read(repoWorkflow)));
   assert.equal(WORKFLOW.includes('\t'), false, 'YAML must not contain tab indentation');
 });
 
