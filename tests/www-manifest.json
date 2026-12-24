@@ -60,6 +60,11 @@
       "sha256": "35811cebc27669ed590696632c71272e66b284656904b0118e4a25e3d0d42b0c"
     },
     {
+      "path": "assets/samples/demo-video.webm",
+      "bytes": 172969,
+      "sha256": "20de52933fc967e9211445261e08736c79384296b3b8a9d3dbc6f363182b17ae"
+    },
+    {
       "path": "assets/samples/harbor.jpg",
       "bytes": 152574,
       "sha256": "28f8e25037fc62a856733b20d3f90401744caafef39a9cae16e02a5cfa5bacff"
