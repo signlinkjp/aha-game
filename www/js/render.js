@@ -161,10 +161,12 @@
     return { canvas: patch, x: x0, y: y0, cx, cy, rr, start: spot.start || 0 };
   }
 
-  /* Masked snapshot patch for video Aha spots.
-     opts (optional, used by sudden changes):
-       gain: brightness multiplier (e.g. 0.55 = darker, 1.45 = brighter)
-       tint: [r, g, b, alpha] colour wash mixed into the frozen frame */
+  /* Masked snapshot patch for video Aha spots (the same radial mask as the photo
+     engine: solid up to 0.66 r, feathered out to 1.0 r).
+     opts (optional — every video change type goes through here):
+       gain:  brightness multiplier (e.g. 0.7 = darker, 1.3 = brighter)
+       tint:  [r, g, b, alpha] colour wash mixed into the frozen frame
+       blurK: blur radius as a fraction of r (e.g. 0.5 → soft / vanished) */
   function buildSnapshotPatch(snapCanvas, spot, opts) {
     const o = opts || {};
     const gain = o.gain == null ? 1 : o.gain;
@@ -180,17 +182,24 @@
     pctx.drawImage(snapCanvas, x0, y0, bw, bh, 0, 0, bw, bh);
     const img = pctx.getImageData(0, 0, bw, bh);
     const d = img.data;
+    let blurred = null;
+    if (o.blurK) {
+      const full = snapCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H);
+      const R = Math.max(2, Math.round(rr * o.blurK));
+      blurred = blurRegion(full.data, W, H, x0, y0, bw, bh, R);
+    }
     for (let py = 0; py < bh; py++) {
       for (let px = 0; px < bw; px++) {
         const dist = Math.hypot(x0 + px + 0.5 - cx, y0 + py + 0.5 - cy);
         let a;
-        if (dist <= rr * 0.78) a = 1;
+        if (dist <= rr * 0.66) a = 1;
         else if (dist >= rr) a = 0;
-        else { const u = (rr - dist) / (rr * 0.22); a = u * u * (3 - 2 * u); }
+        else { const u = (rr - dist) / (rr * 0.34); a = u * u * (3 - 2 * u); }
         const i = (py * bw + px) * 4;
         d[i + 3] = Math.round(a * d[i + 3]);
-        if (a > 0 && (gain !== 1 || tint)) {
+        if (a > 0) {
           let r = d[i], g = d[i + 1], b = d[i + 2];
+          if (blurred) { const bi = (py * bw + px) * 3; r = blurred[bi]; g = blurred[bi + 1]; b = blurred[bi + 2]; }
           if (gain !== 1) { r *= gain; g *= gain; b *= gain; }
           if (tint) { r = r * (1 - tint[3]) + tint[0] * tint[3]; g = g * (1 - tint[3]) + tint[1] * tint[3]; b = b * (1 - tint[3]) + tint[2] * tint[3]; }
           d[i] = Math.max(0, Math.min(255, Math.round(r)));

@@ -12,26 +12,32 @@
     { id: 'street', img: 'assets/samples/street.webp', key: 'scene.street' },
     { id: 'harbor', img: 'assets/samples/harbor.webp', key: 'scene.harbor' }
   ];
-  /* Real moving sample videos for the PRO Video Aha (H.264/AAC, 8 s each, 960x540) */
+  /* Real moving sample videos for the PRO Video Aha (H.264/AAC, 960x540)
+     v1.0.4: harbor slot = real terrace-cafe stock clip (fixed camera), street slot = real night-street stock clip (fixed camera).
+     video-beach.mp4 stays. Credits & licenses: assets/videos/CREDITS.md */
   const VIDEO_SAMPLES = [
     { id: 'beach', src: 'assets/videos/video-beach.mp4', thumb: 'assets/videos/video-beach.jpg', key: 'scene.beach' },
-    { id: 'harbor', src: 'assets/videos/video-harbor.mp4', thumb: 'assets/videos/video-harbor.jpg', key: 'scene.harbor' },
-    { id: 'street', src: 'assets/videos/video-street.mp4', thumb: 'assets/videos/video-street.jpg', key: 'scene.street' }
+    { id: 'harbor', src: 'assets/videos/video-harbor.mp4', thumb: 'assets/videos/video-harbor.jpg', key: 'video.sampleCafe' },
+    { id: 'street', src: 'assets/videos/video-street.mp4', thumb: 'assets/videos/video-street.jpg', key: 'video.sampleStreet' }
   ];
   /* ---------- Difficulty profiles (extensible data table) ----------
      v1.0.3: the answer count is FIXED per difficulty (photo and video alike):
        easy = 1 spot, normal = 2 spots, hard = 3 spots.
+     v1.0.4: the change parameters are back to the FIRST natural/realistic design
+     (the pre-DIFFICULTY_PROFILES values: easy r .105 / s .95, normal r .080 / s .75,
+     hard r .058 / s .50) and the contrast multiplier is neutral (1.00) — no exaggerated
+     hue shift, no oversized radius, no extreme colour pop.
      `minSpots` / `maxSpots` are the authoritative spot count (minSpots === maxSpots for the
      three live modes); minCount / maxCount are kept as identical aliases for older callers.
      Future very_hard / expert / master stay defined (enabled:false) with their own ranges, so a
      later update only flips `enabled` on. */
   const DIFFICULTY_PROFILES = {
-    easy:      { order: 1, enabled: true,  labelKey: 'diff.easy',   minSpots: 1, maxSpots: 1, minCount: 1, maxCount: 1, r: 0.128, strength: 1.00, contrast: 1.25 },
-    normal:    { order: 2, enabled: true,  labelKey: 'diff.normal', minSpots: 2, maxSpots: 2, minCount: 2, maxCount: 2, r: 0.100, strength: 0.82, contrast: 1.05 },
-    hard:      { order: 3, enabled: true,  labelKey: 'diff.hard',   minSpots: 3, maxSpots: 3, minCount: 3, maxCount: 3, r: 0.076, strength: 0.60, contrast: 0.90 },
-    very_hard: { order: 4, enabled: false, labelKey: 'diff.veryHard', minSpots: 2, maxSpots: 4, minCount: 2, maxCount: 4, r: 0.060, strength: 0.48, contrast: 0.80 },
-    expert:    { order: 5, enabled: false, labelKey: 'diff.expert',   minSpots: 3, maxSpots: 4, minCount: 3, maxCount: 4, r: 0.046, strength: 0.36, contrast: 0.70 },
-    master:    { order: 6, enabled: false, labelKey: 'diff.master',   minSpots: 3, maxSpots: 5, minCount: 3, maxCount: 5, r: 0.034, strength: 0.26, contrast: 0.60 }
+    easy:      { order: 1, enabled: true,  labelKey: 'diff.easy',   minSpots: 1, maxSpots: 1, minCount: 1, maxCount: 1, r: 0.105, strength: 0.95, contrast: 1.00 },
+    normal:    { order: 2, enabled: true,  labelKey: 'diff.normal', minSpots: 2, maxSpots: 2, minCount: 2, maxCount: 2, r: 0.080, strength: 0.75, contrast: 1.00 },
+    hard:      { order: 3, enabled: true,  labelKey: 'diff.hard',   minSpots: 3, maxSpots: 3, minCount: 3, maxCount: 3, r: 0.058, strength: 0.50, contrast: 1.00 },
+    very_hard: { order: 4, enabled: false, labelKey: 'diff.veryHard', minSpots: 2, maxSpots: 4, minCount: 2, maxCount: 4, r: 0.050, strength: 0.44, contrast: 1.00 },
+    expert:    { order: 5, enabled: false, labelKey: 'diff.expert',   minSpots: 3, maxSpots: 4, minCount: 3, maxCount: 4, r: 0.042, strength: 0.38, contrast: 1.00 },
+    master:    { order: 6, enabled: false, labelKey: 'diff.master',   minSpots: 3, maxSpots: 5, minCount: 3, maxCount: 5, r: 0.034, strength: 0.32, contrast: 1.00 }
   };
   function difficultyOrder() {
     return Object.keys(DIFFICULTY_PROFILES)
@@ -1048,7 +1054,7 @@
     if (seed === P.seed) seed = (seed + 7919) % 1e9;
     let spots = null;
     for (let tries = 0; tries < 12; tries++) {
-      spots = window.AhaAnalyze.autoPick(P.baseCanvas, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed });
+      spots = window.AhaAnalyze.autoPick(P.baseCanvas, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed, avoid: P.spots });
       if (spotsSig(spots) !== oldSig) break;
       seed = (seed + 104729) % 1e9;
     }
@@ -1271,102 +1277,218 @@
     renderVideoDiffChips();
     const V = S.video;
     if (V && V.el && (V.phase === 'pick' || V.phase === 'ready')) {
+      rememberVideoPlan(V);
       V.diffKey = k;
       V.seed = Math.floor(Math.random() * 1e9);
-      planVideoSpots(V);
+      planVideoSpots(V, { avoidPrev: true });
       V.phase = V.spots.length ? 'ready' : 'pick';
       refreshVideoLabels();
     }
   }
-  function videoSpotRadius(d) { return Math.max(0.07, d.r); }   // 0.128 / 0.100 / 0.076 per difficulty
-  /* Choose `count` moving spots from the sampled motion map (grid of 12 x 7 cells) */
-  function pickVideoPositions(V, count, seed) {
-    const rng = window.AhaAnalyze.mulberry32(((seed >>> 0) || 1));
+  /* Remember the last roll's spots so the next re-roll (「自動でえらぶ」 / difficulty switch) lands elsewhere.
+     Only the most recent roll is kept: that guarantees a fresh place each time without starving the
+     occlusion-peak cells on repeated rolls. */
+  function rememberVideoPlan(V) {
+    if (V && V.spots && V.spots.length) {
+      V.seen = V.spots.map(sp => ({ x: sp.x, y: sp.y }));
+      V.prevEffects = V.spots.map(sp => sp.effect || 'freeze');
+    }
+  }
+  /* Same natural radius as the photo engine (easy .105 / normal .080 / hard .058). */
+  function videoSpotRadius(d) { return d.r; }
+  /* Video change types (both gradual and sudden use the same natural pool):
+       freeze    — the moving area stops (frozen frame)
+       tint      — warm colour wash    /  tintCool — cool colour wash
+       dark      — slightly darker     /  bright   — slightly brighter
+       vanish    — the area softens / blurs away */
+  const VIDEO_EFFECTS = ['freeze', 'tint', 'tintCool', 'dark', 'bright', 'vanish'];
+  function vPickWeighted(items, weights, rng) {
+    let total = 0; for (const w of weights) total += w;
+    let x = rng() * total;
+    for (let i = 0; i < items.length; i++) { x -= weights[i]; if (x <= 0) return items[i]; }
+    return items[items.length - 1];
+  }
+  function vPosFarFrom(pos, list, gap) {
+    if (!list || !list.length) return true;
+    for (const p of list) {
+      if (p && Math.hypot(pos.x - p.x, (pos.y - p.y) * 0.9) < (gap || 0.12)) return false;
+    }
+    return true;
+  }
+  /* Weighted random cell from the sampled motion map (moving cells preferred, centre bias),
+     interior cells only (so the spot circle + label stay inside the 16:9 canvas), steering
+     away from `avoid` positions when possible. */
+  function pickMotionCell(V, rng, avoid) {
     const cols = 12, rows = 7;
     const mot = V.motion;
-    const cells = [];
-    for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
+    const all = [];
+    for (let gy = 1; gy < rows - 1; gy++) for (let gx = 1; gx < cols - 1; gx++) {
       const m = mot ? mot[gy * cols + gx] : 0.5;
       const cx = (gx + 0.5) / cols, cy = (gy + 0.5) / rows;
       const center = 1 - Math.min(1, Math.hypot(cx - 0.5, (cy - 0.5) * 0.8) / 0.62);
-      const border = (gx === 0 || gx === cols - 1 || gy === 0 || gy === rows - 1) ? 0.18 : 0;
-      cells.push({ gx, gy, score: m * 0.72 + center * 0.22 - border + rng() * 0.12 });
+      all.push({ gx, gy, cx, cy, w: Math.pow(0.06 + m, 2.1) * (0.55 + 0.45 * Math.max(0, center)) });
     }
-    cells.sort((a, b) => b.score - a.score);
-    const picked = [];
-    for (const c of cells) {
-      if (picked.length >= count) break;
-      let ok = true;
-      for (const p of picked) if (Math.hypot(c.gx - p.gx, (c.gy - p.gy) * 1.25) < 3.2) { ok = false; break; }
-      if (ok) picked.push(c);
-    }
-    while (picked.length < count) picked.push({ gx: 2 + Math.floor(rng() * (cols - 4)), gy: 2 + Math.floor(rng() * (rows - 4)) });
-    return picked.map(c => ({
-      x: +Math.min(0.90, Math.max(0.10, (c.gx + 0.5) / cols + (rng() - 0.5) * 0.04)).toFixed(4),
-      y: +Math.min(0.88, Math.max(0.12, (c.gy + 0.5) / rows + (rng() - 0.5) * 0.05)).toFixed(4)
-    }));
+    const avoidList = avoid || [];
+    const ok = all.filter(c => vPosFarFrom({ x: c.cx, y: c.cy }, avoidList, 0.13));
+    const pool = ok.length ? ok : all;
+    return vPickWeighted(pool, pool.map(c => Math.max(0.0001, c.w)), rng);
+  }
+  /* Keep the spot (and its ring) inside the canvas: radius r is a fraction of width, the canvas is 16:9. */
+  function vCellPos(cell, rng, r) {
+    const rr = r == null ? 0.08 : r;
+    const yPad = Math.min(0.40, rr * 16 / 9 + 0.012);
+    const xPad = Math.min(0.40, rr + 0.012);
+    const x = cell.cx + (rng() - 0.5) * 0.03, y = cell.cy + (rng() - 0.5) * 0.04;
+    return {
+      x: +Math.min(1 - xPad, Math.max(xPad, x)).toFixed(4),
+      y: +Math.min(1 - yPad, Math.max(yPad, y)).toFixed(4)
+    };
+  }
+  /* Occlusion peaks: transient frame-difference spikes — a person / car / shadow crossing the region. */
+  function videoOcclusionPeaks(V) {
+    const occ = (V && V.occ) || [];
+    return occ.filter(c => c.transient && c.frac >= 0.10 && c.frac <= 0.90).sort((a, b) => b.score - a.score);
+  }
+  function vPeakInterior(c) { return c.gx >= 1 && c.gx <= 10 && c.gy >= 1 && c.gy <= 5; }
+  function pickVideoEffect(rng, prev) {
+    const pool = VIDEO_EFFECTS;
+    let e = pool[Math.floor(rng() * pool.length)];
+    if (e === prev && pool.length > 1) e = pool[(pool.indexOf(e) + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length];
+    return e;
   }
   /* Spot plan for the current difficulty:
        easy   : gradual x1
        normal : gradual x1 + sudden x1
-       hard   : gradual x1 + sudden x1 + (gradual or sudden, random) x1 */
-  function planVideoSpots(V) {
+       hard   : gradual x1 + sudden x1 + (gradual or sudden, random) x1
+     v1.0.4: every roll uses the random play seed and a WEIGHTED RANDOM pick on the motion map,
+     so spots & change types differ every play and avoid the last roll's places (avoidPrev).
+     A sudden spot takes the strongest occlusion peak in the frame (someone/something crossing)
+     and flips 0→1 at that peak's moment; if the clip has no crossing, the switch falls back to
+     42–60% of the run. Radius / strength / contrast are the same natural values as the photos. */
+  function planVideoSpots(V, opts) {
+    opts = opts || {};
     const d = resolveDifficulty(V.diffKey || S.videoDiff);
     const kinds = videoPlanKinds(d.key, V.seed);
-    const r = videoSpotRadius(d);
-    const pos = pickVideoPositions(V, kinds.length, V.seed);
-    const rng = window.AhaAnalyze.mulberry32(((V.seed >>> 0) ^ 0xabc983) >>> 0);
-    V.spots = pos.map((p, i) => {
-      const kind = kinds[i];
-      const sp = { x: p.x, y: p.y, r, kind, found: false, start: 0 };
-      if (kind === 'sudden') {
-        sp.at = +(0.42 + rng() * 0.18).toFixed(3);     // switch point: 42%–60% of the run
-        sp.effect = ['freeze', 'tint', 'dark', 'bright'][Math.floor(rng() * 4)];
-      } else if (kinds.filter(k => k === 'gradual').length > 1) {
-        sp.start = +(Math.min(0.2, i * 0.12)).toFixed(2);
+    const radius = videoSpotRadius(d);
+    const seen = opts.avoidPrev ? (V.seen || []) : [];
+    const prevEff = opts.avoidPrev ? (V.prevEffects || []) : [];
+    const occAll = videoOcclusionPeaks(V);
+    const cols = 12, rows = 7;
+
+    function attempt(rng) {
+      const spots = [];
+      const taken = [];
+      for (let i = 0; i < kinds.length; i++) {
+        const kind = kinds[i];
+        let cell, at = null, onOcc = false, effect;
+        if (kind === 'sudden') {
+          // interior cells first (ring + label stay inside the frame); fall back to any peak if needed
+          const blocked = taken.concat(seen);
+          const far = (c2) => vPosFarFrom({ x: (c2.gx + 0.5) / cols, y: (c2.gy + 0.5) / rows }, blocked, 0.14);
+          let cands = occAll.filter(c => vPeakInterior(c) && far(c));
+          if (!cands.length) cands = occAll.filter(c => far(c));
+          if (cands.length) {
+            const top = cands.slice(0, Math.min(5, cands.length));
+            const pick = vPickWeighted(top, top.map(c => Math.max(0.05, c.score)), rng);
+            cell = { gx: pick.gx, gy: pick.gy, cx: (pick.gx + 0.5) / cols, cy: (pick.gy + 0.5) / rows };
+            at = +Math.min(0.90, Math.max(0.10, pick.frac)).toFixed(3);
+            onOcc = true;
+          } else {
+            cell = pickMotionCell(V, rng, blocked);
+            at = +(0.42 + rng() * 0.18).toFixed(3);     // fallback: 42%–60% of the run
+          }
+          effect = pickVideoEffect(rng, prevEff[i]);
+        } else {
+          cell = pickMotionCell(V, rng, taken.concat(seen));
+          effect = pickVideoEffect(rng, prevEff[i]);
+        }
+        const pos = vCellPos(cell, rng, radius);
+        taken.push(pos);
+        const sp = { x: pos.x, y: pos.y, r: radius, kind, found: false, start: 0, effect, s: d.strength, c: d.contrast };
+        if (kind === 'sudden') { sp.at = at; sp.occ = onOcc; }
+        spots.push(sp);
       }
-      return sp;
-    });
+      const gCount = spots.filter(sp => sp.kind === 'gradual').length;
+      if (gCount > 1) { let gi = 0; for (const sp of spots) if (sp.kind === 'gradual') sp.start = +Math.min(0.2, gi++ * 0.12).toFixed(2); }
+      return spots;
+    }
+
+    let best = null, bestScore = -1;
+    for (let t = 0; t < 30; t++) {
+      const rng = window.AhaAnalyze.mulberry32(((V.seed >>> 0) ^ ((0xabc983 + t * 0x9e3779b1) >>> 0)) >>> 0);
+      const spots = attempt(rng);
+      const fresh = spots.every(p => vPosFarFrom(p, seen, 0.12));
+      const effDiff = prevEff.length === 0 || spots.map(p => p.effect).join(',') !== prevEff.join(',');
+      const sc = (fresh ? 2 : 0) + (effDiff ? 1 : 0);
+      if (sc > bestScore) { best = spots; bestScore = sc; }
+      if (sc === 3) break;
+    }
+    V.spots = best;
     V.planKinds = kinds;
   }
-  /* Sample 4 frames of the video (small canvas) and build a coarse motion map (12 x 7). */
+  /* Sample ~20 frames evenly across the clip and measure frame-to-frame change on a 12x7 grid.
+     Returns { motion: Float32Array (0..1 normalised), occ: [...] } where occ holds each cell's
+     strongest transient change spike (occlusion: a person / car / shadow crossing the region). */
   async function analyzeVideoMotion(el) {
     const cols = 12, rows = 7, gw = cols * 8, gh = rows * 8;
     const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh;
     const cx = cv.getContext('2d', { willReadFrequently: true });
     const dur = (isFinite(el.duration) && el.duration > 0.2) ? el.duration : 8;
-    const stamps = [0.02, 0.25, 0.5, 0.75].map(u => Math.min(Math.max(0, dur - 0.08), dur * u));
+    const N = 20;
     const frames = [];
-    for (const t of stamps) {
+    for (let k = 0; k < N; k++) {
+      const t = Math.min(Math.max(0, dur - 0.06), dur * k / (N - 1));
       await new Promise((res) => {
         let done = false;
         const fin = () => { if (!done) { done = true; res(); } };
         el.addEventListener('seeked', fin, { once: true });
-        setTimeout(fin, 700);
+        setTimeout(fin, 600);
         try { el.currentTime = t; } catch (e) { fin(); }
       });
       if (!el.videoWidth) continue;
       try { cx.drawImage(el, 0, 0, gw, gh); frames.push(cx.getImageData(0, 0, gw, gh).data); } catch (e) { }
     }
     try { el.currentTime = 0; } catch (e) { }
-    if (frames.length < 2) return null;
-    const diff = new Float32Array(gw * gh);
+    if (frames.length < 3) return null;
+    const steps = frames.length - 1;
+    const series = Array.from({ length: cols * rows }, () => new Float32Array(steps));
     for (let f = 1; f < frames.length; f++) {
       const a = frames[f - 1], b = frames[f];
-      for (let i = 0, p = 0; i < gw * gh; i++, p += 4) {
-        diff[i] += Math.abs(a[p] - b[p]) + Math.abs(a[p + 1] - b[p + 1]) + Math.abs(a[p + 2] - b[p + 2]);
+      for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
+        let sum = 0, n = 0;
+        for (let y = gy * 8; y < gy * 8 + 8; y++) for (let x = gx * 8; x < gx * 8 + 8; x++) {
+          const i = (y * gw + x) * 4;
+          sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+          n++;
+        }
+        series[gy * cols + gx][f - 1] = sum / (n * 3);
       }
     }
     const mot = new Float32Array(cols * rows);
     let max = 1e-6;
-    for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
-      let s = 0;
-      for (let y = gy * 8; y < gy * 8 + 8; y++) for (let x = gx * 8; x < gx * 8 + 8; x++) s += diff[y * gw + x];
-      mot[gy * cols + gx] = s / 64;
-      if (mot[gy * cols + gx] > max) max = mot[gy * cols + gx];
+    for (let c = 0; c < cols * rows; c++) {
+      let sum = 0; for (let k = 0; k < steps; k++) sum += series[c][k];
+      mot[c] = sum / steps;
+      if (mot[c] > max) max = mot[c];
     }
     for (let i = 0; i < mot.length; i++) mot[i] = mot[i] / max;
-    return mot;
+    const occ = [];
+    for (let c = 0; c < cols * rows; c++) {
+      const srt = Array.from(series[c]).sort((x, y) => x - y);
+      const med = srt[Math.floor(srt.length / 2)];
+      let pk = -1, pi = 0;
+      for (let k = 0; k < steps; k++) if (series[c][k] > pk) { pk = series[c][k]; pi = k; }
+      const prom = pk - med;
+      const spike = pk / (med + 1.5);
+      occ.push({
+        cell: c, gx: c % cols, gy: Math.floor(c / cols),
+        peak: +pk.toFixed(2), med: +med.toFixed(2), prom: +prom.toFixed(2), spike: +spike.toFixed(2),
+        frac: +((pi + 1) / steps).toFixed(3),
+        transient: prom >= 30 && spike >= 3.5 && prom * Math.min(12, spike) >= 150,
+        score: +(prom * Math.min(12, spike)).toFixed(2)
+      });
+    }
+    return { motion: mot, occ };
   }
   function refreshVideoLabels() {
     const V = S.video; if (!V) return;
@@ -1401,8 +1523,8 @@
     const seed = Math.floor(Math.random() * 1e9);
     const V = S.video = {
       el, canvas: $('#videoCanvas'), src, W: 640, H: 360, spots: [], phase: 'pick', snap: null, patches: [],
-      t0: 0, q: 0, dur: 10, reveal: false, soundBlocked: false, diffKey: S.videoDiff, seed, motion: null,
-      planKinds: [], sampleId: o.sampleId || null, title: o.title || t('video.title'), videoDur: 8, _busy: true
+      t0: 0, q: 0, dur: 10, reveal: false, soundBlocked: false, diffKey: S.videoDiff, seed, motion: null, occ: null,
+      seen: [], prevEffects: [], planKinds: [], sampleId: o.sampleId || null, title: o.title || t('video.title'), videoDur: 8, _busy: true
     };
     window.Audio2.release();
     el.classList.remove('hidden');
@@ -1420,14 +1542,18 @@
     V.W = Math.round(vw * k); V.H = Math.round(vh * k);
     V.videoDur = (isFinite(el.duration) && el.duration > 0.2) ? el.duration : 8;
     V.canvas.width = V.W; V.canvas.height = V.H;
-    V.motion = await analyzeVideoMotion(el);
-    planVideoSpots(V);
-    V.phase = V.spots.length ? 'ready' : 'pick';
-    V._busy = false;
+    // Show the stage BEFORE sampling: a <video> inside a display:none container can hand back
+    // blank/undecoded frames while seeking, which would corrupt the motion / occlusion maps.
     $('#videoPick').classList.add('hidden');
     $('#videoStage').classList.remove('hidden');
     $('#videoPickControls').classList.remove('hidden');
     $('#videoPlayControls').classList.add('hidden');
+    const analyzed = await analyzeVideoMotion(el);
+    V.motion = analyzed ? analyzed.motion : null;
+    V.occ = analyzed ? analyzed.occ : null;
+    planVideoSpots(V);
+    V.phase = V.spots.length ? 'ready' : 'pick';
+    V._busy = false;
     renderVideoDiffChips();
     refreshVideoLabels();
     stopVideoLoop();
@@ -1435,8 +1561,9 @@
   }
   function videoAutoSpot() {
     const V = S.video; if (!V || V._busy) return;
+    rememberVideoPlan(V);
     V.seed = Math.floor(Math.random() * 1e9);
-    planVideoSpots(V);
+    planVideoSpots(V, { avoidPrev: true });
     V.phase = 'ready';
     refreshVideoLabels();
   }
@@ -1457,8 +1584,14 @@
         const kinds = videoPlanKinds(V.diffKey, V.seed);
         const d = resolveDifficulty(V.diffKey);
         const kind = kinds[V.spots.length] || 'gradual';
-        const sp = { x: +x.toFixed(4), y: +y.toFixed(4), r: videoSpotRadius(d), kind, found: false, start: 0 };
-        if (kind === 'sudden') { sp.at = 0.5; sp.effect = 'freeze'; }
+        const rng = window.AhaAnalyze.mulberry32((Math.floor(Math.random() * 1e9)) >>> 0);
+        const sp = { x: +x.toFixed(4), y: +y.toFixed(4), r: videoSpotRadius(d), kind, found: false, start: 0, effect: pickVideoEffect(rng, null), s: d.strength, c: d.contrast };
+        if (kind === 'sudden') {
+          // nearest occlusion peak (someone crossing here) → switch at that moment, else 42–60%
+          const occ = videoOcclusionPeaks(V).filter(c => Math.hypot((c.gx + 0.5) / 12 - x, (c.gy + 0.5) / 7 - y) < 0.3);
+          if (occ.length) { sp.at = +Math.min(0.90, Math.max(0.10, occ[0].frac)).toFixed(3); sp.occ = true; }
+          else { sp.at = +(0.42 + rng() * 0.18).toFixed(3); sp.occ = false; }
+        }
         V.spots.push(sp);
       }
       V.phase = 'ready'; window.Audio2.se('tap'); refreshVideoLabels();
@@ -1485,13 +1618,19 @@
       }
     }
   }
+  /* Natural, photo-like change strength for the video patches (same for gradual & sudden;
+     gradual is a touch gentler). No extreme pops: scaled by the profile strength `sp.s`. */
   function videoPatchOpts(sp) {
-    if (sp.kind !== 'sudden') return null;
+    const s = sp.s == null ? 0.75 : sp.s;
+    const k = sp.kind === 'sudden' ? 1 : 0.8;
+    const cl = v => Math.max(0, Math.min(1, v));
     switch (sp.effect) {
-      case 'tint': return { tint: [255, 205, 90, 0.45] };
-      case 'dark': return { gain: 0.45 };
-      case 'bright': return { gain: 1.6 };
-      default: return null;   // freeze (frozen frame pops in)
+      case 'tint': return { tint: [255, 205, 120, +(cl(0.15 + 0.20 * s) * k).toFixed(3)] };
+      case 'tintCool': return { tint: [130, 190, 255, +(cl(0.14 + 0.18 * s) * k).toFixed(3)] };
+      case 'dark': return { gain: +(1 - cl(0.14 + 0.22 * s) * k).toFixed(3) };
+      case 'bright': return { gain: +(1 + cl(0.12 + 0.20 * s) * k).toFixed(3) };
+      case 'vanish': return { blurK: +(0.42 + 0.25 * s).toFixed(3) };
+      default: return null;   // freeze (the area stops / frozen frame)
     }
   }
   function buildVideoPatches(V, snap) {
@@ -1546,18 +1685,26 @@
     ctx.fillText(txt, x, y + 1);
   }
   function vKindTag(ctx, x, y, txt, col) {
-    const W = ctx.canvas.width;
+    const W = ctx.canvas.width, H = ctx.canvas.height;
     const fs = Math.max(13, Math.round(W * 0.027));
     ctx.font = '900 ' + fs + 'px system-ui,sans-serif';
     const tw = ctx.measureText(txt).width;
     const pw = tw + fs * 1.1, ph = fs * 1.55;
     let px = x - pw / 2; if (px < 4) px = 4; if (px + pw > W - 4) px = W - 4 - pw;
     let py = y - ph; if (py < 4) py = y + 8;
+    if (py + ph > H - 4) py = H - 4 - ph;
+    if (py < 4) py = 4;
     ctx.fillStyle = 'rgba(255,255,255,0.94)';
     vRoundRect(ctx, px, py, pw, ph, ph / 2); ctx.fill();
     ctx.strokeStyle = col; ctx.lineWidth = 2; vRoundRect(ctx, px, py, pw, ph, ph / 2); ctx.stroke();
     ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, px + pw / 2, py + ph / 2 + 1);
+  }
+  /* Put the kind label above the ring when it fits, otherwise under it (never clipped at the canvas edge). */
+  function vTagAnchor(ctx, cy, rr) {
+    const fs = Math.max(13, Math.round(ctx.canvas.width * 0.027)), ph = fs * 1.55;
+    const above = cy - rr - 10;
+    return (above - ph >= 4) ? above : (cy + rr + 10 + ph);
   }
   function videoLoop(now) {
     const V = S.video; if (!V || S.screen !== 'video') { videoRaf = 0; return; }
@@ -1592,7 +1739,7 @@
         ctx.beginPath(); ctx.arc(cx, cy, rr * 0.94, 0, Math.PI * 2);
         ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.setLineDash(sudden ? [7, 8] : [13, 10]); ctx.stroke(); ctx.setLineDash([]);
         if (showNumbers) vNumberBadge(ctx, cx + rr * 0.72, cy - rr * 0.72, rr * 0.3, col, String(i + 1));
-        vKindTag(ctx, cx, cy - rr - 10, (showNumbers ? (i + 1) + '. ' : '') + kindLabel, col);
+        vKindTag(ctx, cx, vTagAnchor(ctx, cy, rr), (showNumbers ? (i + 1) + '. ' : '') + kindLabel, col);
       } else if (V.phase === 'found' || V.phase === 'reveal') {
         const pulse = 1.06 + 0.06 * Math.sin(now / 160);
         ctx.beginPath(); ctx.arc(cx, cy, rr * pulse, 0, Math.PI * 2);
@@ -1600,7 +1747,7 @@
         ctx.beginPath(); ctx.arc(cx, cy, rr * pulse, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 3; ctx.stroke();
         if (showNumbers) vNumberBadge(ctx, cx + rr * 0.72, cy - rr * 0.72, rr * 0.3, col, String(i + 1));
-        vKindTag(ctx, cx, cy - rr * pulse - 10, (showNumbers ? (i + 1) + '. ' : '') + kindLabel, col);
+        vKindTag(ctx, cx, vTagAnchor(ctx, cy, rr * pulse), (showNumbers ? (i + 1) + '. ' : '') + kindLabel, col);
       }
     });
     videoRaf = requestAnimationFrame(videoLoop);
@@ -2139,7 +2286,7 @@
     editorDiff: () => { const ed = S.editor; if (!ed.base) return null; const c = document.getElementById('editCanvas'); if (!c.width) return null; const b = document.createElement('canvas'); b.width = c.width; b.height = c.height; b.getContext('2d').drawImage(ed.base, 0, 0); const ad = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const bd = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let n = 0; for (let i = 0; i < ad.length; i += 16) { if (Math.abs(ad[i] - bd[i]) + Math.abs(ad[i + 1] - bd[i + 1]) + Math.abs(ad[i + 2] - bd[i + 2]) > 12) n++; } return n; },
     createInfo: () => ({ purpose: S.editor.purpose, diff: S.editor.diff, mode: S.editor.mode, makePaneVisible: !$('#makePane').classList.contains('hidden'), purposePlayLabel: $('#btnPurposePlay b').textContent, purposePlayDesc: $('#btnPurposePlay small').textContent, purposeMakeLabel: $('#btnPurposeMake b').textContent, purposeMakeDesc: $('#btnPurposeMake small').textContent, rule: $('#createDiffRule').textContent, hint: $('#createHint').textContent, favVisible: !$('#btnFavCreate').classList.contains('hidden'), diffChips: Array.from(document.querySelectorAll('#createDiffChips .chip')).map(c => c.dataset.cdiff) }),
     shareCode: () => S.shareCode,
-    videoInfo: () => S.video ? { phase: S.video.phase, W: S.video.W, H: S.video.H, spots: S.video.spots.map(sp => ({ x: sp.x, y: sp.y, r: sp.r, kind: sp.kind, at: sp.at == null ? null : sp.at, effect: sp.effect || null, found: !!sp.found, start: sp.start || 0 })), q: S.video.q, muted: S.video.el.muted, paused: S.video.el.paused, volume: S.video.el.volume, soundBlocked: !!S.video.soundBlocked, diffKey: S.video.diffKey, seed: S.video.seed, src: S.video.src, sampleId: S.video.sampleId, videoDur: S.video.videoDur, motion: !!S.video.motion, patches: S.video.patches.length, answerVisible: !$('#videoAnswer').classList.contains('hidden'), answerTitle: $('#videoAnswerTitle').textContent, answerRows: Array.from(document.querySelectorAll('#videoAnswerList .va-row')).map(r => ({ kind: r.dataset.kind, label: r.querySelector('b').textContent, desc: r.querySelector('small').textContent })), ruleText: $('#videoStageRule').textContent, pickRuleText: $('#videoRule').textContent, diffChipsVisible: !$('#videoStageDiff').classList.contains('hidden'), pips: $('#videoPips').querySelectorAll('.pip').length, foundPips: $('#videoPips').querySelectorAll('.pip.found').length } : null,
+    videoInfo: () => S.video ? { phase: S.video.phase, W: S.video.W, H: S.video.H, spots: S.video.spots.map(sp => ({ x: sp.x, y: sp.y, r: sp.r, kind: sp.kind, at: sp.at == null ? null : sp.at, effect: sp.effect || null, s: sp.s == null ? null : sp.s, occ: !!sp.occ, found: !!sp.found, start: sp.start || 0 })), q: S.video.q, muted: S.video.el.muted, paused: S.video.el.paused, volume: S.video.el.volume, soundBlocked: !!S.video.soundBlocked, diffKey: S.video.diffKey, seed: S.video.seed, src: S.video.src, sampleId: S.video.sampleId, videoDur: S.video.videoDur, motion: !!S.video.motion, occPeaks: videoOcclusionPeaks(S.video).length, occTop: videoOcclusionPeaks(S.video).slice(0, 16).map(c => ({ gx: c.gx, gy: c.gy, frac: c.frac, prom: c.prom, spike: c.spike, score: c.score })), occAll: videoOcclusionPeaks(S.video).map(c => ({ gx: c.gx, gy: c.gy, frac: c.frac })), occFracs: Array.from(new Set(videoOcclusionPeaks(S.video).map(c => c.frac))).slice(0, 24), patches: S.video.patches.length, answerVisible: !$('#videoAnswer').classList.contains('hidden'), answerTitle: $('#videoAnswerTitle').textContent, answerRows: Array.from(document.querySelectorAll('#videoAnswerList .va-row')).map(r => ({ kind: r.dataset.kind, label: r.querySelector('b').textContent, desc: r.querySelector('small').textContent })), ruleText: $('#videoStageRule').textContent, pickRuleText: $('#videoRule').textContent, diffChipsVisible: !$('#videoStageDiff').classList.contains('hidden'), pips: $('#videoPips').querySelectorAll('.pip').length, foundPips: $('#videoPips').querySelectorAll('.pip.found').length } : null,
     audioInfo: () => window.Audio2.state(),
     audioConfig: () => window.Audio2.config(),
     videoSamples: () => VIDEO_SAMPLES.map(v => ({ id: v.id, src: v.src, thumb: v.thumb, key: v.key })),

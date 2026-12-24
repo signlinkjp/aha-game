@@ -1,7 +1,7 @@
 # あは（AHA - Aha Experience Maker）— iOS app / TestFlight
 
 `work/aha-mvp/` の Web MVP を **Capacitor 7.6.11（Swift Package Manager）** でラップした iOS プロジェクトです。
-App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Experience Maker**）、Bundle ID は **`jp.tmaks.aha`**、Version **1.0** / Build **101**。
+App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Experience Maker**）、Bundle ID は **`jp.tmaks.aha`**、Version **1.0** / Build **104**。
 
 > **Safari 作業の手順は [`SETUP_SAFARI.md`](./SETUP_SAFARI.md) を見てください。**（GitHub 新規 Private リポ `aha-game` → ASC 新規アプリ → プロファイル → Secrets → ワークフロー貼付 → Actions 手動実行）
 
@@ -11,10 +11,10 @@ App Store Connect のアプリ名は **あは**（英語表記 **AHA - Aha Exper
 work/aha-ios/
   package.json / package-lock.json  … Capacitor 7.6.11・yaml（テスト用）
   capacitor.config.json             … appId jp.tmaks.aha / appName あは / webDir www
-  www/                              … aha-mvp の Web 一式（49ファイル・オフライン完結）
+  www/                              … aha-mvp の Web 一式（56ファイル・オフライン完結）
   assets/icon-1024.png              … AppIcon の原本（1024×1024 RGB・透過なし）
   ios/
-    App/App.xcodeproj/project.pbxproj … MARKETING_VERSION 1.0 / CURRENT_PROJECT_VERSION 101
+    App/App.xcodeproj/project.pbxproj … MARKETING_VERSION 1.0 / CURRENT_PROJECT_VERSION 104
     App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme
     App/App/AppDelegate.swift
     App/App/Info.plist              … カメラ/写真(選択・保存)/マイクの日英用途文言、暗号化=false
@@ -84,6 +84,15 @@ Capacitor 7 は CLI の `--packagemanager SPM` で Swift Package Manager 構成�
 - **写真アップロード後の2モード分離**：難易度を選んでから `自分で遊ぶ（ランダムで作成）`（スポット非表示のまま即プレイ）／`出題用に作る（オリジナルで問題作成）`（既存の自動・手動エディタ）
 - 20言語×303キー（v1.0.3 で20キー追加）、`npm test` は 25/25 PASS、E2E は 421 PASS / 0 FAIL / console 0 / pageerror 0
 - 確認スクショ：`downloads/aha-v103-preview/`
+
+## v1.0.4 の Web 更新（www/ 同期済み・Build 104）
+
+- **変化の自然さ回帰**：難易度パラメータを初期の実測値に戻す（easy r .105/s .95、normal r .080/s .75、hard r .058/s .50、コントラスト倍率 1.00）。答えの数固定（1/2/3）と将来枠（very_hard/expert/master）は維持
+- **実写・固定カメラのサンプル動画2本**：`video-harbor.mp4`＝海外テラスカフェ（Gustavo Fring / Pexels 3981581）、`video-street.mp4`＝夜の街角タイムラプス（George Morina / Pexels 6219746）。とも10秒・960×540・H.264/AAC・合成環境音付き。`video-beach.mp4` は維持。出典・ライセンスは `www/assets/videos/CREDITS.md`
+- **動画アハ毎回ランダム＋遮蔽トリガー**：動くセルを重み付きランダム抽選し、前回の場所・変化タイプを回避。急に変化は22フレーム差分解析で見つけた遮蔽ピーク（人・車・影が横切る瞬間）の位置・時刻に置かれ、その瞬間に0→1で切り替わる。横切る動きが無い動画は進行42〜60%にフォールバック
+- **PRO動画作問画面に固定カメラ撮影の案内**（20言語・3行・`white-space: pre-line`）。375/390・特大文字・横向き844×390で切れ・重なり・横溢れ0
+- 20言語×306キー、E2E は 442 PASS / 0 FAIL / console 0 / pageerror 0、`npm test` は 25/25 PASS
+- 確認スクショ：`downloads/aha-v104-preview/`
 
 ## 注意
 

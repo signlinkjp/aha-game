@@ -25,8 +25,10 @@
 
   /**
    * autoPick(source: HTMLImageElement|HTMLCanvasElement, opts)
-   * opts: { count, r, strength, seed }
-   * returns spots: [{x,y,r,t,s,dir}] with x,y in 0..1 of image, r fraction of width
+   * opts: { count, r, strength, contrast, seed, avoid }
+   *   avoid: optional [{x,y}] positions (0..1) to steer away from — used by
+   *          「場所を変えてもう一問」 so the next puzzle really moves the spots.
+   * returns spots: [{x,y,r,t,s,c,dir}] with x,y in 0..1 of image, r fraction of width
    */
   function autoPick(src, opts) {
     opts = opts || {};
@@ -34,6 +36,8 @@
     const radius = opts.r || 0.075;
     const strength = opts.strength == null ? 0.7 : opts.strength;
     const contrast = opts.contrast == null ? 1 : opts.contrast;
+    const avoid = opts.avoid || [];
+    const avoidR = opts.avoidR == null ? 0.16 : opts.avoidR;
     const rng = mulberry32((opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed) >>> 0);
 
     const sw = src.naturalWidth || src.width;
@@ -92,13 +96,25 @@
 
     const picked = [];
     const minSep = 1.9; // in cells
-    for (const cell of cells) {
-      if (picked.length >= count) break;
-      let ok = true;
-      for (const p of picked) {
-        if (Math.hypot(cell.gx - p.gx, cell.gy - p.gy) < minSep) { ok = false; break; }
+    const nearAvoid = (cell) => {
+      const cx0 = (cell.gx + 0.5) / cols, cy0 = (cell.gy + 0.5) / rows;
+      for (const a of avoid) {
+        if (a == null) continue;
+        if (Math.hypot(cx0 - a.x, (cy0 - a.y) * 0.85) < avoidR) return true;
       }
-      if (ok) picked.push(cell);
+      return false;
+    };
+    for (let pass = 0; pass < 2 && picked.length < count; pass++) {
+      const skipAvoid = pass === 0;   // pass 1: steer away from avoid spots, pass 2: allow anything
+      for (const cell of cells) {
+        if (picked.length >= count) break;
+        if (skipAvoid && avoid.length && nearAvoid(cell)) continue;
+        let ok = true;
+        for (const p of picked) {
+          if (Math.hypot(cell.gx - p.gx, cell.gy - p.gy) < minSep) { ok = false; break; }
+        }
+        if (ok) picked.push(cell);
+      }
     }
     // fallback if image too uniform
     while (picked.length < count) {
