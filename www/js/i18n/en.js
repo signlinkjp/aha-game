@@ -6,7 +6,7 @@
       'opening.tap': 'Tap to start',
       'opening.note': 'Photos are processed on your device only (no upload)',
 
-      'home.free': 'FREE ・ Aha puzzles from photos',
+      'home.free': 'Aha puzzles from photos',
       'home.playSample': 'Play sample scenes',
       'home.playSampleSub': 'Solve Aha puzzles on generated art',
       'home.create': 'Create from a photo',
@@ -49,7 +49,7 @@
       'create.manual': 'Pick spots',
       'create.autoHint': 'Analyzed the image and picked natural, noticeable spots.',
       'create.autoRerun': 'Reroll spots',
-      'create.manualHint': 'Tap 1–3 spots to change (4–5 with PRO; tap again to remove)',
+      'create.manualHint': 'Tap 1–5 spots to change (tap again to remove)',
       'create.brush': 'Brush',
       'create.type': 'Change type',
       'create.titleLabel': 'Puzzle title (optional)',
@@ -214,8 +214,6 @@
       'export.cap1': 'It changes slowly… can you spot it?',
       'export.cap2': '#AHA #AhaExperience #braintraining',
 
-      'effect.objects': 'Objects',
-      'effect.tones': 'Color & light',
       'effect.cover': 'Changes behind a passing object',
       'effect.cut': 'Changes in an instant',
       'video.solve': 'Solve a puzzle',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>What is Aha?</h2>
-      <p>Part of a photo or video gradually changes over several seconds. Spot the change and enjoy that "Aha!" moment — a fun brain workout.</p>
+      <p>Part of a photo gradually changes over several seconds. Spot the change and enjoy that "Aha!" moment — a fun brain workout.</p>
       <h2>How to play</h2>
       <ol>
         <li>Pick a scene or upload your own photo</li>
@@ -346,21 +344,14 @@
       <p>or <b>Pick spots</b> (tap 1–5 spots; 6 change types — color, vanish, grow, rotate, blur, light — plus brush size).</p>
       <h2>Send to friends</h2>
       <p>Share with a <b>share code</b> or <b>QR code</b>. Friends tap "Play a shared puzzle" and paste the code.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Video Aha</b>: part of a video changes gradually.</li>
-        <li>⚡ <b>Aha Battle</b>: two players on one device — buzz first, first to 5 wins!</li>
-        <li>🛰️ Online rooms are coming soon.</li>
-      </ul>
-      <p>PRO is a ¥300 one-time purchase until Jan 31, 2027 (launch price). From Feb 1, 2027 it is ¥500.</p>
       <h2>Contact</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Privacy Policy</h2>
       <p>AHA ("the app") respects your photos and your privacy.</p>
-      <h2>1. Photos and videos</h2>
-      <p>Chosen photos and videos are analyzed, edited and displayed <b>on your device only</b>. They are never uploaded to any server.</p>
+      <h2>1. Photos</h2>
+      <p>Chosen photos are analyzed, edited and displayed <b>on your device only</b>. They are never uploaded to any server.</p>
       <h2>2. Stored data</h2>
       <p>Settings (language, text size, volume, etc.) and "My puzzles" are stored only on this device. There is no account.</p>
       <h2>3. Sharing</h2>

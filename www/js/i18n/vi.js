@@ -6,7 +6,7 @@
       'opening.tap': 'Chạm để bắt đầu',
       'opening.note': 'Ảnh chỉ được xử lý trên thiết bị của bạn (không tải lên)',
 
-      'home.free': 'MIỄN PHÍ ・ Trải nghiệm Aha từ ảnh',
+      'home.free': 'Trải nghiệm Aha từ ảnh',
       'home.playSample': 'Chơi cảnh mẫu',
       'home.playSampleSub': 'Giải trải nghiệm Aha trên tranh tạo tự động',
       'home.create': 'Tạo từ ảnh',
@@ -49,7 +49,7 @@
       'create.manual': 'Chọn vị trí',
       'create.autoHint': 'Đã phân tích ảnh và tự chọn những vị trí tự nhiên, dễ nhận ra.',
       'create.autoRerun': 'Chọn vị trí khác',
-      'create.manualHint': 'Chạm 1–3 vị trí (4–5 với PRO; chạm lại để xoá)',
+      'create.manualHint': 'Chạm 1–5 vị trí (chạm lại để xoá)',
       'create.brush': 'Cọ',
       'create.type': 'Kiểu thay đổi',
       'create.titleLabel': 'Tiêu đề câu đố (tuỳ chọn)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Thay đổi dần dần… bạn có nhận ra không?',
       'export.cap2': '#AHA #TrảiNghiệmAha #luyệnnãobộ',
 
-      'effect.objects': 'Vật thể',
-      'effect.tones': 'Màu và ánh sáng',
       'effect.cover': 'Thay đổi khi bị che',
       'effect.cut': 'Đổi ngay lập tức',
       'video.solve': 'Giải đố',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>Trải nghiệm Aha là gì?</h2>
-      <p>Có gì đó trong ảnh hoặc video thay đổi dần dần theo thời gian…</p>
+      <p>Có gì đó trong ảnh thay đổi dần dần theo thời gian…</p>
       <p>Hãy nhận ra thay đổi và tận hưởng khoảnh khắc "Aha!" — một trò luyện não vui vẻ.</p>
       <h2>Cách chơi</h2>
       <ol>
@@ -347,21 +345,14 @@
       <p>hoặc <b>Chọn vị trí</b> (chạm 1–5 vị trí; 6 kiểu thay đổi — màu, biến mất, phóng to, xoay, làm mờ, sáng tối — kèm cỡ cọ).</p>
       <h2>Gửi cho bạn bè</h2>
       <p>Chia sẻ bằng <b>mã chia sẻ</b> hoặc <b>mã QR</b>. Bạn của bạn chạm "Chơi câu đố được chia sẻ" và dán mã.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Aha video</b>: một phần của video thay đổi dần dần.</li>
-        <li>⚡ <b>Đấu Aha</b>: hai người trên một thiết bị — ai bấm trước và đến 5 điểm sẽ thắng!</li>
-        <li>🛰️ Phòng trực tuyến sắp ra mắt.</li>
-      </ul>
-      <p>PRO có giá ¥300 mua một lần đến 31 tháng 1 năm 2027 (giá ra mắt). Từ ngày 1 tháng 2 năm 2027, giá thường là ¥500.</p>
       <h2>Liên hệ</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Chính sách quyền riêng tư</h2>
       <p>AHA ("ứng dụng") tôn trọng ảnh và quyền riêng tư của bạn.</p>
-      <h2>1. Xử lý ảnh và video</h2>
-      <p>Ảnh và video được chọn chỉ được phân tích, chỉnh sửa và hiển thị <b>trên thiết bị của bạn</b>.</p>
+      <h2>1. Xử lý ảnh</h2>
+      <p>Ảnh được chọn chỉ được phân tích, chỉnh sửa và hiển thị <b>trên thiết bị của bạn</b>.</p>
       <p>Chúng không bao giờ được tải lên máy chủ bên ngoài.</p>
       <h2>2. Thông tin được lưu</h2>
       <p>Cài đặt (ngôn ngữ, cỡ chữ, âm lượng…) và "Tác phẩm của tôi" chỉ được lưu trên thiết bị này (bộ nhớ của ứng dụng).</p>

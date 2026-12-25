@@ -6,7 +6,7 @@
       'opening.tap': 'Tik om te starten',
       'opening.note': "Foto's worden alleen op dit apparaat verwerkt (geen upload)",
 
-      'home.free': "GRATIS ・ Aha-ervaringen van foto's",
+      'home.free': "Aha-ervaringen van foto's",
       'home.playSample': 'Speel voorbeeldscènes',
       'home.playSampleSub': 'Los Aha-ervaringen op gegenereerde kunst op',
       'home.create': 'Maak van een foto',
@@ -49,7 +49,7 @@
       'create.manual': 'Plekken kiezen',
       'create.autoHint': 'Afbeelding geanalyseerd: natuurlijke, goed zichtbare plekken gekozen.',
       'create.autoRerun': 'Andere plekken',
-      'create.manualHint': 'Tik 1–3 plekken aan (4–5 met PRO; nogmaals tikken verwijdert)',
+      'create.manualHint': 'Tik 1–5 plekken aan (nogmaals tikken verwijdert)',
       'create.brush': 'Penseel',
       'create.type': 'Type verandering',
       'create.titleLabel': 'Puzzeltitel (optioneel)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Het verandert langzaam… zie je het?',
       'export.cap2': '#AHA #AhaErvaring #breintraining',
 
-      'effect.objects': 'Voorwerpen',
-      'effect.tones': 'Kleur en licht',
       'effect.cover': 'Verandert bij afdekking',
       'effect.cut': 'Verandert in een flits',
       'video.solve': 'Puzzel oplossen',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>Wat is een Aha-ervaring?</h2>
-      <p>Ergens in een foto of video verandert iets langzaam in de loop van de tijd…</p>
+      <p>Ergens in een foto verandert iets langzaam in de loop van de tijd…</p>
       <p>Merk de verandering op en geniet van dat "Aha!"-moment — een leuke breintraining.</p>
       <h2>Zo speel je</h2>
       <ol>
@@ -347,21 +345,14 @@
       <p><b>Plekken kiezen</b> (tik 1–5 plekken; 6 veranderingstypen — kleur, verdwijnen, groter, draaien, vervagen, licht — plus penseelgrootte).</p>
       <h2>Naar vrienden sturen</h2>
       <p>Deel met een <b>deelcode</b> of <b>QR-code</b>. Je vriend tikt op "Speel een gedeelde puzzel" en plakt de code.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Video-Aha</b>: een deel van een video verandert langzaam.</li>
-        <li>⚡ <b>Aha-duel</b>: twee spelers op één apparaat — wie eerst buzzert en 5 punten haalt, wint!</li>
-        <li>🛰️ Online kamers komen binnenkort.</li>
-      </ul>
-      <p>PRO kost ¥300 eenmalig tot 31 januari 2027 (lanceringsprijs). Vanaf 1 februari 2027 is de normale prijs ¥500.</p>
       <h2>Contact</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Privacybeleid</h2>
       <p>AHA ("de app") respecteert je foto's en je privacy.</p>
-      <h2>1. Foto's en video's</h2>
-      <p>Gekozen foto's en video's worden <b>alleen op je apparaat</b> geanalyseerd, bewerkt en getoond. Ze worden nooit naar een server geüpload.</p>
+      <h2>1. Foto's</h2>
+      <p>Gekozen foto's worden <b>alleen op je apparaat</b> geanalyseerd, bewerkt en getoond. Ze worden nooit naar een server geüpload.</p>
       <h2>2. Opgeslagen gegevens</h2>
       <p>Instellingen (taal, tekstgrootte, volume enz.) en "Mijn puzzels" worden alleen op dit apparaat opgeslagen. Er is geen account.</p>
       <h2>3. Delen</h2>

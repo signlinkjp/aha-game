@@ -6,7 +6,7 @@
       'opening.tap': 'Toca para empezar',
       'opening.note': 'Las fotos se procesan solo en tu dispositivo (sin subir nada)',
 
-      'home.free': 'GRATIS ・ Experiencias Ajá con tus fotos',
+      'home.free': 'Experiencias Ajá con tus fotos',
       'home.playSample': 'Jugar escenas de muestra',
       'home.playSampleSub': 'Resuelve experiencias Ajá en arte generado',
       'home.create': 'Crear con una foto',
@@ -49,7 +49,7 @@
       'create.manual': 'Elegir puntos',
       'create.autoHint': 'Analizamos la imagen y elegimos puntos naturales y fáciles de notar.',
       'create.autoRerun': 'Cambiar de puntos',
-      'create.manualHint': 'Toca 1–3 puntos (4–5 con PRO; toca otra vez para quitar)',
+      'create.manualHint': 'Toca 1–5 puntos (toca otra vez para quitar)',
       'create.brush': 'Pincel',
       'create.type': 'Tipo de cambio',
       'create.titleLabel': 'Título del acertijo (opcional)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Cambia poco a poco… ¿lo notas?',
       'export.cap2': '#AHA #ExperienciaAja #entrenamientocerebral',
 
-      'effect.objects': 'Objetos',
-      'effect.tones': 'Color y luz',
       'effect.cover': 'Cambia al quedar oculto',
       'effect.cut': 'Cambia en un instante',
       'video.solve': 'Resolver',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>¿Qué es una experiencia Ajá?</h2>
-      <p>Algo en una foto o un video va cambiando poco a poco con el tiempo…</p>
+      <p>Algo en una foto va cambiando poco a poco con el tiempo…</p>
       <p>Detecta el cambio y disfruta de ese momento "¡Ajá!" — un divertido entrenamiento mental.</p>
       <h2>Cómo jugar</h2>
       <ol>
@@ -347,22 +345,14 @@
       <p>puntos</b> (toca de 1 a 5 puntos; 6 tipos de cambio — color, desaparecer, crecer, girar, desenfocar, luz — además del tamaño del pincel).</p>
       <h2>Enviar a amigos</h2>
       <p>Comparte con un <b>código</b> o un <b>código QR</b>. Tus amigos tocan "Jugar un acertijo recibido" y pegan el código.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Video Ajá</b>: parte de un video cambia poco a poco.</li>
-        <li>⚡ <b>Duelo Ajá</b>: dos jugadores en un dispositivo — ¡pulsa primero y gana quien llegue a 5!</li>
-        <li>🛰️ Las salas online llegarán pronto.</li>
-      </ul>
-      <p>PRO cuesta ¥300 en pago único (hasta el 31 de enero de 2027, precio de lanzamiento).</p>
-      <p>Desde el 1 de febrero de 2027 el precio normal es ¥500.</p>
       <h2>Contacto</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Política de privacidad</h2>
       <p>AHA ("la app") respeta tus fotos y tu privacidad.</p>
-      <h2>1. Fotos y videos</h2>
-      <p>Las fotos y videos elegidos se analizan, editan y muestran <b>solo en tu dispositivo</b>. Nunca se suben a ningún servidor.</p>
+      <h2>1. Fotos</h2>
+      <p>Las fotos elegidas se analizan, editan y muestran <b>solo en tu dispositivo</b>. Nunca se suben a ningún servidor.</p>
       <h2>2. Datos guardados</h2>
       <p>Los ajustes (idioma, tamaño de texto, volumen, etc.) y "Mis acertijos" se guardan solo en este dispositivo. No hay cuenta.</p>
       <h2>3. Compartir</h2>

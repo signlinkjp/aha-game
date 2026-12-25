@@ -6,7 +6,7 @@
       'opening.tap': 'Toque para começar',
       'opening.note': 'As fotos são processadas apenas no seu aparelho (sem envio)',
 
-      'home.free': 'GRÁTIS ・ Experiências Aha com suas fotos',
+      'home.free': 'Experiências Aha com suas fotos',
       'home.playSample': 'Jogar cenas de exemplo',
       'home.playSampleSub': 'Resolva experiências Aha em arte gerada',
       'home.create': 'Criar com uma foto',
@@ -49,7 +49,7 @@
       'create.manual': 'Escolher pontos',
       'create.autoHint': 'Analisamos a imagem e escolhemos pontos naturais e fáceis de notar.',
       'create.autoRerun': 'Trocar os pontos',
-      'create.manualHint': 'Toque em 1–3 pontos (4–5 com PRO; toque de novo para remover)',
+      'create.manualHint': 'Toque em 1–5 pontos (toque de novo para remover)',
       'create.brush': 'Pincel',
       'create.type': 'Tipo de mudança',
       'create.titleLabel': 'Título do desafio (opcional)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Vai mudando devagar… consegue notar?',
       'export.cap2': '#AHA #ExperiênciaAha #treinomental',
 
-      'effect.objects': 'Objetos',
-      'effect.tones': 'Cor e luz',
       'effect.cover': 'Muda quando fica oculto',
       'effect.cut': 'Muda num instante',
       'video.solve': 'Resolver',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>O que é uma experiência Aha?</h2>
-      <p>Algo em uma foto ou vídeo vai mudando aos poucos com o tempo…</p>
+      <p>Algo em uma foto vai mudando aos poucos com o tempo…</p>
       <p>Perceba a mudança e curta esse momento "Aha!" — um treino cerebral divertido.</p>
       <h2>Como jogar</h2>
       <ol>
@@ -347,22 +345,14 @@
       <p>pontos</b> (toque em 1–5 pontos; 6 tipos de mudança — cor, desaparecer, crescer, girar, desfocar, luz — além do tamanho do pincel).</p>
       <h2>Enviar para amigos</h2>
       <p>Compartilhe com um <b>código</b> ou <b>QR code</b>. Seus amigos tocam em "Jogar um desafio recebido" e colam o código.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Aha em vídeo</b>: parte de um vídeo muda aos poucos.</li>
-        <li>⚡ <b>Duelo Aha</b>: dois jogadores em um aparelho — quem apertar primeiro e chegar a 5 pontos vence!</li>
-        <li>🛰️ As salas online chegam em breve.</li>
-      </ul>
-      <p>O PRO custa ¥300 em pagamento único até 31 de janeiro de 2027 (preço de lançamento).</p>
-      <p>A partir de 1º de fevereiro de 2027, o preço normal é ¥500.</p>
       <h2>Contato</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Política de privacidade</h2>
       <p>O AHA ("o app") respeita suas fotos e sua privacidade.</p>
-      <h2>1. Fotos e vídeos</h2>
-      <p>As fotos e vídeos escolhidos são analisados, editados e exibidos <b>apenas no seu aparelho</b>. Nunca são enviados a nenhum servidor.</p>
+      <h2>1. Fotos</h2>
+      <p>As fotos escolhidas são analisadas, editadas e exibidas <b>apenas no seu aparelho</b>. Nunca são enviadas a nenhum servidor.</p>
       <h2>2. Dados salvos</h2>
       <p>As configurações (idioma, tamanho do texto, volume etc.) e "Meus desafios" ficam salvos apenas neste aparelho. Não há conta.</p>
       <h2>3. Compartilhamento</h2>

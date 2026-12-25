@@ -6,7 +6,7 @@
       'opening.tap': 'Appuyez pour commencer',
       'opening.note': 'Les photos sont traitées uniquement sur votre appareil (aucun envoi)',
 
-      'home.free': 'GRATUIT ・ Des énigmes Aha avec vos photos',
+      'home.free': 'Des énigmes Aha avec vos photos',
       'home.playSample': 'Jouer aux scènes démo',
       'home.playSampleSub': 'Résolvez des expériences Aha sur des images générées',
       'home.create': 'Créer avec une photo',
@@ -49,7 +49,7 @@
       'create.manual': 'Choisir les zones',
       'create.autoHint': 'Image analysée : des zones naturelles et faciles à remarquer ont été choisies.',
       'create.autoRerun': 'Changer de zones',
-      'create.manualHint': 'Touchez 1 à 3 zones (4–5 avec PRO ; retouchez pour retirer)',
+      'create.manualHint': 'Touchez 1 à 5 zones (retouchez pour retirer)',
       'create.brush': 'Pinceau',
       'create.type': 'Type de changement',
       'create.titleLabel': "Titre de l'énigme (facultatif)",
@@ -214,8 +214,6 @@
       'export.cap1': 'Ça change doucement… vous le voyez ?',
       'export.cap2': '#AHA #ExpérienceAha #entraînementcerveau',
 
-      'effect.objects': 'Objets',
-      'effect.tones': 'Couleur et lumière',
       'effect.cover': 'Change pendant le passage',
       'effect.cut': 'Change en un instant',
       'video.solve': 'Résoudre',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>Qu'est-ce qu'une expérience Aha ?</h2>
-      <p>Quelque chose dans une photo ou une vidéo change peu à peu avec le temps… Repérez le changement et savourez ce moment « Aha !</p>
+      <p>Quelque chose dans une photo change peu à peu avec le temps… Repérez le changement et savourez ce moment « Aha !</p>
       <p>» — un entraînement cérébral amusant.</p>
       <h2>Comment jouer</h2>
       <ol>
@@ -347,21 +345,14 @@
       <p>les zones</b> (touchez 1 à 5 zones ; 6 types de changement — couleur, disparaître, agrandir, tourner, flouter, lumière — plus la taille du pinceau).</p>
       <h2>Envoyer à des amis</h2>
       <p>Partagez avec un <b>code</b> ou un <b>code QR</b>. Vos amis touchent « Jouer une énigme reçue » et collent le code.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Vidéo Aha</b> : une partie d'une vidéo change peu à peu.</li>
-        <li>⚡ <b>Duel Aha</b> : deux joueurs sur un appareil — le premier à buzzer et à marquer 5 points gagne !</li>
-        <li>🛰️ Les salles en ligne arrivent bientôt.</li>
-      </ul>
-      <p>PRO est à ¥300 en achat unique jusqu'au 31 janvier 2027 (prix de lancement). À partir du 1er février 2027, le prix normal est ¥500.</p>
       <h2>Contact</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Politique de confidentialité</h2>
       <p>AHA (« l'application ») respecte vos photos et votre vie privée.</p>
-      <h2>1. Photos et vidéos</h2>
-      <p>Les photos et vidéos choisies sont analysées, modifiées et affichées <b>uniquement sur votre appareil</b>.</p>
+      <h2>1. Photos</h2>
+      <p>Les photos choisies sont analysées, modifiées et affichées <b>uniquement sur votre appareil</b>.</p>
       <p>Elles ne sont jamais envoyées sur un serveur.</p>
       <h2>2. Données enregistrées</h2>
       <p>Les paramètres (langue, taille du texte, volume, etc.) et « Mes énigmes » sont stockés uniquement sur cet appareil.</p>

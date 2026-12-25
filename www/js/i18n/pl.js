@@ -6,7 +6,7 @@
       'opening.tap': 'Dotknij, aby zacząć',
       'opening.note': 'Zdjęcia są przetwarzane tylko na tym urządzeniu (bez przesyłania)',
 
-      'home.free': 'ZA DARMO ・ Doświadczenia Aha ze zdjęć',
+      'home.free': 'Doświadczenia Aha ze zdjęć',
       'home.playSample': 'Zagraj w przykładowe sceny',
       'home.playSampleSub': 'Rozwiąż doświadczenia Aha na wygenerowanej grafice',
       'home.create': 'Utwórz ze zdjęcia',
@@ -49,7 +49,7 @@
       'create.manual': 'Wybierz punkty',
       'create.autoHint': 'Przeanalizowano obraz i wybrano naturalne, dobrze widoczne punkty.',
       'create.autoRerun': 'Inne punkty',
-      'create.manualHint': 'Dotknij 1–3 punktów (4–5 z PRO; dotknij ponownie, aby usunąć)',
+      'create.manualHint': 'Dotknij 1–5 punktów (dotknij ponownie, aby usunąć)',
       'create.brush': 'Pędzel',
       'create.type': 'Rodzaj zmiany',
       'create.titleLabel': 'Tytuł zagadki (opcjonalnie)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Zmienia się powoli… zauważysz?',
       'export.cap2': '#AHA #DoświadczenieAha #treningmózgu',
 
-      'effect.objects': 'Przedmioty',
-      'effect.tones': 'Kolor i światło',
       'effect.cover': 'Zmiana podczas zasłonięcia',
       'effect.cut': 'Zmienia się w mgnieniu oka',
       'video.solve': 'Rozwiąż zagadkę',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>Czym jest doświadczenie Aha?</h2>
-      <p>Coś na zdjęciu lub w wideo powoli zmienia się z czasem… Zauważ zmianę i ciesz się chwilą „Aha!” — zabawny trening mózgu.</p>
+      <p>Coś na zdjęciu powoli zmienia się z czasem… Zauważ zmianę i ciesz się chwilą „Aha!” — zabawny trening mózgu.</p>
       <h2>Jak grać</h2>
       <ol>
         <li>Wybierz scenę lub prześlij własne zdjęcie</li>
@@ -346,21 +344,14 @@
       <p>punkty</b> (dotknij 1–5 punktów; 6 rodzajów zmian — kolor, znikanie, powiększenie, obrót, rozmycie, światło — oraz rozmiar pędzla).</p>
       <h2>Wysyłanie do znajomych</h2>
       <p>Udostępnij za pomocą <b>kodu udostępniania</b> lub <b>kodu QR</b>. Znajomy dotknie „Zagraj w przesłaną zagadkę” i wklei kod.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Aha wideo</b>: część wideo powoli się zmienia.</li>
-        <li>⚡ <b>Pojedynek Aha</b>: dwóch graczy na jednym urządzeniu — kto pierwszy naciśnie i zdobędzie 5 punktów, wygrywa!</li>
-        <li>🛰️ Pokoje online wkrótce.</li>
-      </ul>
-      <p>PRO kosztuje ¥300 jednorazowo do 31 stycznia 2027 (cena premierowa). Od 1 lutego 2027 normalna cena wynosi ¥500.</p>
       <h2>Kontakt</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Polityka prywatności</h2>
       <p>AHA („aplikacja”) szanuje twoje zdjęcia i prywatność.</p>
-      <h2>1. Zdjęcia i wideo</h2>
-      <p>Wybrane zdjęcia i wideo są analizowane, edytowane i wyświetlane <b>tylko na twoim urządzeniu</b>. Nigdy nie są przesyłane na żaden serwer.</p>
+      <h2>1. Zdjęcia</h2>
+      <p>Wybrane zdjęcia są analizowane, edytowane i wyświetlane <b>tylko na twoim urządzeniu</b>. Nigdy nie są przesyłane na żaden serwer.</p>
       <h2>2. Zapisane informacje</h2>
       <p>Ustawienia (język, rozmiar tekstu, głośność itp.) oraz „Moje zagadki” są zapisywane tylko na tym urządzeniu. Nie ma konta.</p>
       <h2>3. Funkcja udostępniania</h2>

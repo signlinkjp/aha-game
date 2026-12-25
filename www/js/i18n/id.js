@@ -6,7 +6,7 @@
       'opening.tap': 'Ketuk untuk mulai',
       'opening.note': 'Foto diproses hanya di perangkatmu (tanpa unggah)',
 
-      'home.free': 'GRATIS ・ Pengalaman Aha dari foto',
+      'home.free': 'Pengalaman Aha dari foto',
       'home.playSample': 'Mainkan contoh adegan',
       'home.playSampleSub': 'Selesaikan pengalaman Aha dari karya seni yang dibuat otomatis',
       'home.create': 'Buat dari foto',
@@ -49,7 +49,7 @@
       'create.manual': 'Pilih titik',
       'create.autoHint': 'Gambar telah dianalisis dan titik alami yang mudah terlihat dipilih otomatis.',
       'create.autoRerun': 'Acak titik lagi',
-      'create.manualHint': 'Ketuk 1–3 titik (4–5 dengan PRO; ketuk lagi untuk menghapus)',
+      'create.manualHint': 'Ketuk 1–5 titik (ketuk lagi untuk menghapus)',
       'create.brush': 'Kuas',
       'create.type': 'Jenis perubahan',
       'create.titleLabel': 'Judul teka-teki (opsional)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Berubah pelan-pelan… bisa lihat?',
       'export.cap2': '#AHA #PengalamanAha #latihanotak',
 
-      'effect.objects': 'Objek',
-      'effect.tones': 'Warna dan cahaya',
       'effect.cover': 'Berubah saat tertutup',
       'effect.cut': 'Berubah seketika',
       'video.solve': 'Pecahkan teka-teki',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>Apa itu pengalaman Aha?</h2>
-      <p>Sesuatu di foto atau video berubah perlahan seiring waktu… Sadari perubahannya dan nikmati momen "Aha!" — latihan otak yang menyenangkan.</p>
+      <p>Sesuatu di foto berubah perlahan seiring waktu… Sadari perubahannya dan nikmati momen "Aha!" — latihan otak yang menyenangkan.</p>
       <h2>Cara bermain</h2>
       <ol>
         <li>Pilih adegan atau unggah fotomu sendiri</li>
@@ -346,21 +344,14 @@
       <p>atau <b>Pilih titik</b> (ketuk 1–5 titik; 6 jenis perubahan — warna, hilang, membesar, berputar, kabur, terang — plus ukuran kuas).</p>
       <h2>Kirim ke teman</h2>
       <p>Bagikan dengan <b>kode berbagi</b> atau <b>kode QR</b>. Temanmu mengetuk "Mainkan teka-teki yang diterima" lalu menempel kodenya.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Aha video</b>: sebagian video berubah perlahan.</li>
-        <li>⚡ <b>Duel Aha</b>: dua pemain di satu perangkat — yang menekan dulu dan mencapai 5 poin menang!</li>
-        <li>🛰️ Ruang daring segera hadir.</li>
-      </ul>
-      <p>PRO berharga ¥300 sekali bayar hingga 31 Januari 2027 (harga peluncuran). Mulai 1 Februari 2027 harga normalnya ¥500.</p>
       <h2>Kontak</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Kebijakan Privasi</h2>
       <p>AHA ("aplikasi") menghormati foto dan privasi Anda.</p>
-      <h2>1. Foto dan video</h2>
-      <p>Foto dan video yang dipilih dianalisis, diedit, dan ditampilkan <b>hanya di perangkat Anda</b>. Tidak pernah diunggah ke server mana pun.</p>
+      <h2>1. Foto</h2>
+      <p>Foto yang dipilih dianalisis, diedit, dan ditampilkan <b>hanya di perangkat Anda</b>. Tidak pernah diunggah ke server mana pun.</p>
       <h2>2. Data yang disimpan</h2>
       <p>Pengaturan (bahasa, ukuran teks, volume, dll.) dan "Teka-tekiku" disimpan hanya di perangkat ini. Tidak ada akun.</p>
       <h2>3. Berbagi</h2>

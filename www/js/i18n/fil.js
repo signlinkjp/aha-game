@@ -6,7 +6,7 @@
       'opening.tap': 'I-tap upang magsimula',
       'opening.note': 'Pinoproseso lang ang mga larawan sa iyong device (walang upload)',
 
-      'home.free': 'LIBRE ・ Karanasang Aha mula sa mga larawan',
+      'home.free': 'Karanasang Aha mula sa mga larawan',
       'home.playSample': 'Maglaro ng sample na eksena',
       'home.playSampleSub': 'Lutasin ang karanasang Aha sa generated na sining',
       'home.create': 'Gumawa mula sa larawan',
@@ -49,7 +49,7 @@
       'create.manual': 'Pumili ng lokasyon',
       'create.autoHint': 'Na-analyze ang larawan at awtomatikong pinili ang natural at halatang lokasyon.',
       'create.autoRerun': 'Bagong lokasyon',
-      'create.manualHint': 'I-tap ang 1–3 lokasyon (4–5 sa PRO; i-tap muli upang alisin)',
+      'create.manualHint': 'I-tap ang 1–5 lokasyon (i-tap muli upang alisin)',
       'create.brush': 'Brush',
       'create.type': 'Uri ng pagbabago',
       'create.titleLabel': 'Pamagat ng palaisipan (opsyonal)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Dahan-dahang nagbabago… mahahalata mo ba?',
       'export.cap2': '#AHA #KaranasangAha #pagsasanayngutak',
 
-      'effect.objects': 'Mga bagay',
-      'effect.tones': 'Kulay at liwanag',
       'effect.cover': 'Nagbabago kapag natakpan',
       'effect.cut': 'Biglang nagbabago',
       'video.solve': 'Sagutan ang palaisipan',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>Ano ang karanasang Aha?</h2>
-      <p>May bahagi ng larawan o video na dahan-dahang nagbabago sa paglipas ng panahon…</p>
+      <p>May bahagi ng larawan na dahan-dahang nagbabago sa paglipas ng panahon…</p>
       <p>Pansinin ang pagbabago at tamasahin ang sandaling "Aha!" — isang masayang pagsasanay sa utak.</p>
       <h2>Paano maglaro</h2>
       <ol>
@@ -347,21 +345,14 @@
       <p>o <b>Pumili ng lokasyon</b> (i-tap ang 1–5 lokasyon; 6 na uri ng pagbabago — kulay, mawala, lumaki, umiikot, malabo, liwanag — kasama ang laki ng brush).</p>
       <h2>Pagpapadala sa mga kaibigan</h2>
       <p>I-share gamit ang <b>share code</b> o <b>QR code</b>. I-tap ng kaibigan mo ang "Maglaro ng natanggap na palaisipan" at i-paste ang code.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Video Aha</b>: dahan-dahang nagbabago ang bahagi ng video.</li>
-        <li>⚡ <b>Duel Aha</b>: dalawang manlalaro sa isang device — ang maunang pumindot at makakuha ng 5 puntos ang mananalo!</li>
-        <li>🛰️ Malapit na ang mga online room.</li>
-      </ul>
-      <p>Ang PRO ay ¥300 isang bayaran hanggang 31 Enero 2027 (presyo ng launch). Mula 1 Pebrero 2027, ang regular na presyo ay ¥500.</p>
       <h2>Makipag-ugnayan</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Patakaran sa Privacy</h2>
       <p>Iginagalang ng AHA ("ang app") ang iyong mga larawan at privacy.</p>
-      <h2>1. Paghawak sa mga larawan at video</h2>
-      <p>Ang mga piniling larawan at video ay sinusuri, ine-edit at ipinapakita <b>sa iyong device lamang</b>.</p>
+      <h2>1. Paghawak sa mga larawan</h2>
+      <p>Ang mga piniling larawan ay sinusuri, ine-edit at ipinapakita <b>sa iyong device lamang</b>.</p>
       <p>Hindi kailanman ina-upload sa anumang external server.</p>
       <h2>2. Impormasyong itinatago</h2>
       <p>Ang mga setting (wika, laki ng teksto, volume atbp.) at "Aking mga gawa" ay naka-save lamang sa device na ito (storage ng app).</p>

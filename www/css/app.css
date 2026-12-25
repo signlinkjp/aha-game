@@ -181,6 +181,8 @@ main{flex:1;display:flex;flex-direction:column}
 #scr-create .canvas-wrap{--cvh:52dvh}
 #scr-battle .play-wrap{--cvh:56dvh}
 #scr-play.screen{padding:.5rem .3rem 2.2rem}
+#scr-play .play-wrap{margin-inline:-.3rem}
+#scr-play .play-wrap canvas{border-radius:12px}
 #scr-play .play-head{padding:0 .35rem}
 .sound-btn{
   position:absolute;top:.55rem;inset-inline-end:.55rem;z-index:4;padding:.4rem .8rem;border-radius:999px;
@@ -513,20 +515,41 @@ body.fx-off .hint-dir{animation:none}
 
 /* ===== Landscape phones: photo-first layout, controls in a side column ===== */
 @media (orientation: landscape) and (max-height: 600px){
-  #app{max-width:860px}
+  #app{max-width:880px}
+  /* v1.0.7: compact top bar so the puzzle image can take nearly the full height */
+  #topbar{padding:.16rem .5rem;gap:.3rem}
+  #topbar .icon-btn{width:1.85rem;height:1.85rem;font-size:1rem}
+  #topTitle{font-size:.88rem}
   .screen{padding:.4rem .5rem 1.2rem}
-  #scr-play.screen{padding:.4rem .5rem 1rem}
+  #scr-play.screen{padding:.2rem .35rem .25rem}
   #scr-play.active{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,26vw);
-    column-gap:.6rem;align-content:start;align-items:start;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,18vw);
+    column-gap:.4rem;align-content:start;align-items:start;
   }
-  #scr-play.active .play-wrap{grid-column:1;grid-row:1 / span 12;--cvh:calc(100dvh - 84px)}
+  /* v1.0.7: the image is the hero (nearly full height); the right column is a slim hint/time rail */
+  #scr-play.active .play-wrap{grid-column:1;grid-row:1 / span 12;--cvh:calc(100dvh - 44px);margin-inline:0;justify-content:center}
+  #scr-play.active .play-wrap canvas{border-radius:16px}
   #scr-play.active > *:not(.play-wrap){grid-column:2;min-width:0}
   #scr-play.active #answerReview{grid-column:1 / -1}
-  #scr-play.active .play-head{padding:0}
-  #scr-play.active .speed-row{margin:.3rem 0;gap:.35rem}
-  #scr-play.active .btn.big{min-height:2.8rem;padding:.55rem .8rem}
-  #scr-play.active .btn-row .btn{font-size:.86rem;padding:.55rem .35rem}
+  #scr-play.active .play-head{padding:0;gap:.1rem;margin-bottom:.25rem}
+  #scr-play.active .play-title{font-size:.86rem;line-height:1.3}
+  #scr-play.active .play-meta{font-size:.68rem}
+  #scr-play.active .pip{width:.7rem;height:.7rem}
+  #scr-play.active .fav-btn{min-width:1.8rem;height:1.8rem;font-size:.95rem}
+  #scr-play.active .progress{height:.5rem;margin-top:.3rem}
+  #scr-play.active #playMsg{font-size:.72rem;line-height:1.35;margin:.2rem 0}
+  #scr-play.active .hint-dir{font-size:.78rem;line-height:1.35;padding:.3rem .4rem;gap:.25rem;margin-top:.25rem;border-width:1.5px}
+  #scr-play.active .hint-dir .hd-ico{font-size:1rem}
+  #scr-play.active .ladder{padding:.4rem .5rem;margin-top:.3rem}
+  #scr-play.active .ladder-msg{font-size:.82rem}
+  #scr-play.active .ladder .btn{margin-top:.3rem;min-height:2.1rem;padding:.3rem .4rem;font-size:.78rem}
+  #scr-play.active .speed-row{margin:.28rem 0;gap:.3rem}
+  #scr-play.active .speed-row .lbl{font-size:.72rem}
+  #scr-play.active .chip{padding:.28rem .55rem;font-size:.72rem}
+  #scr-play.active #customSecRow input[type=range]{max-width:5.5rem}
+  #scr-play.active #customSecVal{font-size:.62rem;padding:.12rem .4rem}
+  #scr-play.active .btn.big{min-height:2.5rem;padding:.45rem .6rem;font-size:.95rem}
+  #scr-play.active .btn-row .btn{font-size:.78rem;padding:.42rem .25rem}
   /* v1.0.3: clear / answer screen bottom actions stay in the side column and fit 844x390 */
   #scr-play.active #playResult{order:8;margin-top:.4rem;padding:.45rem .7rem}
   #scr-play.active #playResult h3{font-size:1.02rem;margin:0}
@@ -577,8 +600,11 @@ body.fx-off .hint-dir{animation:none}
   #scr-settings .lang-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .set-row input[type=range]{width:12rem}
   /* Play: big photo on the left, controls in a side column on the right */
-  #scr-play.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,270px);column-gap:1rem;align-content:start;align-items:start}
-  #scr-play.active .play-wrap{grid-column:1;grid-row:1 / span 12;--cvh:calc(100dvh - 110px)}
+  #scr-play.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,236px);column-gap:.75rem;align-content:start;align-items:start}
+  #scr-play.active .play-wrap{grid-column:1;grid-row:1 / span 12;--cvh:calc(100dvh - 110px);margin-inline:0}
+  #scr-play.active .play-meta{font-size:.72rem}
+  #scr-play.active .progress{height:.55rem}
+  #scr-play.active .hint-dir{font-size:.86rem;padding:.4rem .55rem;line-height:1.4}
   #scr-play.active > *:not(.play-wrap){grid-column:2;min-width:0}
   #scr-play.active #answerReview{grid-column:1 / -1;order:20}
   #scr-play.active #playResult{order:8}
@@ -617,7 +643,6 @@ body.fx-off .hint-dir{animation:none}
 #videoStage .btn-row button{flex:1 1 8rem}
 #videoStage .video-status{min-height:2.5rem}
 #videoStage .video-answer{margin-top:.4rem}
-
-.effect-picker{display:flex;max-width:30rem;width:100%;margin:.45rem auto .7rem;background:#ece7ff}
-.effect-picker button{min-height:42px;flex:1;padding:.4rem .45rem;font-size:.88rem}
-.effect-picker button.active{color:#5631a2}
+#videoStage.loading-clip :is(.video-status,#videoPickControls,#videoStageDiff,#videoStageRule){visibility:hidden;pointer-events:none}
+#clipLoading{display:none}
+#videoStage.loading-clip #clipLoading{display:grid;position:absolute;inset:0;place-items:center;line-height:1.5;border-radius:18px;color:white;background:#231f35}

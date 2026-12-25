@@ -4,12 +4,16 @@
   'use strict';
   const defs = Object.create(null);
   function define(id, box, op, extra={}) { defs[id]={id,box,op,...extra}; }
-  const tea=[274,324,294,327,332,326,354,322,345,435,335,440,298,441,289,436];
-  const juice=[392,305,424,307,459,302,451,398,442,402,410,402,402,398];
-  define('juice',[390,300,70,105],'amber',{poly:juice});
-  define('iced',[271,320,86,124],'tea',{poly:tea});
-  define('glassA',[274,322,80,119],'swap',{poly:tea,source:[392,303,67,99],pair:1});
-  define('glassB',[392,303,67,99],'swap',{poly:juice,source:[274,322,80,119],pair:1});
+  // Trace the liquid, including the meniscus. Leave glass feet, straw and garnish intact.
+  const tea=[273,324,281,326,298,327,316,327,337,325,349,323,356,321,
+    347,430,344,435,336,439,319,441,305,440,295,438,289,433];
+  const juice=[391,301,397,299,409,295,425,293,441,294,449,297,458,309,
+    452,393,450,397,445,400,434,402,418,402,408,400,402,396];
+  const icedBox=[272,320,85,122],juiceBox=[390,292,69,111];
+  define('juice',juiceBox,'grapefruit',{poly:juice});
+  define('iced',icedBox,'matcha',{poly:tea});
+  define('glassA',icedBox,'swap',{poly:tea,source:juiceBox,pair:1});
+  define('glassB',juiceBox,'swap',{poly:juice,source:icedBox,pair:1});
   define('petals',[128,214,88,78],'petal');
   define('vase',[177,305,83,109],'waist');
   define('cup',[425,354,29,25],'add',{source:[521,355,27,25],ellipse:[.5,.48,.32,.34],shadow:true,
@@ -46,7 +50,8 @@
   define('vHull',[367,209,167,51],'red');
   define('vUmbrella',[509,151,61,25],'parasols',{poly:[516,170,525,163,541,156,562,166,564,169]});
   define('wine',[396,112,76,49],'wine',{poly:[398,115,434,117,469,115,465,137,455,151,434,159,414,152,403,140]});
-  define('soda',[153,129,83,138],'aqua',{start:.43});
+  define('soda',[156,132,79,134],'soda',{start:.43,
+    poly:[158,139,170,137,220,138,233,139,229,194,226,257,219,262,183,263,173,258,168,201,163,194]});
   define('cushion',[487,122,92,65],'peach',{at:.53,poly:[488,167,528,132,550,151,573,157,554,174,512,182]});
   define('saucer',[385,212,99,36],'narrow');
   define('straw',[208,77,45,61],'bend',{start:.46});
@@ -76,6 +81,19 @@
     return {x:(x+w/2)/W,y:(y+h/2)/(W*9/16),r:Math.max(.027,(Math.hypot(w,h)/2+2)/W),
       t:id,effect:id,s:d.strength,c:d.contrast,dir:1,start:def.start||0,found:false};
   }
+  function alignDrinks(spots,d){
+    const reserved=new Set(spots.map(s=>s.t));
+    return spots.map(s=>{
+      if(!['hue','bright','blur'].includes(s.t))return s;
+      const x=s.x*1024,y=s.y*576;
+      const id=x>=272&&x<=357&&y>=293&&y<=441?'iced':
+        x>=390&&x<=460&&y>=283&&y<=402?'juice':null;
+      if(!id||reserved.has(id)||reserved.has(id==='iced'?'glassA':'glassB'))return s;
+      reserved.add(id);
+      return spot(id,d,false);
+    });
+  }
+  const geometric=new Set(['add','flip','waist','narrow','knob','bend','swap']);
   function shuffle(input,rng){
     const a=input.slice();
     for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[j],a[i]]=[a[i],a[j]];}
@@ -96,7 +114,16 @@
     const pair=pool.find(Array.isArray);
     const ids=pair&&n>=2&&(!used.length?rng()<.42:!used.includes(pair[0]))?pair.slice():[];
     const order=shuffle(singles,rng).sort((a,b)=>used.includes(a)-used.includes(b));
-    for(const id of order)if(ids.length<n&&fits(id,ids))ids.push(id);
+    // Combine colour and geometry automatically when the scene permits it.
+    // Keep the two halves of a swap together and avoid reusing the last answer.
+    while(ids.length<n){
+      const options=order.filter(id=>fits(id,ids));
+      if(!options.length)break;
+      const fresh=options.filter(id=>!used.includes(id));
+      const pool=fresh.length?fresh:options;
+      const next=pool.find(id=>ids.every(other=>geometric.has(defs[id].op)!==geometric.has(defs[other].op)));
+      ids.push(next||pool[0]);
+    }
     return ids.length===n?ids.map(id=>spot(id,d,false)):null;
   }
   function video(scene,d,kinds,seed,prev=[]){
@@ -233,24 +260,53 @@
             r=B+shift;g=R+shift;b=G+shift;
             break;
           }
-          case 'wine': case 'red': case 'peach': case 'petal':
+          case 'red': case 'peach': case 'petal':
             a*=clamp((red-(op==='peach'?3:6))/(op==='petal'?39:24));
             if(op==='petal'){g+=.66*(R-G);b*=.74;}
-            else if(op==='wine'){r=B+.1*R;g+=.45*red;b=R*.9+B*.25;}
             else {r=B*.9;g+=.56*red;b=R*.87;}
             break;
-          case 'amber':
-            a*=clamp((R-B-12)/75);
-            r=R*.92;g=G*.47+B*.53;b+=.18*(R-B);break;
-          case 'tea':
-            a*=clamp((196-G)/100);
-            r=R*.69+110;g=G*.74+83;b=B*.78+45;break;
+          case 'matcha': {
+            // Dark coffee to iced matcha. A milk base lifts the dark lower half.
+            // Preserve the original ice and specular reflections.
+            const light=.3*R+.6*G+.1*B;
+            const u=(n%p.w+.5)/p.w,v=(Math.floor(n/p.w)+.5)/p.h;
+            const shade=1-.22*v-.23*(2*u-1)**2+.07*Math.sin(7*u);
+            a*=clamp((227-light)/96);
+            r=100*shade+.98*light;g=132*shade+.89*light;b=64*shade+.96*light;
+            break;
+          }
+          case 'grapefruit':
+            a*=clamp((R-B-7)/45);
+            r=.91*R+8;g=.44*G+.47*B;b=.22*R+.72*B;
+            break;
+          case 'wine':
+            // Red wine to a translucent amber, including the deep shadows.
+            a*=clamp((155-Math.min(G,B))/60);
+            r=96+.83*R;g=64+.53*R+.45*G;b=20+.78*B;
+            break;
+          case 'soda':
+            // Change the blue drink throughout the glass, retaining lemon and highlights.
+            a*=clamp((B-R-5)/28)*clamp((B-G+18)/26);
+            r=47+.93*B;g=.52*G+.3*R;b=.63*B+.27*R;
+            break;
           case 'aqua':
             a*=clamp((Math.max(blue,B-R-10)-4)/24);
             r=B;g=G*.68+R*.32;b=R*.84;break;
           case 'autumn':
+            if(p.def.user)a*=match(p.def.rgb,R,G,B);
             a*=clamp((G-B-4)/26)*clamp((G-R+12)/26);
             r=G*1.36+12;g=G*.70;b=B*.90;break;
+          case 'brew': {
+            // Imports: change a drink-like region into a different drink.
+            // Warm/dark liquids (coffee, juice) become matcha-like; cool ones become berry-like.
+            // Keeps shading and lets bright ice/specular highlights stay untouched.
+            a*=match(p.def.rgb,R,G,B);
+            const light=.3*R+.6*G+.1*B;
+            a*=clamp((236-light)/100);
+            if(R-B>18){r=34+.42*light;g=62+.52*light;b=24+.34*light;}
+            else{r=88+.50*light;g=20+.28*light;b=52+.42*light;}
+            break;
+          }
           case 'stripe': r=R*.73;g=G*.21;b=B*.25;break;
           case 'fabric': r=R*.58;g=G*.92;b=B*1.15+12;break;
           case 'lights':case 'parasols':
@@ -291,5 +347,5 @@
     apply(p,img,source,a);
     ctx.putImageData(img,p.x,p.y);
   }
-  window.AhaObjects={defs,photos,videos,photo,video,still,compile,draw,anchor,needsSource};
+  window.AhaObjects={defs,photos,videos,photo,video,alignDrinks,still,compile,draw,anchor,needsSource};
 })();

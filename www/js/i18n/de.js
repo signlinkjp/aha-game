@@ -6,7 +6,7 @@
       'opening.tap': 'Tippen zum Starten',
       'opening.note': 'Fotos werden nur auf deinem Gerät verarbeitet (kein Upload)',
 
-      'home.free': 'GRATIS ・ Aha-Erlebnisse aus Fotos',
+      'home.free': 'Aha-Erlebnisse aus Fotos',
       'home.playSample': 'Beispielszenen spielen',
       'home.playSampleSub': 'Löse Aha-Erlebnisse in generierter Kunst',
       'home.create': 'Mit einem Foto erstellen',
@@ -49,7 +49,7 @@
       'create.manual': 'Stellen wählen',
       'create.autoHint': 'Bild analysiert – natürliche, gut sichtbare Stellen wurden gewählt.',
       'create.autoRerun': 'Andere Stellen',
-      'create.manualHint': 'Tippe 1–3 Stellen (4–5 mit PRO; erneut tippen entfernt)',
+      'create.manualHint': 'Tippe 1–5 Stellen (erneut tippen entfernt)',
       'create.brush': 'Pinsel',
       'create.type': 'Änderungsart',
       'create.titleLabel': 'Rätseltitel (optional)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Es verändert sich langsam… merkst du es?',
       'export.cap2': '#AHA #AhaErlebnis #Gehirntraining',
 
-      'effect.objects': 'Objekte',
-      'effect.tones': 'Farbe und Licht',
       'effect.cover': 'Änderung bei Verdeckung',
       'effect.cut': 'Wechselt schlagartig',
       'video.solve': 'Rätsel lösen',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>Was ist ein Aha-Erlebnis?</h2>
-      <p>Etwas in einem Foto oder Video verändert sich mit der Zeit langsam…</p>
+      <p>Etwas in einem Foto verändert sich mit der Zeit langsam…</p>
       <p>Entdecke die Veränderung und genieße diesen „Aha!“-Moment – ein unterhaltsames Gehirntraining.</p>
       <h2>So wird gespielt</h2>
       <ol>
@@ -346,21 +344,14 @@
       <p>Unter „Mit einem Foto erstellen“ nutzt du <b>Auto</b> (Analyse auf dem Gerät wählt natürliche, auffällige Stellen) oder <b>Stellen wählen</b> (tippe 1–5 Stellen; 6 Änderungsarten – Farbe, Verschwinden, Größer, Drehen, Weichzeichnen, Licht – plus Pinselgröße).</p>
       <h2>An Freunde senden</h2>
       <p>Teile per <b>Code</b> oder <b>QR-Code</b>. Freunde tippen auf „Geteiltes Rätsel spielen“ und fügen den Code ein.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Video-Aha</b>: Ein Teil eines Videos verändert sich langsam.</li>
-        <li>⚡ <b>Aha-Duell</b>: zwei Spieler an einem Gerät – wer zuerst buzzert und 5 Punkte erreicht, gewinnt!</li>
-        <li>🛰️ Online-Räume kommen bald.</li>
-      </ul>
-      <p>PRO kostet ¥300 als Einmalkauf bis 31. Januar 2027 (Einführungspreis). Ab 1. Februar 2027 beträgt der normale Preis ¥500.</p>
       <h2>Kontakt</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Datenschutzerklärung</h2>
       <p>AHA („die App“) respektiert deine Fotos und deine Privatsphäre.</p>
-      <h2>1. Fotos und Videos</h2>
-      <p>Ausgewählte Fotos und Videos werden <b>nur auf deinem Gerät</b> analysiert, bearbeitet und angezeigt.</p>
+      <h2>1. Fotos</h2>
+      <p>Ausgewählte Fotos werden <b>nur auf deinem Gerät</b> analysiert, bearbeitet und angezeigt.</p>
       <p>Sie werden nie auf einen Server hochgeladen.</p>
       <h2>2. Gespeicherte Daten</h2>
       <p>Einstellungen (Sprache, Textgröße, Lautstärke usw.) und „Meine Rätsel“ werden nur auf diesem Gerät gespeichert. Es gibt kein Konto.</p>

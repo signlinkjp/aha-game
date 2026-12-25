@@ -3,7 +3,10 @@
 (function(){
   'use strict';
   const cache=new WeakMap();
-  const ops=['swap','add','waist','flip','narrow','material'];
+  // v1.0.7: uploads get the same change families as the bundled photos —
+  // shape (waist / narrow / bend / knob), appear (add), mirror (flip), swap, colour (material),
+  // plant (autumn) and drink recolour (brew). Every op is still a short numeric recipe.
+  const ops=['swap','add','waist','flip','narrow','bend','knob','material','autumn','brew'];
   const dist=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]));
   const norm=(x,y,w,h,W,H)=>[x/W,y/H,w/W,h/H];
   function encode(op,b,source,rgb){
@@ -98,7 +101,13 @@
         }
       }
       const score=Math.sqrt(count)*fill*Math.min(140,contrast)/(35+edge.sd);
-      candidates.push({box,edge,rgb,score,colour,dest,asym,at:motion.at});
+      // Classify a few change families from on-device colour/shape cues only.
+      // A drink-like region: tall, clearly saturated, uniform inside, in the lower part of the photo.
+      // Plants: green-dominant foliage (turns to autumn colours).
+      const chroma=Math.max(rgb[0],rgb[1],rgb[2])-Math.min(rgb[0],rgb[1],rgb[2]);
+      const plant=colour&&rgb[1]>rgb[0]+10&&rgb[1]>rgb[2]+10;
+      const drink=colour&&!plant&&chroma>=65&&edge.sd<=42&&ih>=iw*1.15&&(y+h/2)/H>=.3&&fill>=.5&&contrast>=50&&motion.stable;
+      candidates.push({box,edge,rgb,score,colour,dest,asym,at:motion.at,fill,aspect:Math.max(w,h)/Math.min(w,h),drink,plant});
     }
     const result=candidates.sort((a,b)=>b.score-a.score).slice(0,36);
     if(!frames)cache.set(base,result);
@@ -146,8 +155,12 @@
       if(a.at||!fits(spot(a,'material','gradual')))continue;
       const choices=[];
       if(a.colour)choices.push('material','material');
+      if(a.drink)choices.push('brew','brew');
+      if(a.plant)choices.push('autumn','autumn');
       if(a.edge.sd<45){
         choices.push('waist','narrow');
+        if(a.edge.sd<38)choices.push('bend');
+        if(a.colour&&a.edge.sd<34&&a.aspect<1.9)choices.push('knob');
         if(a.asym>15&&a.edge.sd<30)choices.push('flip','flip');
       }
       if(a.dest){

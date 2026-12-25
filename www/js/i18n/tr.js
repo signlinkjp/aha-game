@@ -6,7 +6,7 @@
       'opening.tap': 'Başlamak için dokun',
       'opening.note': 'Fotoğraflar yalnızca cihazında işlenir (yükleme yok)',
 
-      'home.free': 'ÜCRETSİZ ・ Fotoğraflarla Aha deneyimi',
+      'home.free': 'Fotoğraflarla Aha deneyimi',
       'home.playSample': 'Örnek sahneleri oyna',
       'home.playSampleSub': 'Oluşturulmuş sanatta Aha deneyimini çöz',
       'home.create': 'Fotoğraftan oluştur',
@@ -49,7 +49,7 @@
       'create.manual': 'Nokta seç',
       'create.autoHint': 'Görüntü analiz edildi; doğal ve kolay fark edilen noktalar seçildi.',
       'create.autoRerun': 'Noktaları değiştir',
-      'create.manualHint': '1–3 noktaya dokun (4–5 PRO ile; kaldırmak için tekrar dokun)',
+      'create.manualHint': '1–5 noktaya dokun (kaldırmak için tekrar dokun)',
       'create.brush': 'Fırça',
       'create.type': 'Değişim türü',
       'create.titleLabel': 'Bulmaca başlığı (isteğe bağlı)',
@@ -214,8 +214,6 @@
       'export.cap1': 'Yavaş yavaş değişiyor… fark edebilir misin?',
       'export.cap2': '#AHA #AhaDeneyimi #beyinantrenmanı',
 
-      'effect.objects': 'Nesneler',
-      'effect.tones': 'Renk ve ışık',
       'effect.cover': 'Önü kapandığında değişir',
       'effect.cut': 'Aniden değişir',
       'video.solve': 'Bulmacayı çöz',
@@ -333,7 +331,7 @@
 
       'howto.body': `
       <h2>Aha deneyimi nedir?</h2>
-      <p>Bir fotoğrafın veya videonun bir yeri zamanla yavaş yavaş değişir…</p>
+      <p>Bir fotoğrafın bir yeri zamanla yavaş yavaş değişir…</p>
       <p>Değişimi fark et ve o "Aha!" anının tadını çıkar — eğlenceli bir beyin antrenmanı.</p>
       <h2>Nasıl oynanır</h2>
       <ol>
@@ -347,21 +345,14 @@
       <p>(1–5 noktaya dokun; renk, kaybol, büyü, döndür, bulanıklaştır, ışık olmak üzere 6 değişim türü ve fırça boyutu) kullanabilirsin.</p>
       <h2>Arkadaşlarla paylaşma</h2>
       <p><b>Paylaşım kodu</b> veya <b>QR kod</b> ile paylaş. Arkadaşın "Paylaşılan bulmacayı oyna"ya dokunur ve kodu yapıştırır.</p>
-      <h2>PRO</h2>
-      <ul class="check-list">
-        <li>🎬 <b>Video Aha</b>: videonun bir kısmı yavaş yavaş değişir.</li>
-        <li>⚡ <b>Aha Düellosu</b>: tek cihazda iki oyuncu — önce basan ve 5 puana ulaşan kazanır!</li>
-        <li>🛰️ Çevrimiçi odalar yakında.</li>
-      </ul>
-      <p>PRO, 31 Ocak 2027'ye kadar ¥300 tek seferlik (lansman fiyatı). 1 Şubat 2027'den itibaren normal fiyat ¥500.</p>
       <h2>İletişim</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
       'privacy.body': `
       <h2>Gizlilik Politikası</h2>
       <p>AHA ("uygulama") fotoğraflarına ve gizliliğine saygı duyar.</p>
-      <h2>1. Fotoğraf ve videolar</h2>
-      <p>Seçilen fotoğraflar ve videolar <b>yalnızca cihazında</b> analiz edilir, düzenlenir ve gösterilir. Hiçbir sunucuya yüklenmez.</p>
+      <h2>1. Fotoğraflar</h2>
+      <p>Seçilen fotoğraflar <b>yalnızca cihazında</b> analiz edilir, düzenlenir ve gösterilir. Hiçbir sunucuya yüklenmez.</p>
       <h2>2. Saklanan bilgiler</h2>
       <p>Ayarlar (dil, metin boyutu, ses vb.) ve "Bulmacalarım" yalnızca bu cihazda (uygulama depolama alanında) saklanır. Hesap kaydı yoktur.</p>
       <h2>3. Paylaşım özelliği</h2>

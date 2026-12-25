@@ -4,6 +4,12 @@
   const $$ = s => Array.from(document.querySelectorAll(s));
   const t = window.t;
 
+  /* v1.0.7: 写真アハ（サンプル・作成・出題・送り合い）は無料で全解放。
+     動画アハ・課金(PRO)・アハ対戦・SNS縦動画書き出しは現在は表から外している
+     （将来のアップグレードで戻す。設計は notes/aha-video-mode-design.md）。 */
+  const VIDEO_FEATURE_ENABLED = false;
+  const PRO_UI_ENABLED = false;
+
   /* ---------- data ---------- */
   const SCENES = [
     { id: 'cafe', img: 'assets/samples/cafe.webp', key: 'scene.cafe' },
@@ -80,7 +86,6 @@
 
   const S = {
     screen: 'home', stack: [],
-    effects: window.Settings.get().effects === 'tones' ? 'tones' : 'objects',
     galleryDiff: 'easy',
     videoDiff: 'easy', videoMode: 'solve',
     editor: { base: null, spots: [], mode: 'auto', purpose: null, diff: 'normal', type: 'hue', brushR: 0.075, seed: 1, srcName: '' },
@@ -151,6 +156,7 @@
     go(prev);
   }
   function go(name) {
+    if (name === 'video' || name === 'battle' || name === 'export' || name === 'pro') name = 'home';
     if (S.screen === 'play' && name !== 'play') stopPlayLoop();
     if (S.screen === 'video' && name !== 'video') { stopVideoLoop(); exitVideoPlayback(); }
     if (S.screen === 'battle' && name !== 'battle') stopBattleLoop();
@@ -171,9 +177,9 @@
     if (name === 'library') renderLibrary();
     if (name === 'friends') renderFriends();
     if (name === 'play') enterPlay();
-    if (name === 'video') enterVideo();
-    if (name === 'battle') enterBattle();
-    if (name === 'export') prepareExport();
+    if (VIDEO_FEATURE_ENABLED && name === 'video') enterVideo();
+    if (PRO_UI_ENABLED && name === 'battle') enterBattle();
+    if (PRO_UI_ENABLED && name === 'export') prepareExport();
   }
 
   /* ---------- settings / i18n ---------- */
@@ -231,6 +237,7 @@
   /* ---------- PRO gating + modal + purchase/restore ---------- */
   let proModalAction = null;
   function refreshProUI() {
+    if (!PRO_UI_ENABLED) return;
     const pro = !!window.Settings.get().pro;
     const sub = $('#btnPro .cb-txt small');
     if (sub) sub.textContent = pro ? t('pro.unlocked') : t('home.proSub');
@@ -252,6 +259,7 @@
     if (S.screen === 'create') refreshCreateLabels();
   }
   function openProModal(leadKey, action) {
+    if (!PRO_UI_ENABLED || !$('#proModal')) { if (action) action(); return; }
     proModalAction = action || null;
     $('#proModalLead').textContent = t(leadKey || 'promodal.lead');
     $('#proModalList').innerHTML = ['f1', 'f2', 'f3', 'f4'].map(k =>
@@ -259,7 +267,7 @@
     refreshProUI();
     $('#proModal').classList.remove('hidden');
   }
-  function closeProModal() { $('#proModal').classList.add('hidden'); proModalAction = null; }
+  function closeProModal() { const m = $('#proModal'); if (m) m.classList.add('hidden'); proModalAction = null; }
   async function purchasePro(action) {
     const btns = $$('.js-pro-buy');
     const prev = btns.map(b => b.textContent);
@@ -297,8 +305,8 @@
     refreshProUI();
   }
   function requirePro(leadKey, action) {
-    if (window.Settings.get().pro) { action(); return; }
-    openProModal(leadKey, action);
+    // v1.0.7: 写真アハは無料で全解放。PRO の課金導線は今は出さない。
+    action();
   }
 
   /* ---------- HOME ---------- */
@@ -309,7 +317,7 @@
     return sample ? sample.thumb : 'assets/icon-192.png';
   }
   function renderMine() {
-    const list = window.Library.list();
+    const list = window.Library.list().filter(x => x.kind !== 'video');
     const sec = $('#mineSec');
     sec.classList.toggle('hidden', list.length === 0);
     const box = $('#mineList');
@@ -399,7 +407,7 @@
     if (existing) { window.Library.remove(existing.id); toast(t('fav.removed')); refreshFavButtons(); return; }
     const title = ($('#titleInput').value || '').trim() || t('create.title');
     const spots = ed.spots.map(s => Object.assign({}, s));
-    const prob = { img: window.AhaShare.toJpegDataURL(ed.base, 640, 0.58, window.Settings.get().pro ? '' : t('app.name')), spots, dur: 30, title };
+    const prob = { img: window.AhaShare.toJpegDataURL(ed.base, 640, 0.58), spots, dur: 30, title };
     const code = await window.AhaShare.encode(prob);
     const item = {
       id: 'l' + Date.now() + Math.floor(Math.random() * 900 + 100), key, kind: 'photo', title,
@@ -430,7 +438,7 @@
     return t('library.kind' + ({ sample: 'Sample', photo: 'Photo', received: 'Received', video: 'Video' }[kind] || 'Photo'));
   }
   function renderLibrary() {
-    const list = window.Library.list();
+    const list = window.Library.list().filter(x => x.kind !== 'video');
     const box = $('#libList');
     box.innerHTML = '';
     $('#libEmpty').classList.toggle('hidden', list.length > 0);
@@ -561,7 +569,9 @@
       const d = resolveDifficulty(opts.diffKey || S.galleryDiff);
       const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
       let spots = opts.spots;
-      if ((!spots || !spots.length) && S.effects==='objects') spots=AhaObjects.photo(sceneId,d,diffCount(d,seed),seed);
+      // Upgrade legacy circular corrections centred on a drink, including the rim.
+      if (sceneId==='cafe' && spots?.length) spots=AhaObjects.alignDrinks(spots,d);
+      if (!spots || !spots.length) spots=AhaObjects.photo(sceneId,d,diffCount(d,seed),seed);
       if (!spots || !spots.length) spots = window.AhaAnalyze.autoPick(base, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed });
       const sc = SCENES.find(x => x.id === sceneId);
       S.play = {
@@ -599,7 +609,7 @@
   function refreshCreateLabels() {
     if (!S.editor.base) { refreshFavButtons(); return; }
     const n = S.editor.spots.length;
-    const cap = window.Settings.get().pro ? 5 : 3;
+    const cap = 5;
     $('#spotCount').textContent = (S.editor.mode === 'manual' ? t('create.manual') + ' ' : '') + n + '/' + cap;
     refreshFavButtons();
   }
@@ -631,8 +641,8 @@
   }
   function uploadSpots(base,d,seed,avoid=[]){
     const count=diffCount(d,seed);
-    const selected=S.effects==='objects' ? AhaSubjects.plan(AhaSubjects.scan(base),base.width,base.height,
-      d,Array(count).fill('gradual'),seed,avoid,false) : [];
+    const selected=AhaSubjects.plan(AhaSubjects.scan(base),base.width,base.height,
+      d,Array(count).fill('gradual'),seed,avoid,false);
     if(selected.length===count)return selected;
     const fallback=AhaAnalyze.autoPick(base,{count,r:d.r,strength:d.strength,contrast:d.contrast,seed,avoid:avoid.concat(selected)});
     return AhaSubjects.complete(selected,fallback,base.height/base.width);
@@ -647,7 +657,6 @@
   function updateCreatePurpose() {
     const ed = S.editor;
     const make = ed.purpose === 'make';
-    $('#createEditor .effect-picker').classList.toggle('hidden',make&&ed.mode==='manual');
     $('#makePane').classList.toggle('hidden', !make);
     $('#btnFavCreate').classList.toggle('hidden', !make);
     $('#btnPurposeMake').classList.toggle('active', make);
@@ -707,12 +716,8 @@
         ed.spots.splice(i, 1); drawEditor(); refreshCreateLabels(); window.Audio2.se('tap'); return;
       }
     }
-    const cap = window.Settings.get().pro ? 5 : 3;
-    if (ed.spots.length >= cap) {
-      if (!window.Settings.get().pro) openProModal('promodal.fManual');
-      else toast(t('create.capMax'));
-      return;
-    }
+    const cap = 5;
+    if (ed.spots.length >= cap) { toast(t('create.capMax')); return; }
     ed.spots.push({
       x: +x.toFixed(4), y: +y.toFixed(4), r: ed.brushR, t: ed.type, s: 0.78,
       dir: Math.random() < 0.5 ? -1 : 1, start: 0
@@ -751,7 +756,7 @@
     const ed = S.editor;
     if (!ed.spots.length) { toast(t('create.needSpots')); return; }
     const p = editorProblem();
-    const img = window.AhaShare.toJpegDataURL(p.baseCanvas, 640, 0.58, window.Settings.get().pro ? '' : t('app.name'));
+    const img = window.AhaShare.toJpegDataURL(p.baseCanvas, 640, 0.58);
     await openShare({ img, spots: p.spots, dur: p.dur, title: p.title });
   }
 
@@ -817,13 +822,12 @@
   function speedIdxOf(sec) { return Math.max(0, SPEEDS.indexOf(sec)); }
   function updateSpeedUI() {
     const P = S.play; if (!P) return;
-    const pro = !!window.Settings.get().pro;
     $$('#speedChips .chip').forEach(c => c.classList.toggle('active', +c.dataset.sec === P.startDur));
     const rg = $('#customSecRange');
-    rg.disabled = !pro;
-    $('#customSecRow').classList.toggle('locked', !pro);
-    if (pro) rg.value = Math.min(60, Math.max(5, P.startDur));
-    $('#customSecVal').textContent = pro ? (P.startDur + t('play.resultSec')) : 'PRO';
+    rg.disabled = false;
+    $('#customSecRow').classList.remove('locked');
+    rg.value = Math.min(60, Math.max(5, P.startDur));
+    $('#customSecVal').textContent = P.startDur + t('play.resultSec');
     $('#btnPlayStart').textContent = t('play.tapStartSec', { s: P.startDur });
   }
   function startRun(sec) {
@@ -1065,7 +1069,7 @@
     if (seed === P.seed) seed = (seed + 7919) % 1e9;
     let spots = null;
     for (let tries = 0; tries < 12; tries++) {
-      spots = S.effects==='objects' && P.scene && AhaObjects.photo(P.scene,d,diffCount(d,seed),seed,P.spots);
+      spots = P.scene && AhaObjects.photo(P.scene,d,diffCount(d,seed),seed,P.spots);
       if (!P.scene) spots=uploadSpots(P.baseCanvas,d,seed,P.spots);
       if (!spots) spots = window.AhaAnalyze.autoPick(P.baseCanvas, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed, avoid: P.spots });
       if (spotsSig(spots) !== oldSig) break;
@@ -1129,7 +1133,7 @@
   async function buildProblemFromPlay() {
     const P = S.play;
     if (P.scene) return { scene: P.scene, dur: P.dur, spots: P.spots, title: '' };
-    return { img: window.AhaShare.toJpegDataURL(P.baseCanvas, 640, 0.58, window.Settings.get().pro ? '' : t('app.name')), spots: P.spots, dur: P.dur, title: P.title || '' };
+    return { img: window.AhaShare.toJpegDataURL(P.baseCanvas, 640, 0.58), spots: P.spots, dur: P.dur, title: P.title || '' };
   }
   async function openShare(probLite) {
     S.share = probLite;
@@ -1259,7 +1263,6 @@
       b.classList.toggle('active', selected);
       b.setAttribute('aria-pressed', String(selected));
     });
-    $('#videoPick .effect-picker').classList.toggle('hidden',mode==='make');
     $('#videoModeHint').textContent = t(mode === 'solve' ? 'video.solveHint' : 'video.msgPick');
     renderVideoDiffChips();
   }
@@ -1402,12 +1405,12 @@
     const radius = videoSpotRadius(d);
     const seen = opts.avoidPrev ? (V.seen || []) : [];
     const prevEff = opts.avoidPrev ? (V.prevEffects || []) : [];
-    if (V.mode==='solve' && S.effects==='objects' && V.sampleId) {
+    if (V.mode==='solve' && V.sampleId) {
       V.spots=AhaObjects.video(V.sampleId,d,kinds,V.seed,prevEff);
       V.planKinds=V.spots.map(s=>s.kind);
       return;
     }
-    const selected=V.mode==='solve'&&S.effects==='objects'&&V.subjects ?
+    const selected=V.mode==='solve'&&V.subjects ?
       AhaSubjects.plan(V.subjects,V.W,V.H,d,kinds,V.seed,seen,true) : [];
     if(selected.length===kinds.length){
       V.spots=selected;V.planKinds=selected.map(s=>s.kind);return;
@@ -1570,7 +1573,7 @@
       }
     }
     for (let i=0; i<detail.length; i++) detail[i] = Math.min(1, detail[i]);
-    const subjects=complete&&!V.sampleId&&V.mode==='solve'&&S.effects==='objects'
+    const subjects=complete&&!V.sampleId&&V.mode==='solve'
       ? AhaSubjects.scan(V.canvas,frames) : [];
     return { motion: mot, occ, tones, detail, complete, subjects };
   }
@@ -1579,14 +1582,17 @@
     V.dirty = true;
     const ready = V.phase === 'ready', solve = V.mode === 'solve';
     const result = V.phase === 'found' || V.phase === 'reveal';
-    const msgKey = V.phase === 'loading' ? 'receive.loading' :
-      ready ? (solve ? 'video.solveHint' : 'video.msgPick') :
+    const loading=V.phase==='loading', picking=ready||loading;
+    const msgKey = picking ? (solve ? 'video.solveHint' : 'video.msgPick') :
       V.phase === 'playing' ? 'video.msgPlaying' : V.phase === 'ended' ? 'play.msgDone' :
       V.phase === 'found' ? 'video.msgFound' : 'video.msgReveal';
     $('#videoMsg').textContent = t(msgKey);
     $('#btnVideoStart').textContent = t(solve ? 'play.tapStart' : 'video.spotSet');
     $('#btnVideoAuto').textContent = t(solve ? 'clearbar.new' : 'video.auto');
-    $('#videoPickControls').classList.toggle('hidden', !ready);
+    // Reserve control space while the clip loads. Otherwise the back-to-picker
+    // button jumps under the player's finger when the first frame becomes ready.
+    $('#videoStage').classList.toggle('loading-clip',loading);
+    $('#videoPickControls').classList.toggle('hidden', !picking);
     $('#videoPlayControls').classList.toggle('hidden', !result && V.phase !== 'playing' && V.phase !== 'ended');
     $('#btnVideoReveal').classList.toggle('hidden', result);
     $('#btnVideoNew').classList.toggle('hidden', !result || !solve);
@@ -1597,11 +1603,11 @@
       b.setAttribute('aria-pressed', String(on));
     });
     $('#videoProgress').classList.toggle('hidden', V.phase !== 'playing' && V.phase !== 'ended');
-    $('#btnFavVideo').classList.toggle('hidden', V._busy || !V.sampleId);
+    $('#btnFavVideo').classList.toggle('hidden', !V.sampleId);
     setVideoSoundUI();
     const pips = $('#videoPips');
-    if (pips) pips.innerHTML = V.spots.map(sp => '<i class="pip' + (sp.found ? ' found' : '') + '"></i>').join('');
-    const picking = ready;
+    const targets=loading ? videoPlanKinds(V.diffKey,V.seed).map(()=>({})) : V.spots;
+    if (pips) pips.innerHTML = targets.map(sp => '<i class="pip' + (sp.found ? ' found' : '') + '"></i>').join('');
     $('#videoStageDiff').classList.toggle('hidden', !picking);
     $('#videoStageRule').classList.toggle('hidden', !picking);
     renderVideoAnswer();
@@ -1916,7 +1922,7 @@
       const base = await getSceneCanvas(sc.id);
       if (S.battle !== B) return;
       const seed = Math.floor(Math.random() * 1e9);
-      const spots = (S.effects==='objects'&&AhaObjects.photo(sc.id,resolveDifficulty('easy'),1,seed))||
+      const spots = AhaObjects.photo(sc.id,resolveDifficulty('easy'),1,seed)||
         window.AhaAnalyze.autoPick(base, { count: 1, r: 0.085, strength: 0.85, seed });
       spots[0].found = false;
       B.scene = sc.id; B.seed = seed;
@@ -2083,7 +2089,7 @@
     $$('#exportScenes .export-scene').forEach(b => b.classList.toggle('active', b.dataset.scene === id));
     try {
       EX.base = await getSceneCanvas(id);
-      EX.spots = (S.effects==='objects'&&AhaObjects.photo(id,resolveDifficulty('easy'),1,Math.floor(Math.random()*1e9)))||
+      EX.spots = AhaObjects.photo(id,resolveDifficulty('easy'),1,Math.floor(Math.random()*1e9))||
         window.AhaAnalyze.autoPick(EX.base, { count: 1, r: 0.085, strength: 0.85, seed: Math.floor(Math.random() * 1e9) });
       EX.work = document.createElement('canvas'); EX.work.width = EX.base.width; EX.work.height = EX.base.height;
       EX.stage = new window.AhaRender.Stage(EX.work);
@@ -2140,19 +2146,7 @@
   }
 
   /* ---------- EVENTS ---------- */
-  function refreshEffects(){
-    $$('.effect-picker button').forEach(b=>{
-      const active=b.dataset.style===S.effects;
-      b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
-    });
-  }
   function bind() {
-    refreshEffects();
-    $$('.effect-picker button').forEach(b=>b.addEventListener('click',()=>{
-      S.effects=b.dataset.style; refreshEffects();
-      window.Settings.set('effects',S.effects);
-      if(b.closest('#createEditor')&&S.editor.base&&S.editor.mode==='auto')runAutoSpots();
-    }));
     // opening
     $('#btnOpeningStart').addEventListener('click', () => {
       $('#opening').classList.add('gone');
@@ -2172,13 +2166,13 @@
     $('#btnFriends').addEventListener('click', () => { window.Audio2.se('tap'); nav('friends'); });
     $('#btnMineAll').addEventListener('click', () => { window.Audio2.se('tap'); nav('library'); });
     $('#btnLibHome').addEventListener('click', () => { window.Audio2.se('tap'); nav('home'); });
-    $('#btnPro').addEventListener('click', () => { window.Audio2.se('tap'); nav('pro'); });
+    const proBtn = $('#btnPro'); if (proBtn) proBtn.addEventListener('click', () => { window.Audio2.se('tap'); nav('pro'); });
     $$('[data-goto]').forEach(b => b.addEventListener('click', () => { window.Audio2.se('tap'); nav(b.dataset.goto); }));
 
     // favorites (☆)
     $('#btnFavPlay').addEventListener('click', toggleFavPlay);
     $('#btnFavCreate').addEventListener('click', toggleFavCreate);
-    $('#btnFavVideo').addEventListener('click', toggleFavVideo);
+    const favVideoBtn = $('#btnFavVideo'); if (favVideoBtn) favVideoBtn.addEventListener('click', toggleFavVideo);
     // friends
     $('#btnFriendSave').addEventListener('click', saveFriendForm);
     $('#btnFriendCancel').addEventListener('click', () => { window.Audio2.se('tap'); resetFriendForm(); });
@@ -2272,90 +2266,93 @@
     $('#btnReceiveLoad').addEventListener('click', () => playFromCode($('#receiveCode').value));
     $('#btnReceiveDemo').addEventListener('click', insertDemoCode);
 
-    // pro (PRO-gated actions open the PRO modal when locked)
-    $('#btnGoVideo').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fVideo', () => nav('video')); });
-    $('#btnGoBattle').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fBattle', () => { enterBattle(); nav('battle'); }); });
-    $('#btnGoExport').addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fExport', () => { nav('export'); }); });
-    $('#btnGoRoom').addEventListener('click', ev => { ev.preventDefault(); window.Audio2.se('tap'); toast(t('pro.soon')); });
-    // PRO purchase / restore / local lock
-    $$('.js-pro-buy').forEach(b => b.addEventListener('click', () => {
-      window.Audio2.se('tap');
-      const inModal = !!b.closest('#proModal');
-      const act = inModal ? proModalAction : null;
-      purchasePro(act);
-    }));
-    $$('.js-pro-restore').forEach(b => b.addEventListener('click', () => {
-      window.Audio2.se('tap');
-      const inModal = !!b.closest('#proModal');
-      const act = inModal ? proModalAction : null;
-      restorePro(act);
-    }));
-    $('#btnProLockLocal').addEventListener('click', () => { window.Audio2.se('tap'); lockProLocal(); });
-    $('#btnProRestore').addEventListener('click', () => { window.Audio2.se('tap'); restorePro(null); });
-    $('#btnProClose').addEventListener('click', () => { window.Audio2.se('tap'); closeProModal(); });
-    $('#proModal').addEventListener('click', ev => { if (ev.target === $('#proModal')) closeProModal(); });
+    // PRO / battle / export / video screens are hidden for now (PRO_UI_ENABLED = false).
+    // Their handlers stay dormant so the future paid upgrade can be re-attached.
+    if (PRO_UI_ENABLED) {
+      const goVideo = $('#btnGoVideo'); if (goVideo) goVideo.addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fVideo', () => nav('video')); });
+      const goBattle = $('#btnGoBattle'); if (goBattle) goBattle.addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fBattle', () => { enterBattle(); nav('battle'); }); });
+      const goExport = $('#btnGoExport'); if (goExport) goExport.addEventListener('click', () => { window.Audio2.se('tap'); requirePro('promodal.fExport', () => { nav('export'); }); });
+      const goRoom = $('#btnGoRoom'); if (goRoom) goRoom.addEventListener('click', ev => { ev.preventDefault(); window.Audio2.se('tap'); toast(t('pro.soon')); });
+      $$('.js-pro-buy').forEach(b => b.addEventListener('click', () => {
+        window.Audio2.se('tap');
+        const inModal = !!b.closest('#proModal');
+        const act = inModal ? proModalAction : null;
+        purchasePro(act);
+      }));
+      $$('.js-pro-restore').forEach(b => b.addEventListener('click', () => {
+        window.Audio2.se('tap');
+        const inModal = !!b.closest('#proModal');
+        const act = inModal ? proModalAction : null;
+        restorePro(act);
+      }));
+      const lockBtn = $('#btnProLockLocal'); if (lockBtn) lockBtn.addEventListener('click', () => { window.Audio2.se('tap'); lockProLocal(); });
+      const restoreBtn = $('#btnProRestore'); if (restoreBtn) restoreBtn.addEventListener('click', () => { window.Audio2.se('tap'); restorePro(null); });
+      const closeBtn = $('#btnProClose'); if (closeBtn) closeBtn.addEventListener('click', () => { window.Audio2.se('tap'); closeProModal(); });
+      const modal = $('#proModal'); if (modal) modal.addEventListener('click', ev => { if (ev.target === modal) closeProModal(); });
+    }
     window.addEventListener('prochange', () => { refreshProUI(); });
 
     // custom seconds (PRO)
     $('#customSecRange').addEventListener('input', ev => {
       const P = S.play; if (!P || P.phase !== 'ready') return;
-      if (!window.Settings.get().pro) { ev.target.value = P.startDur; return; }
       P.startDur = +ev.target.value; updateSpeedUI();
     });
-    $('#customSecRow').addEventListener('click', ev => {
-      if (ev.target.id === 'customSecRange') return;
-      if (!window.Settings.get().pro) openProModal('promodal.fManual');
-    });
 
-    // export (SNS vertical video)
-    $('#exportSec').addEventListener('input', ev => { EX.sec = +ev.target.value; $('#exportSecVal').textContent = EX.sec + 's'; });
-    $('#btnExportStart').addEventListener('click', () => { window.Audio2.se('tap'); startExport(); });
+    // export (SNS vertical video) — hidden for now, re-attached when PRO_UI_ENABLED becomes true
+    if (PRO_UI_ENABLED) {
+      const exportSec = $('#exportSec'); if (exportSec) exportSec.addEventListener('input', ev => { EX.sec = +ev.target.value; $('#exportSecVal').textContent = EX.sec + 's'; });
+      const exportStart = $('#btnExportStart'); if (exportStart) exportStart.addEventListener('click', () => { window.Audio2.se('tap'); startExport(); });
+    }
 
-    // video
-    $$('#videoModes button').forEach(b => b.addEventListener('click', () => setVideoMode(b.dataset.mode)));
-    $('#btnVideoChoose').addEventListener('click', enterVideo);
-    $('#btnVideoNew').addEventListener('click', () => resetVideo(true));
-    $$('#videoCompare button').forEach(b => b.addEventListener('click', () => {
-      const V = S.video;
-      if (!V || (V.phase !== 'found' && V.phase !== 'reveal')) return;
-      V.before = b.dataset.before === '1';
-      refreshVideoLabels();
-    }));
-    $('#fileVideo').addEventListener('change', async ev => {
-      const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
-      if (!f) return;
-      try { await setupVideo(URL.createObjectURL(f)); } catch (e) { toast(t('video.readErr')); }
-    });
-    $('#videoCanvas').addEventListener('click', videoTap);
-    $('#btnVideoAuto').addEventListener('click', () => { window.Audio2.se('tap'); videoAutoSpot(); });
-    $('#btnVideoStart').addEventListener('click', () => { window.Audio2.se('tap'); videoStart(); });
-    $('#btnVideoReveal').addEventListener('click', () => {
-      const V = S.video; if (!V) return;
-      if (V.phase !== 'playing' && V.phase !== 'ended') return;
-      V.phase = 'reveal'; V.q = 1; window.Audio2.se('tap'); pauseVideoForResult(); refreshVideoLabels();
-    });
-    $('#btnVideoAgain').addEventListener('click', () => { resetVideo(false); window.Audio2.se('tap'); });
-    $('#btnVideoSound').addEventListener('click', async () => {
-      const V = S.video; if (!V || V.phase !== 'playing') return;
-      V.soundBlocked = false;
-      V.el.muted = false;
-      try { V.el.volume = 1; } catch (e) { }
-      window.Audio2.hold();
-      const run = V.run;
-      try { await V.el.play(); } catch (e) {
-        if (S.video !== V || V.run !== run || V.phase !== 'playing') return;
-        V.soundBlocked = true; V.el.muted = true;
-      }
-      setVideoSoundUI();
-      window.Audio2.se('tap');
-    });
+    if (VIDEO_FEATURE_ENABLED) {
+      // video
+      $$('#videoModes button').forEach(b => b.addEventListener('click', () => setVideoMode(b.dataset.mode)));
+      $('#btnVideoChoose').addEventListener('click', enterVideo);
+      $('#btnVideoNew').addEventListener('click', () => resetVideo(true));
+      $$('#videoCompare button').forEach(b => b.addEventListener('click', () => {
+        const V = S.video;
+        if (!V || (V.phase !== 'found' && V.phase !== 'reveal')) return;
+        V.before = b.dataset.before === '1';
+        refreshVideoLabels();
+      }));
+      $('#fileVideo').addEventListener('change', async ev => {
+        const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+        if (!f) return;
+        try { await setupVideo(URL.createObjectURL(f)); } catch (e) { toast(t('video.readErr')); }
+      });
+      $('#videoCanvas').addEventListener('click', videoTap);
+      $('#btnVideoAuto').addEventListener('click', () => { window.Audio2.se('tap'); videoAutoSpot(); });
+      $('#btnVideoStart').addEventListener('click', () => { window.Audio2.se('tap'); videoStart(); });
+      $('#btnVideoReveal').addEventListener('click', () => {
+        const V = S.video; if (!V) return;
+        if (V.phase !== 'playing' && V.phase !== 'ended') return;
+        V.phase = 'reveal'; V.q = 1; window.Audio2.se('tap'); pauseVideoForResult(); refreshVideoLabels();
+      });
+      $('#btnVideoAgain').addEventListener('click', () => { resetVideo(false); window.Audio2.se('tap'); });
+      $('#btnVideoSound').addEventListener('click', async () => {
+        const V = S.video; if (!V || V.phase !== 'playing') return;
+        V.soundBlocked = false;
+        V.el.muted = false;
+        try { V.el.volume = 1; } catch (e) { }
+        window.Audio2.hold();
+        const run = V.run;
+        try { await V.el.play(); } catch (e) {
+          if (S.video !== V || V.run !== run || V.phase !== 'playing') return;
+          V.soundBlocked = true; V.el.muted = true;
+        }
+        setVideoSoundUI();
+        window.Audio2.se('tap');
+      });
+    }
 
-    // battle
-    $('#btnBattleStart').addEventListener('click', () => { window.Audio2.se('tap'); startBattle(); });
-    $('#btnBattleAgain').addEventListener('click', () => { window.Audio2.se('tap'); startBattle(); });
-    $('#btnBuzz1').addEventListener('click', () => buzz(1));
-    $('#btnBuzz2').addEventListener('click', () => buzz(2));
-    $('#battleCanvas').addEventListener('click', onBattleTap);
+    // battle — hidden with the PRO screen for now (PRO_UI_ENABLED = false)
+    if (PRO_UI_ENABLED) {
+      const bStart = $('#btnBattleStart'); if (bStart) bStart.addEventListener('click', () => { window.Audio2.se('tap'); startBattle(); });
+      const bAgain = $('#btnBattleAgain'); if (bAgain) bAgain.addEventListener('click', () => { window.Audio2.se('tap'); startBattle(); });
+      const buzz1 = $('#btnBuzz1'); if (buzz1) buzz1.addEventListener('click', () => buzz(1));
+      const buzz2 = $('#btnBuzz2'); if (buzz2) buzz2.addEventListener('click', () => buzz(2));
+      const bCanvas = $('#battleCanvas'); if (bCanvas) bCanvas.addEventListener('click', onBattleTap);
+    }
 
     // settings
     buildLangGrid();
@@ -2366,7 +2363,7 @@
     $('#tgFx').addEventListener('click', () => { const s = window.Settings.get(); window.Settings.set('fx', !s.fx); refreshSettingsUI(); });
     $('#rgBgm').addEventListener('input', ev => window.Settings.set('bgmVol', +ev.target.value));
     $('#rgSe').addEventListener('input', ev => window.Settings.set('seVol', +ev.target.value));
-    $('#btnResetSettings').addEventListener('click', () => { window.Settings.reset(); S.effects='objects'; refreshEffects(); refreshSettingsUI(); applySettings(); toast(t('settings.reset')); });
+    $('#btnResetSettings').addEventListener('click', () => { window.Settings.reset(); refreshSettingsUI(); applySettings(); toast(t('settings.reset')); });
   }
 
   /* ---------- INIT ---------- */
@@ -2406,10 +2403,12 @@
     addDifficulty: (key, profile) => { DIFFICULTY_PROFILES[key] = Object.assign({ order: 99, enabled: true, labelKey: 'diff.' + key, minCount: 1, maxCount: 1, r: 0.1, strength: 0.8, contrast: 1 }, profile || {}); DIFFICULTY_PROFILES[key].key = key; return DIFFICULTY_PROFILES[key]; },
     removeDifficulty: (key) => { delete DIFFICULTY_PROFILES[key]; },
     proInfo: () => ({
-      pro: !!window.Settings.get().pro, storeKit: window.Pro.storeKitAvailable(),
-      price: window.Pro.currentPrice(), productId: window.Pro.PRODUCT_ID,
-      entitlement: window.Pro.entitlement(),
-      priceAt: (ms) => window.Pro.currentPrice(ms)
+      pro: !!window.Settings.get().pro,
+      storeKit: window.Pro ? window.Pro.storeKitAvailable() : false,
+      price: window.Pro ? window.Pro.currentPrice() : null,
+      productId: window.Pro ? window.Pro.PRODUCT_ID : null,
+      entitlement: window.Pro ? window.Pro.entitlement() : null,
+      priceAt: (ms) => window.Pro ? window.Pro.currentPrice(ms) : null
     }),
     shareText: () => composedShareText(),
     favKeys: () => ({ play: S.play ? playFavKey(S.play) : null }),

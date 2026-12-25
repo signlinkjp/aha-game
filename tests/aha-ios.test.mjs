@@ -95,7 +95,14 @@ test('www/ carries the あは app and its offline assets', () => {
   assert.match(html, /<title>あは \| AHA/);
   assert.match(html, /id="opening"/);
   assert.match(html, /id="filePhoto"[^>]*accept="image\/\*"/);
-  assert.match(html, /id="fileVideo"[^>]*accept="video\/\*"/);
+  assert.match(html, /id="filePhoto"[^>]*accept="image\/\*"/);
+  // v1.0.7: video / PRO / battle / export UI is removed from the app shell (dormant files stay on disk)
+  for (const gone of ['fileVideo', 'scr-video', 'videoSampleGrid', 'btnGoVideo', 'scr-pro', 'btnPro', 'proModal', 'scr-battle', 'scr-export', 'btnGoBattle', 'btnGoExport']) assert.ok(!html.includes(`id="${gone}"`), `index.html must not ship #${gone}`);
+  assert.ok(!html.includes('pro-tag'), 'no PRO tag in index.html');
+  assert.ok(!html.includes('src="js/pro.js"'), 'index.html must not load js/pro.js');
+  assert.ok(!html.includes('src="js/video-maps.js"'), 'index.html must not load js/video-maps.js');
+  assert.ok(exists('www/js/pro.js') && exists('www/js/video-maps.js'), 'dormant PRO / video-map files remain for the future upgrade');
+  assert.ok(exists('www/assets/samples/demo-video.webm'), 'CI compat demo-video.webm must stay');
   assert.match(html, /data-i18n="app.name"/);
   for (const rel of [
     'css/app.css',
@@ -230,10 +237,10 @@ test('CapApp-SPM package points at capacitor-swift-pm 7.6.11', () => {
 
 // ------------------------------------------------------------ Xcode project
 
-test('project.pbxproj carries the あは identity and version 1.0 (106)', () => {
+test('project.pbxproj carries the あは identity and version 1.0 (107)', () => {
   assert.equal((PBXPROJ.match(/PRODUCT_BUNDLE_IDENTIFIER = jp\.tmaks\.aha;/g) || []).length, 2);
   assert.equal((PBXPROJ.match(/MARKETING_VERSION = 1\.0;/g) || []).length, 2);
-  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 106;/g) || []).length, 2);
+  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 107;/g) || []).length, 2);
   assert.doesNotMatch(PBXPROJ, /MARKETING_VERSION = 1\.0\.0;/);
   assert.equal((PBXPROJ.match(/IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/g) || []).length, 4);
   assert.match(PBXPROJ, /PRODUCT_NAME = "\$\(TARGET_NAME\)";/);
@@ -243,7 +250,7 @@ test('project.pbxproj carries the あは identity and version 1.0 (106)', () => 
   assert.match(PBXPROJ, /developmentRegion = ja;/);
 });
 
-test('the workflow version-read logic returns 1.0 and 106 from project.pbxproj', () => {
+test('the workflow version-read logic returns 1.0 and 107 from project.pbxproj', () => {
   const pbx = read('ios/App/App.xcodeproj/project.pbxproj').toString('utf8');
   const mv = pbx.match(/^(.*)$/m);
   assert.ok(mv);
@@ -252,7 +259,7 @@ test('the workflow version-read logic returns 1.0 and 106 from project.pbxproj',
   const marketing = marketingMatch.match(/MARKETING_VERSION = ([0-9.]+);/)[1];
   const build = buildMatch.match(/CURRENT_PROJECT_VERSION = ([0-9]+);/)[1];
   assert.equal(marketing, '1.0');
-  assert.equal(build, '106');
+  assert.equal(build, '107');
   assert.ok(WORKFLOW.includes(`'MARKETING_VERSION = [0-9.]+;'`));
   assert.ok(WORKFLOW.includes(`'CURRENT_PROJECT_VERSION = [0-9]+;'`));
 });
@@ -495,13 +502,13 @@ test('SETUP_SAFARI.md and README.md exist and name the settled values', () => {
 test('v1.0.2 + v1.0.3 web bundle: PRO purchase/restore, direction hint, answer review, BGM v3, fixed difficulty counts, video kinds, clear bar, 2-way create', () => {
   const html = text('www/index.html');
   // new UI hooks shipped in www/
-  for (const id of ['playHintDir', 'answerReview', 'cmpBefore', 'cmpAfter', 'btnCmpBox', 'proStatus', 'btnProBuy', 'btnProRestore', 'btnProLockLocal', 'btnProBuyModal', 'clearActions', 'btnClearNew', 'btnClearSame', 'btnClearBack', 'videoSampleGrid', 'videoDiffChips', 'videoStageDiffChips', 'videoAnswer', 'videoAnswerList', 'btnPurposePlay', 'btnPurposeMake', 'makePane', 'createDiffChips']) {
+  for (const id of ['playHintDir', 'answerReview', 'cmpBefore', 'cmpAfter', 'btnCmpBox', 'clearActions', 'btnClearNew', 'btnClearSame', 'btnClearBack', 'btnPurposePlay', 'btnPurposeMake', 'makePane', 'createDiffChips', 'customSecRange', 'customSecRow']) {
     assert.ok(html.includes(`id="${id}"`), `index.html missing #${id}`);
   }
   assert.ok(!html.includes('id="btnReviewAgain"'), 'duplicated もう一回問題を見る button should be gone');
   assert.ok(!html.includes('id="btnPlayAgain"'), 'old duplicated もう一度 row button should be gone');
-  assert.ok(html.includes('src="js/pro.js"'), 'index.html must load js/pro.js');
-  assert.ok(exists('www/js/pro.js'), 'www/js/pro.js missing');
+  assert.ok(!html.includes('src="js/pro.js"'), 'v1.0.7: PRO module is dormant (not loaded)');
+  assert.ok(exists('www/js/pro.js'), 'www/js/pro.js missing (dormant future hook)');
   // PRO entitlement module: StoreKit product id + prices + restore/lock
   const pro = text('www/js/pro.js');
   assert.match(pro, /jp\.tmaks\.aha\.pro/);
@@ -585,6 +592,51 @@ test('v1.0.2 + v1.0.3 web bundle: PRO purchase/restore, direction hint, answer r
     for (const k of ['pro.note', 'promodal.lead', 'promodal.try']) assert.doesNotMatch(String(d[k]), /試作|おためし|prototype|Prototyp|prototipo|試用版|プロトタイプ/i, `${code}.${k} still has trial wording`);
   }
   assert.equal(W.I18N.ja['pro.soon'], '近日公開');
-  assert.match(W.I18N.ja['howto.body'], /<ul class="check-list">/);
-  assert.match(W.I18N.ja['howto.body'], /近日公開/);
+});
+
+test('v1.0.7 web bundle: free photo app (no PRO / video in the UI), hidden video design hooks, upload change families, 20-language free wording', () => {
+  const html = text('www/index.html');
+  const app = text('www/js/app.js');
+  const css = text('www/css/app.css');
+  const subj = text('www/js/subjects.js');
+  const obj = text('www/js/objects.js');
+  // dormant feature flags + free full unlock
+  assert.match(app, /const VIDEO_FEATURE_ENABLED = false;/);
+  assert.match(app, /const PRO_UI_ENABLED = false;/);
+  assert.match(app, /function requirePro\(leadKey, action\) \{\n[^\n]*\n\s+action\(\);/);
+  assert.match(app, /const cap = 5;/);
+  assert.doesNotMatch(app, /toJpegDataURL\([^)]*window\.Settings\.get\(\)\.pro/);
+  assert.match(app, /function go\(name\) \{\n[^\n]*name = 'home';/);
+  assert.match(app, /filter\(x => x\.kind !== 'video'\)/);
+  // play layout v1.0.7: portrait full-bleed + landscape compact topbar & slim rail
+  assert.ok(css.includes('#scr-play .play-wrap{margin-inline:-.3rem}'));
+  assert.ok(css.includes('grid-template-columns:minmax(0,1fr) minmax(112px,18vw)'));
+  assert.ok(css.includes('--cvh:calc(100dvh - 44px)'));
+  // uploads: 10 change families incl. plant autumn + drink brew
+  for (const op of ['swap', 'add', 'waist', 'flip', 'narrow', 'bend', 'knob', 'material', 'autumn', 'brew']) assert.ok(subj.includes(`'${op}'`), `subjects.js missing op ${op}`);
+  assert.match(obj, /case 'brew':/);
+  assert.match(obj, /case 'autumn':/);
+  assert.match(obj, /if\(p\.def\.user\)a\*=match\(p\.def\.rgb,R,G,B\)/);
+  assert.ok(exists('www/assets/samples/demo-video.webm'), 'CI compat file kept');
+  // 20 languages: visible copy has no PRO / price / video-puzzle wording; hidden keys retained (311)
+  const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi', 'id', 'ms', 'ar', 'tr', 'nl', 'pl', 'hi', 'fil'];
+  const sandbox = { window: {}, navigator: { language: 'ja' } };
+  vm.createContext(sandbox);
+  vm.runInContext(text('www/js/i18n.js'), sandbox);
+  for (const code of LANGS) vm.runInContext(text(`www/js/i18n/${code}.js`), sandbox);
+  const W = sandbox.window;
+  const banned = /(?:^|[^a-zA-Z])PRO(?:[^a-zA-Z]|$)|¥|有料|課金|動画|影片|视频|วิดีโอ|वीडियो|فيديو|wideo|video/i;
+  for (const code of LANGS) {
+    const d = W.I18N[code];
+    assert.equal(Object.keys(d).length, 311, `${code}: 311 keys (hidden PRO/video keys preserved)`);
+    for (const k of ['howto.body', 'privacy.body', 'home.free', 'create.manualHint']) assert.doesNotMatch(String(d[k]), banned, `${code}.${k} still mentions PRO/price/video`);
+    assert.ok(!/<h2>PRO<\/h2>/.test(d['howto.body']), `${code}: howto PRO section removed`);
+    assert.ok(String(d['howto.body']).includes('<h2>'), `${code}: howto body`);
+    assert.ok(String(d['privacy.body']).includes('<h2>'), `${code}: privacy body`);
+  }
+  assert.equal(W.I18N.ja['home.free'], '写真でつくる アハ体験');
+  assert.ok(W.I18N.ja['create.manualHint'].includes('1〜5カ所'));
+  assert.ok(W.I18N.ja['privacy.body'].includes('写真の扱い'));
+  assert.ok(W.I18N.ja['howto.body'].includes('友達と送り合う'));
+  assert.ok(W.I18N.ja['howto.body'].includes('t.maks.ts@gmail.com'));
 });
