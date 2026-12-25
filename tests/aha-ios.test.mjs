@@ -237,10 +237,10 @@ test('CapApp-SPM package points at capacitor-swift-pm 7.6.11', () => {
 
 // ------------------------------------------------------------ Xcode project
 
-test('project.pbxproj carries the あは identity and version 1.0 (110)', () => {
+test('project.pbxproj carries the あは identity and version 1.0 (111)', () => {
   assert.equal((PBXPROJ.match(/PRODUCT_BUNDLE_IDENTIFIER = jp\.tmaks\.aha;/g) || []).length, 2);
   assert.equal((PBXPROJ.match(/MARKETING_VERSION = 1\.0;/g) || []).length, 2);
-  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 110;/g) || []).length, 2);
+  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 111;/g) || []).length, 2);
   assert.doesNotMatch(PBXPROJ, /MARKETING_VERSION = 1\.0\.0;/);
   assert.equal((PBXPROJ.match(/IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/g) || []).length, 4);
   assert.match(PBXPROJ, /PRODUCT_NAME = "\$\(TARGET_NAME\)";/);
@@ -250,7 +250,7 @@ test('project.pbxproj carries the あは identity and version 1.0 (110)', () => 
   assert.match(PBXPROJ, /developmentRegion = ja;/);
 });
 
-test('the workflow version-read logic returns 1.0 and 110 from project.pbxproj', () => {
+test('the workflow version-read logic returns 1.0 and 111 from project.pbxproj', () => {
   const pbx = read('ios/App/App.xcodeproj/project.pbxproj').toString('utf8');
   const mv = pbx.match(/^(.*)$/m);
   assert.ok(mv);
@@ -259,7 +259,7 @@ test('the workflow version-read logic returns 1.0 and 110 from project.pbxproj',
   const marketing = marketingMatch.match(/MARKETING_VERSION = ([0-9.]+);/)[1];
   const build = buildMatch.match(/CURRENT_PROJECT_VERSION = ([0-9]+);/)[1];
   assert.equal(marketing, '1.0');
-  assert.equal(build, '110');
+  assert.equal(build, '111');
   assert.ok(WORKFLOW.includes(`'MARKETING_VERSION = [0-9.]+;'`));
   assert.ok(WORKFLOW.includes(`'CURRENT_PROJECT_VERSION = [0-9]+;'`));
 });
@@ -274,7 +274,7 @@ test('PrivacyInfo.xcprivacy is a project resource and states no data collection'
   assert.match(PRIVACY, /<key>NSPrivacyTrackingDomains<\/key>\s*<array\/>/);
   assert.match(PRIVACY, /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/);
   assert.match(PRIVACY, /NSPrivacyAccessedAPICategoryUserDefaults[\s\S]*CA92\.1/);
-  assert.match(PRIVACY, /NSPrivacyAccessedAPICategorySystemBootTime[\s\S]*C617\.1/);
+  assert.match(PRIVACY, /NSPrivacyAccessedAPICategorySystemBootTime[\s\S]*35F9\.1/);
   assert.doesNotMatch(PRIVACY, /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array>\s*<dict>/);
 });
 
