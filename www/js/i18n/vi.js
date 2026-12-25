@@ -79,6 +79,10 @@
       'type.rotate': 'Xoay',
       'type.blur': 'Làm mờ',
       'type.bright': 'Sáng tối',
+      'type.shape': 'Hình dạng',
+      'type.add': 'Xuất hiện',
+      'create.strength': 'Độ mạnh',
+      'create.time': 'Thời gian',
 
       'common.undo': 'Hoàn tác',
       'common.clear': 'Xoá hết',
@@ -105,6 +109,9 @@
       'play.wrong': 'Không phải chỗ này…',
       'play.hint': 'Gợi ý',
       'play.reveal': 'Xem đáp án',
+      'play.navStart': '⏮ Trước',
+      'play.navHome': '🏠 Trang chủ',
+      'play.navSettings': '⚙ Cài đặt',
       'play.again': 'Chơi lại',
       'play.shareProblem': 'Chia sẻ câu đố',
       'clearbar.new': 'Đổi chỗ, thêm một câu',
@@ -335,20 +342,19 @@
 
       'howto.body': `
       <h2>Trải nghiệm Aha là gì?</h2>
-      <p>Có gì đó trong ảnh thay đổi dần dần theo thời gian…</p>
-      <p>Hãy nhận ra thay đổi và tận hưởng khoảnh khắc "Aha!" — một trò luyện não vui vẻ.</p>
+      <p>Một chỗ nào đó trong ảnh cứ thế thay đổi dần theo thời gian… Hãy nhận ra thay đổi và tận hưởng khoảnh khắc "Aha!" — một trò luyện não vui nhộn.</p>
       <h2>Cách chơi</h2>
       <ol>
         <li>Chọn một cảnh hoặc tải ảnh của bạn lên</li>
-        <li>Nhấn Bắt đầu: thay đổi sẽ diễn ra dần dần trong 5–60 giây</li>
-        <li>Nhìn kỹ và chạm vào nơi đã thay đổi</li>
-        <li>Tìm thấy hết để vượt qua! Có cả Gợi ý và Xem đáp án</li>
+        <li>Nhấn Bắt đầu: thay đổi diễn ra trong thời gian bạn chọn — 10, 20 hoặc 30 giây (hoặc tùy chỉnh 5–60 giây)</li>
+        <li>Nhìn kỹ và chạm vào chỗ đã thay đổi!</li>
+        <li>Tìm đủ là thắng! Trong lúc chơi có Gợi ý và Xem đáp án, và bạn có thể quay lại màn hình trước khi bắt đầu, Trang chủ hoặc Cài đặt bất cứ lúc nào</li>
       </ol>
       <h2>Tạo câu đố</h2>
-      <p>Trong "Tạo từ ảnh", bạn có thể dùng <b>Tự động</b> (phân tích trên thiết bị chọn những vị trí tự nhiên, dễ thấy)</p>
-      <p>hoặc <b>Chọn vị trí</b> (chạm 1–5 vị trí; 6 kiểu thay đổi — màu, biến mất, phóng to, xoay, làm mờ, sáng tối — kèm cỡ cọ).</p>
+      <p>Trong "Tạo từ ảnh" bạn có thể chọn <b>Tự động</b> (phân tích trên máy để chọn chỗ tự nhiên, dễ nhận ra) hoặc <b>Tự chọn chỗ</b>:</p>
+      <p>chạm 1–5 chỗ và tinh chỉnh kiểu thay đổi (8 kiểu: màu, hình dạng, xuất hiện, biến mất, phóng to, xoay, làm mờ, sáng tối), độ mạnh, cỡ cọ và thời gian thay đổi (10 / 20 / 30 giây hoặc tùy chỉnh 5–60 giây).</p>
       <h2>Gửi cho bạn bè</h2>
-      <p>Chia sẻ bằng <b>mã chia sẻ</b> hoặc <b>mã QR</b>. Bạn của bạn chạm "Chơi câu đố được chia sẻ" và dán mã.</p>
+      <p>Chia sẻ bằng <b>mã chia sẻ</b> hoặc <b>mã QR</b>. Bạn bè nhấn "Chơi câu đố nhận được" và dán mã.</p>
       <h2>Liên hệ</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -370,6 +376,6 @@
       <p>Mọi câu hỏi về chính sách này xin gửi đến <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Ban hành: tháng 12 năm 2026</p>
       <h2>Ghi công âm thanh</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

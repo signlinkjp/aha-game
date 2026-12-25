@@ -79,6 +79,10 @@
       'type.rotate': 'Girar',
       'type.blur': 'Desfocar',
       'type.bright': 'Luz',
+      'type.shape': 'Forma',
+      'type.add': 'Aparecer',
+      'create.strength': 'Intensidade',
+      'create.time': 'Tempo',
 
       'common.undo': 'Desfazer',
       'common.clear': 'Limpar',
@@ -105,6 +109,9 @@
       'play.wrong': 'Aqui não…',
       'play.hint': 'Dica',
       'play.reveal': 'Revelar',
+      'play.navStart': '⏮ Antes',
+      'play.navHome': '🏠 Início',
+      'play.navSettings': '⚙ Ajustes',
       'play.again': 'Jogar de novo',
       'play.shareProblem': 'Compartilhar desafio',
       'clearbar.new': 'Outro lugar, novo desafio',
@@ -335,18 +342,17 @@
 
       'howto.body': `
       <h2>O que é uma experiência Aha?</h2>
-      <p>Algo em uma foto vai mudando aos poucos com o tempo…</p>
-      <p>Perceba a mudança e curta esse momento "Aha!" — um treino cerebral divertido.</p>
+      <p>Algo na foto vai mudando aos poucos com o tempo… Perceba a mudança e aproveite aquele momento "Aha!" — um treino divertido para o cérebro.</p>
       <h2>Como jogar</h2>
       <ol>
         <li>Escolha uma cena ou envie sua própria foto</li>
-        <li>Pressione Começar: a mudança acontece aos poucos em 5–60 segundos</li>
-        <li>Olhe com atenção e toque no ponto que mudou</li>
-        <li>Encontre todos para concluir! Há Dica e Revelar</li>
+        <li>Pressione Começar: a mudança acontece no tempo escolhido — 10, 20 ou 30 segundos (ou de 5 a 60 segundos personalizados)</li>
+        <li>Olhe com atenção e toque no lugar que mudou</li>
+        <li>Ache todos para vencer! Durante o jogo há Dica e Revelar, e você pode voltar à tela inicial, ao Início ou aos Ajustes quando quiser</li>
       </ol>
       <h2>Criar desafios</h2>
-      <p>Em "Criar com uma foto" você pode usar <b>Auto</b> (a análise no aparelho escolhe pontos naturais e visíveis) ou <b>Escolher</p>
-      <p>pontos</b> (toque em 1–5 pontos; 6 tipos de mudança — cor, desaparecer, crescer, girar, desfocar, luz — além do tamanho do pincel).</p>
+      <p>Em "Criar com uma foto" você pode usar <b>Auto</b> (a análise no aparelho escolhe pontos naturais e visíveis) ou <b>Escolher pontos</b>:</p>
+      <p>toque de 1 a 5 pontos e ajuste o tipo de mudança (8 tipos: cor, forma, aparecer, desaparecer, crescer, girar, desfoque, luz), a intensidade, o tamanho do pincel e o tempo (10 s / 20 s / 30 s ou 5 a 60 s personalizados).</p>
       <h2>Enviar para amigos</h2>
       <p>Compartilhe com um <b>código</b> ou <b>QR code</b>. Seus amigos tocam em "Jogar um desafio recebido" e colam o código.</p>
       <h2>Contato</h2>
@@ -368,6 +374,6 @@
       <p>Dúvidas: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Vigente: dezembro de 2026</p>
       <h2>Créditos de áudio</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

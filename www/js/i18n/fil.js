@@ -79,6 +79,10 @@
       'type.rotate': 'Umiikot',
       'type.blur': 'Malabo',
       'type.bright': 'Liwanag',
+      'type.shape': 'Hugis',
+      'type.add': 'Lumitaw',
+      'create.strength': 'Lakas',
+      'create.time': 'Oras',
 
       'common.undo': 'I-undo',
       'common.clear': 'I-clear',
@@ -105,6 +109,9 @@
       'play.wrong': 'Wala dito…',
       'play.hint': 'Hint',
       'play.reveal': 'Tingnan ang sagot',
+      'play.navStart': '⏮ Bago',
+      'play.navHome': '🏠 Home',
+      'play.navSettings': '⚙ Settings',
       'play.again': 'Maglaro muli',
       'play.shareProblem': 'I-share ang palaisipan',
       'clearbar.new': 'Bagong lugar, bagong hamon',
@@ -335,20 +342,19 @@
 
       'howto.body': `
       <h2>Ano ang karanasang Aha?</h2>
-      <p>May bahagi ng larawan na dahan-dahang nagbabago sa paglipas ng panahon…</p>
-      <p>Pansinin ang pagbabago at tamasahin ang sandaling "Aha!" — isang masayang pagsasanay sa utak.</p>
+      <p>May bahagi ng larawan na dahan-dahang nagbabago sa paglipas ng panahon… Pansinin ang pagbabago at tamasahin ang sandaling "Aha!" — isang masayang ehersisyo ng utak.</p>
       <h2>Paano maglaro</h2>
       <ol>
-        <li>Pumili ng eksena o mag-upload ng sariling larawan</li>
-        <li>Pindutin ang Simulan: dahan-dahang magsisimula ang pagbabago sa loob ng 5–60 segundo</li>
-        <li>Tumingin nang mabuti at i-tap ang lugar na nagbago</li>
-        <li>Hanapin lahat upang matapos! May Hint at Tingnan ang sagot</li>
+        <li>Pumili ng eksena o mag-upload ng sarili mong larawan</li>
+        <li>Pindutin ang Simulan: dahan-dahang magsisimula ang pagbabago sa oras na pinili mo — 10, 20 o 30 segundo (o custom na 5–60 segundo)</li>
+        <li>Pagmasdan nang mabuti at i-tap ang lugar na nagbago!</li>
+        <li>Hanapin silang lahat para makumpleto! Habang naglalaro mayroong Hint at Tingnan ang sagot, at pwede kang bumalik sa screen bago magsimula, Home, o Settings anumang oras</li>
       </ol>
       <h2>Paggawa ng palaisipan</h2>
-      <p>Sa "Gumawa mula sa larawan", maaari mong gamitin ang <b>Auto</b> (pinipili ng analysis sa device ang natural at kapansin-pansing lokasyon)</p>
-      <p>o <b>Pumili ng lokasyon</b> (i-tap ang 1–5 lokasyon; 6 na uri ng pagbabago — kulay, mawala, lumaki, umiikot, malabo, liwanag — kasama ang laki ng brush).</p>
+      <p>Sa "Gumawa mula sa larawan" maaari kang gumamit ng <b>Awtomatiko</b> (sinusuri ng device ang larawan at pumipili ng natural at halatang lugar) o <b>Pumili ng lugar</b>:</p>
+      <p>i-tap ang 1–5 lugar at i-fine-tune ang paraan ng pagbabago (8 uri: kulay, hugis, paglitaw, pagkawala, paglaki, pag-ikot, paglabo, liwanag), lakas, laki ng brush, at oras ng pagbabago (10 / 20 / 30 segundo o custom na 5–60 segundo).</p>
       <h2>Pagpapadala sa mga kaibigan</h2>
-      <p>I-share gamit ang <b>share code</b> o <b>QR code</b>. I-tap ng kaibigan mo ang "Maglaro ng natanggap na palaisipan" at i-paste ang code.</p>
+      <p>Ibahagi gamit ang <b>share code</b> o <b>QR code</b>. Pindutin ng kaibigan ang "Maglaro ng natanggap na palaisipan" at i-paste ang code.</p>
       <h2>Makipag-ugnayan</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -370,6 +376,6 @@
       <p>Para sa mga tanong tungkol sa patakarang ito, mag-email sa <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Petsa ng pagtatakda: Disyembre 2026</p>
       <h2>Mga credit ng audio</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

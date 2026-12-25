@@ -48,6 +48,10 @@
   const catPoly=[640,512,645,490,660,476,690,465,720,464,750,470,775,478,793,483,792,520,775,540,740,548,690,548,655,540,640,528];
   define('catFlip',[636,462,160,88],'flip');
   define('catGinger',[636,462,160,88],'ginger',{poly:catPoly});
+  // v1.0.9: the room cat also turns its face (head tilt) and shifts its pose (body turn / paw reach).
+  define('catHeadTilt',[718,462,100,80],'tilt',{ang:.30,dir:1});
+  define('catBodyTurn',[636,462,160,88],'tilt',{ang:.12,dir:-1});
+  define('catPawsBend',[688,512,120,40],'bend');
   define('ukulele',[710,258,54,136],'waist');
   define('teapot',[492,332,52,48],'knob');
   define('cupL',[518,352,30,28],'swap',{source:[548,348,24,28],pair:1,poly:[520,355,528,353,546,353,549,356,548,378,544,381,526,381,520,376]});
@@ -66,6 +70,9 @@
   // cafe — the orange cat (turn around / turn pale), potted palm, right bushes, second flower, cloud, sea, pot.
   define('catCafeFlip',[553,415,264,112],'flip');
   define('catCafeCool',[553,415,264,112],'tint',{rgb:[205,150,98],to:[200,205,215]});
+  // v1.0.9: the cafe cat also turns its face (head tilt) and shifts its pose (body turn).
+  define('catCafeHeadTilt',[720,436,114,90],'tilt',{ang:.24,dir:-1});
+  define('catCafeTurn',[556,416,258,112],'tilt',{ang:.16,dir:1});
   define('palmPot',[432,100,92,215],'autumn');
   define('bushRight',[860,200,164,215],'autumn');
   define('bouquet2',[212,220,84,78],'petal');
@@ -134,9 +141,9 @@
   define('lampA',[230,1,14,24],'swap',{source:[363,23,14,24],pair:1});
   define('lampB',[363,23,14,24],'swap',{source:[230,1,14,24],pair:1});
   const photos={
-    cafe:['juice','iced','petals','vase','bouquet2','catCafeFlip','catCafeCool','palmPot','bushRight','cloudA','lagoon','cafePot',['glassA','glassB']],
+    cafe:['juice','iced','petals','vase','bouquet2','catCafeFlip','catCafeCool','catCafeHeadTilt','catCafeTurn','palmPot','bushRight','cloudA','lagoon','cafePot',['glassA','glassB']],
     beach:['skiff','ball','hibiscus','parasol','extraBloom','parasolRed','island','cloudLeft','cloudNew','boatHull','rocks','hibiscus2','hibiscus3','bushLeft','lagoonBeach'],
-    room:['leaf','cup','plant','door','mat','catFlip','catGinger','ukulele','teapot','shojiPaper','shojiPaperR','garden','bookGone1','bookGone2','bookGone3','shelfPot','cushion2','fusuma','potTint','dish',['booksA','booksB'],['cupL','cupR']],
+    room:['leaf','cup','plant','door','mat','catFlip','catGinger','catHeadTilt','catBodyTurn','catPawsBend','ukulele','teapot','shojiPaper','shojiPaperR','garden','bookGone1','bookGone2','bookGone3','shelfPot','cushion2','fusuma','potTint','dish',['booksA','booksB'],['cupL','cupR']],
     harbor:['beacon','boatCabin','palm','lily','lighthouse','smallBoat','boatLeft','bigBoat','midBoat','rightBoat','farBoat','palmHarbor','croton','houseRoof','houseRoof2','harborSky','extraHibiscus','harborSea'],
     street:['sign','azalea','newFlower','lantern','shirtWhite','womanTop','blackTee','womanTopR','awningRed','stripeAwning','roofLeft','roofRight','palmRight','plantsLeft','fruitStand','streetUmbrella','roofShisa',['shisaL','shisaR']]
   };
@@ -163,7 +170,7 @@
       return spot(id,d,false);
     });
   }
-  const geometric=new Set(['add','flip','waist','narrow','knob','bend','swap','erase']);
+  const geometric=new Set(['add','flip','waist','narrow','knob','bend','swap','erase','tilt']);
   function shuffle(input,rng){
     const a=input.slice();
     for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[j],a[i]]=[a[i],a[j]];}
@@ -278,20 +285,30 @@
         fx=1-u;
         const edge=clamp(Math.min(u,1-u)*11)*clamp(Math.min(v,1-v)*5.4);
         a=edge*edge*(3-2*edge);
+      } else if(op==='tilt'){
+        // v1.0.9: tilt / turn the patch a little around its centre (cat head tilt, paw shift).
+        const ang=(def.ang||.22)*(def.dir||1),ca=Math.cos(ang),sa=Math.sin(ang);
+        const nx=dx*ca-dy*sa,ny=dx*sa+dy*ca;
+        fx=(nx+1)/2; fy=(ny+1)/2;
+        const e2=clamp(Math.min(u,1-u)*10)*clamp(Math.min(v,1-v)*10);
+        a=e2*e2*(3-2*e2);
       } else if(op==='erase'){
         // v1.0.8: an object quietly disappears — masked pixels sample a nearby clean surface.
-        const f=def.fill||[0,0];
+        // v1.0.9: uploaded photos carry that clean surface as the recipe's source box.
+        let f=def.fill;
+        if(!f&&def.source)f=[def.source[0]-box[0],def.source[1]-box[1]];
+        if(!f)f=[0,0];
         fx=u+f[0]/(box[2]||1); fy=v+f[1]/(box[3]||1);
       } else if(op==='stripe'){
         a*=v>.32&&v<.57||v>.74&&v<.86?1:0;
       } else if(op==='narrow'){
-        fx+=dx*.27*(1-dx*dx);
+        fx+=dx*.30*(1-dx*dx);
         a*=clamp((1-Math.abs(dy))*3);
       } else if(op==='waist'||op==='knob'||op==='bend'){
         const env=Math.max(0,1-dx*dx)*Math.max(0,1-dy*dy);
-        if(op==='waist')fx+=.36*dx*env*Math.cos(dy*3.5);
-        if(op==='knob'){fy-=.39*dy*env;fx+=.21*dx*env;}
-        if(op==='bend')fx+=.38*env*(1-v);
+        if(op==='waist')fx+=.40*dx*env*Math.cos(dy*3.5);
+        if(op==='knob'){fy-=.44*dy*env;fx+=.24*dx*env;}
+        if(op==='bend')fx+=.42*env*(1-v);
 
       } else if(op==='add'){
         if(def.reflect)fx=1-u;
@@ -332,7 +349,7 @@
   }
   function apply(p,img,source,q) {
     const d=img.data, ref=source.data, {op,alpha,lut,shadow}=p;
-    const remap=['swap','add','flip','waist','narrow','knob','bend','erase'].includes(op);
+    const remap=['swap','add','flip','waist','narrow','knob','bend','erase','tilt'].includes(op);
     for(let i=0,n=0;n<alpha.length;n++,i+=4){
       let a=alpha[n]*q;
       if(p.base)a*=visible(d,i,p.base);

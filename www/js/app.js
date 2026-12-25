@@ -93,7 +93,7 @@
     screen: 'home', stack: [],
     galleryDiff: 'easy',
     videoDiff: 'easy', videoMode: 'solve',
-    editor: { base: null, spots: [], mode: 'auto', purpose: null, diff: 'normal', type: 'hue', brushR: 0.075, seed: 1, srcName: '' },
+    editor: { base: null, spots: [], mode: 'auto', purpose: null, diff: 'normal', type: 'hue', brushR: 0.075, strength: 0.78, dur: 30, seed: 1, srcName: '' },
     play: null,
     share: null, shareCode: '', shareFriendId: null,
     receiveMsg: '',
@@ -162,7 +162,12 @@
   }
   function go(name) {
     if (name === 'video' || name === 'battle' || name === 'export' || name === 'pro') name = 'home';
-    if (S.screen === 'play' && name !== 'play') stopPlayLoop();
+    if (S.screen === 'play' && name !== 'play') {
+      stopPlayLoop();
+      // v1.0.9: leaving the play screen mid-run (home / settings / back) returns the puzzle to its
+      // start screen, so coming back never shows a half-finished timer.
+      if (S.play && S.play.phase === 'running') resetPlay();
+    }
     if (S.screen === 'video' && name !== 'video') { stopVideoLoop(); exitVideoPlayback(); }
     if (S.screen === 'battle' && name !== 'battle') stopBattleLoop();
     S.screen = name;
@@ -197,6 +202,15 @@
     document.body.classList.toggle('fx-off', !st.fx);
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    // v1.0.9: play-screen shortcuts — icon + label (the label hides in the slim landscape rail)
+    const navBtn = (id, key) => {
+      const el = $(id); if (!el) return;
+      const txt = String(t(key) || ''); const sp = txt.indexOf(' ');
+      if (sp > 0) el.innerHTML = '<span class="pn-ico">' + escapeHtml(txt.slice(0, sp)) + '</span><span class="pn-txt">' + escapeHtml(txt.slice(sp)) + '</span>';
+      else el.innerHTML = '<span class="pn-txt">' + escapeHtml(txt) + '</span>';
+      el.setAttribute('aria-label', txt.replace(/^[^\sA-Za-z0-9\u3040-\u30ff\u4e00-\u9fff]+\s*/, '') || txt);
+    };
+    navBtn('#btnPlayBackReady', 'play.navStart'); navBtn('#btnPlayHome', 'play.navHome'); navBtn('#btnPlaySettings', 'play.navSettings');
     window.Audio2.sync();
     $('#topTitle').textContent = TITLE[S.screen] ? t(TITLE[S.screen]) : (S.screen === 'home' ? t('app.name') : '');
     refreshProUI();
@@ -579,8 +593,9 @@
       if (!spots || !spots.length) spots=AhaObjects.photo(sceneId,d,diffCount(d,seed),seed);
       if (!spots || !spots.length) spots = window.AhaAnalyze.autoPick(base, { count: diffCount(d, seed), r: d.r, strength: d.strength, contrast: d.contrast, seed });
       const sc = SCENES.find(x => x.id === sceneId);
+      const dur = clampDur(opts.dur || 30);
       S.play = {
-        baseCanvas: base, spots: stagger(spots), dur: 30, startDur: 30, speedIdx: 0,
+        baseCanvas: base, spots: stagger(spots), dur, startDur: dur, puzDur: dur, speedIdx: speedIdxOf(dur),
         title: opts.title || (sc ? t(sc.key) : ''), scene: sceneId, seed,
         diffKey: d.key, photoImg: null, received: !!opts.received, _fresh: true
       };
@@ -616,7 +631,17 @@
     const n = S.editor.spots.length;
     const cap = 5;
     $('#spotCount').textContent = (S.editor.mode === 'manual' ? t('create.manual') + ' ' : '') + n + '/' + cap;
+    refreshCreateDurUI();
     refreshFavButtons();
+  }
+  function refreshCreateDurUI() {
+    const ed = S.editor; if (!ed) return;
+    $$('#createDurChips .chip').forEach(c => c.classList.toggle('active', clampDur(+c.dataset.dur) === clampDur(ed.dur)));
+    const rg = $('#createDurRange'); if (rg) rg.value = clampDur(ed.dur);
+    const v = $('#createDurVal'); if (v) v.textContent = clampDur(ed.dur) + t('play.resultSec');
+    const bv = $('#brushVal'); if (bv) bv.textContent = ((ed.brushR || 0.075) * 100).toFixed(1) + '%';
+    const sv = $('#strengthVal'); if (sv) sv.textContent = Math.round((ed.strength == null ? 0.78 : ed.strength) * 100) + '%';
+    const sr = $('#strengthRange'); if (sr) sr.value = Math.round((ed.strength == null ? 0.78 : ed.strength) * 100);
   }
   async function onCreateFile(ev) {
     const f = ev.target.files && ev.target.files[0];
@@ -646,11 +671,13 @@
   }
   function uploadSpots(base,d,seed,avoid=[]){
     const count=diffCount(d,seed);
-    const selected=AhaSubjects.plan(AhaSubjects.scan(base),base.width,base.height,
+    const pool=AhaSubjects.scan(base);
+    const selected=AhaSubjects.plan(pool,base.width,base.height,
       d,Array(count).fill('gradual'),seed,avoid,false);
     if(selected.length===count)return selected;
     const fallback=AhaAnalyze.autoPick(base,{count,r:d.r,strength:d.strength,contrast:d.contrast,seed,avoid:avoid.concat(selected)});
-    return AhaSubjects.complete(selected,fallback,base.height/base.width);
+    // v1.0.9: leftover automatic picks become recipe-based changes (same design as the samples)
+    return AhaSubjects.complete(selected,fallback,base.height/base.width,pool._img,d,seed);
   }
   function runAutoSpots() {
     const ed = S.editor;
@@ -677,7 +704,7 @@
     updateCreatePurpose();
   }
   function typeColor(ty) {
-    return { hue: '#ff5a7a', vanish: '#8f8bb0', grow: '#10b3a3', rotate: '#7a5cff', blur: '#9a95c2', bright: '#ffb400' }[ty] || '#ff7a3d';
+    return { hue: '#ff5a7a', shape: '#10b3a3', add: '#ff9a1f', vanish: '#8f8bb0', grow: '#14a37f', rotate: '#7a5cff', blur: '#9a95c2', bright: '#ffb400' }[ty] || '#ff7a3d';
   }
   function drawEditor() {
     const ed = S.editor;
@@ -724,7 +751,7 @@
     const cap = 5;
     if (ed.spots.length >= cap) { toast(t('create.capMax')); return; }
     ed.spots.push({
-      x: +x.toFixed(4), y: +y.toFixed(4), r: ed.brushR, t: ed.type, s: 0.78,
+      x: +x.toFixed(4), y: +y.toFixed(4), r: ed.brushR, t: ed.type, s: ed.strength,
       dir: Math.random() < 0.5 ? -1 : 1, start: 0
     });
     window.Audio2.se('tap'); window.Audio2.vibrate(10);
@@ -733,13 +760,14 @@
   function editorProblem() {
     const ed = S.editor;
     const title = ($('#titleInput').value || '').trim() || t('create.title');
-    return { baseCanvas: ed.base, spots: stagger(ed.spots), dur: 30, title, scene: null };
+    return { baseCanvas: ed.base, spots: stagger(ed.spots), dur: clampDur(ed.dur), title, scene: null };
   }
   function editorToPlay() {
     const ed = S.editor;
     if (!ed.spots.length) { toast(t('create.needSpots')); return; }
     const p = editorProblem();
-    S.play = { baseCanvas: p.baseCanvas, spots: p.spots, dur: 30, startDur: 30, speedIdx: 0, title: p.title, scene: null, photoImg: null, seed: ed.seed, diffKey: ed.diff || 'normal', received: false, _fresh: true };
+    const dur = p.dur;
+    S.play = { baseCanvas: p.baseCanvas, spots: p.spots, dur, startDur: dur, puzDur: dur, speedIdx: speedIdxOf(dur), title: p.title, scene: null, photoImg: null, seed: ed.seed, diffKey: ed.diff || 'normal', received: false, _fresh: true };
     nav('play');
   }
   /* v1.0.3:「自分で遊ぶ（ランダムで作成）」 — random spots for the chosen difficulty;
@@ -750,8 +778,9 @@
     const d = resolveDifficulty(ed.diff || 'normal');
     const seed = Math.floor(Math.random() * 1e9);
     const spots = uploadSpots(ed.base,d,seed);
+    const dur = clampDur(ed.dur || 30);
     S.play = {
-      baseCanvas: ed.base, spots: stagger(spots), dur: 30, startDur: 30, speedIdx: 0,
+      baseCanvas: ed.base, spots: stagger(spots), dur, startDur: dur, puzDur: dur, speedIdx: speedIdxOf(dur),
       title: t('create.title'), scene: null, photoImg: null, seed, diffKey: d.key, received: false, _fresh: true
     };
     window.Audio2.se('tap');
@@ -803,7 +832,8 @@
     P.phase = 'ready'; P.q = 0; P.hint = false; P.hintDir = null; P.revealed = false; P.t0 = 0; P.foundCount = 0;
     P.cmpView = 'side'; P.cmpBoxes = true;
     P.foundCount = P.spots.filter(s => s.found).length;
-    P.startDur = 30; P.speedIdx = 0; P.dur = 30;
+    P.startDur = clampDur(P.startDur || P.puzDur || 30); P.puzDur = P.puzDur || P.startDur;
+    P.speedIdx = speedIdxOf(P.startDur); P.dur = P.startDur;
     P.stage = new window.AhaRender.Stage($('#playCanvas'));
     P.stage.setProblem(P.baseCanvas, P.spots);
     refreshPlayLabels();
@@ -825,6 +855,7 @@
   /* speed ladder: 30s -> 20s -> 10s -> hint -> reveal */
   const SPEEDS = [30, 20, 10];
   function speedIdxOf(sec) { return Math.max(0, SPEEDS.indexOf(sec)); }
+  function clampDur(sec) { return Math.max(5, Math.min(60, Math.round(+(sec || 30)))); }
   function updateSpeedUI() {
     const P = S.play; if (!P) return;
     $$('#speedChips .chip').forEach(c => c.classList.toggle('active', +c.dataset.sec === P.startDur));
@@ -1049,7 +1080,7 @@
     const P = S.play; if (!P) return;
     P.phase = 'ready'; P.q = 0; P.hint = false; P.hintDir = null; P.revealed = false; P.foundCount = 0;
     P.cmpView = 'side'; P.cmpBoxes = true;
-    P.startDur = 30; P.speedIdx = 0; P.dur = 30;
+    P.startDur = clampDur(P.puzDur || 30); P.speedIdx = speedIdxOf(P.startDur); P.dur = P.startDur;
     P.spots.forEach(sp => sp.found = false);
     hideHintDir();
     hideAnswerReview();
@@ -1214,7 +1245,8 @@
       } else {
         const img = await loadImage(p.img);
         const base = imageToCanvas(img, 960);
-        S.play = { baseCanvas: base, spots: stagger(p.spots), dur: 30, startDur: 30, speedIdx: 0, title: p.title || t('receive.title'), scene: null, photoImg: p.img, received: true, _fresh: true };
+        const dur = clampDur(p.dur || 30);
+        S.play = { baseCanvas: base, spots: stagger(p.spots), dur, startDur: dur, puzDur: dur, speedIdx: speedIdxOf(dur), title: p.title || t('receive.title'), scene: null, photoImg: p.img, received: true, _fresh: true };
         nav('play');
       }
     } catch (e) {
@@ -2214,7 +2246,20 @@
       $$('#typeChips .chip').forEach(x => x.classList.toggle('active', x === c));
       window.Audio2.se('tap');
     }));
-    $('#brushRange').addEventListener('input', ev => { S.editor.brushR = (+ev.target.value) / 1000; });
+    $('#brushRange').addEventListener('input', ev => {
+      S.editor.brushR = (+ev.target.value) / 1000;
+      const bv = $('#brushVal'); if (bv) bv.textContent = (S.editor.brushR * 100).toFixed(1) + '%';
+    });
+    // v1.0.9: strength of the change + change time (10/20/30 s or custom 5–60 s) for created puzzles
+    $('#strengthRange').addEventListener('input', ev => {
+      S.editor.strength = Math.max(0.2, Math.min(1, (+ev.target.value) / 100));
+      const sv = $('#strengthVal'); if (sv) sv.textContent = Math.round(S.editor.strength * 100) + '%';
+    });
+    $('#createDurChips').addEventListener('click', ev => {
+      const b = ev.target.closest('.chip'); if (!b) return;
+      S.editor.dur = clampDur(+b.dataset.dur); window.Audio2.se('tap'); refreshCreateDurUI();
+    });
+    $('#createDurRange').addEventListener('input', ev => { S.editor.dur = clampDur(+ev.target.value); refreshCreateDurUI(); });
     $('#editCanvas').addEventListener('click', onEditorTap);
     $('#btnUndoSpot').addEventListener('click', () => { S.editor.spots.pop(); drawEditor(); refreshCreateLabels(); window.Audio2.se('tap'); });
     $('#btnClearSpots').addEventListener('click', () => { S.editor.spots = []; drawEditor(); refreshCreateLabels(); window.Audio2.se('tap'); });
@@ -2243,6 +2288,18 @@
     $('#btnHint').addEventListener('click', () => {
       const P = S.play; if (!P) return;
       P.hint = true; showHintDir(P); $('#playMsg').textContent = t('play.hintOn'); window.Audio2.se('tap');
+    });
+    // v1.0.9: shortcuts shown while a puzzle is running — back to the start screen, home, settings
+    $('#btnPlayBackReady').addEventListener('click', () => { window.Audio2.se('tap'); resetPlay(); });
+    $('#btnPlayHome').addEventListener('click', () => {
+      window.Audio2.se('tap');
+      const P = S.play; if (P && P.phase === 'running') resetPlay();
+      S.stack.length = 0; go('home');
+    });
+    $('#btnPlaySettings').addEventListener('click', () => {
+      window.Audio2.se('tap');
+      const P = S.play; if (P && P.phase === 'running') resetPlay();
+      nav('settings');
     });
     $('#btnReveal').addEventListener('click', () => { window.Audio2.se('tap'); finishClear(true); });
     $('#btnClearNew').addEventListener('click', () => { window.Audio2.se('tap'); newPuzzleSameSource(); });
@@ -2384,7 +2441,7 @@
   if (window.__AHA_ENABLE_TESTS__ === true) window.__AHA_TEST__ = {
     screen: () => S.screen,
     playSpots: () => S.play ? S.play.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, s: s.s, c: s.c, found: !!s.found })) : null,
-    playInfo: () => S.play ? { phase: S.play.phase, q: S.play.q, title: S.play.title, scene: S.play.scene, dur: S.play.dur, startDur: S.play.startDur, speedIdx: S.play.speedIdx, ladderVisible: !$('#playLadder').classList.contains('hidden'), fasterLabel: $('#btnPlayFaster').textContent, seed: S.play.seed, diffKey: S.play.diffKey, received: !!S.play.received, hintDir: S.play.hintDir || null, hintVisible: !$('#playHintDir').classList.contains('hidden'), reviewVisible: !$('#answerReview').classList.contains('hidden'), cmpView: S.play.cmpView || 'side', cmpBoxes: S.play.cmpBoxes !== false, clearVisible: !$('#clearActions').classList.contains('hidden'), clearLabels: { new: $('#btnClearNew').textContent, same: $('#btnClearSame').textContent, back: $('#btnClearBack').textContent }, shareVisible: !$('#playControlsDone').classList.contains('hidden'), shareLabel: $('#btnPlayShare2').textContent } : null,
+    playInfo: () => S.play ? { phase: S.play.phase, q: S.play.q, title: S.play.title, scene: S.play.scene, dur: S.play.dur, startDur: S.play.startDur, speedIdx: S.play.speedIdx, ladderVisible: !$('#playLadder').classList.contains('hidden'), fasterLabel: $('#btnPlayFaster').textContent, seed: S.play.seed, diffKey: S.play.diffKey, received: !!S.play.received, hintDir: S.play.hintDir || null, hintVisible: !$('#playHintDir').classList.contains('hidden'), reviewVisible: !$('#answerReview').classList.contains('hidden'), cmpView: S.play.cmpView || 'side', cmpBoxes: S.play.cmpBoxes !== false, clearVisible: !$('#clearActions').classList.contains('hidden'), clearLabels: { new: $('#btnClearNew').textContent, same: $('#btnClearSame').textContent, back: $('#btnClearBack').textContent }, shareVisible: !$('#playControlsDone').classList.contains('hidden'), shareLabel: $('#btnPlayShare2').textContent, navVisible: !$('#playControlsDuring').classList.contains('hidden'), navLabels: { start: $('#btnPlayBackReady').textContent, home: $('#btnPlayHome').textContent, settings: $('#btnPlaySettings').textContent } } : null,
     hintText: () => ($('#playHintDir') || {}).textContent || '',
     hintHalf: (spots) => window.AhaAnalyze.directionHint(spots),
     comparisonInfo: () => {
@@ -2430,9 +2487,9 @@
       for (let i = 0; i < a.length; i += 16) { sum += Math.abs(a[i] - bb[i]) + Math.abs(a[i + 1] - bb[i + 1]) + Math.abs(a[i + 2] - bb[i + 2]); n++; }
       return +(sum / n / 3).toFixed(3);
     },
-    editorSpots: () => S.editor.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, c: s.c })),
+    editorSpots: () => S.editor.spots.map(s => ({ x: s.x, y: s.y, r: s.r, t: s.t, s: s.s, c: s.c, dir: s.dir })),
     editorDiff: () => { const ed = S.editor; if (!ed.base) return null; const c = document.getElementById('editCanvas'); if (!c.width) return null; const b = document.createElement('canvas'); b.width = c.width; b.height = c.height; b.getContext('2d').drawImage(ed.base, 0, 0); const ad = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const bd = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; let n = 0; for (let i = 0; i < ad.length; i += 16) { if (Math.abs(ad[i] - bd[i]) + Math.abs(ad[i + 1] - bd[i + 1]) + Math.abs(ad[i + 2] - bd[i + 2]) > 12) n++; } return n; },
-    createInfo: () => ({ purpose: S.editor.purpose, diff: S.editor.diff, mode: S.editor.mode, makePaneVisible: !$('#makePane').classList.contains('hidden'), purposePlayLabel: $('#btnPurposePlay b').textContent, purposePlayDesc: $('#btnPurposePlay small').textContent, purposeMakeLabel: $('#btnPurposeMake b').textContent, purposeMakeDesc: $('#btnPurposeMake small').textContent, rule: $('#createDiffRule').textContent, hint: $('#createHint').textContent, favVisible: !$('#btnFavCreate').classList.contains('hidden'), diffChips: Array.from(document.querySelectorAll('#createDiffChips .chip')).map(c => c.dataset.cdiff) }),
+    createInfo: () => ({ purpose: S.editor.purpose, diff: S.editor.diff, mode: S.editor.mode, makePaneVisible: !$('#makePane').classList.contains('hidden'), purposePlayLabel: $('#btnPurposePlay b').textContent, purposePlayDesc: $('#btnPurposePlay small').textContent, purposeMakeLabel: $('#btnPurposeMake b').textContent, purposeMakeDesc: $('#btnPurposeMake small').textContent, rule: $('#createDiffRule').textContent, hint: $('#createHint').textContent, favVisible: !$('#btnFavCreate').classList.contains('hidden'), diffChips: Array.from(document.querySelectorAll('#createDiffChips .chip')).map(c => c.dataset.cdiff), types: Array.from(document.querySelectorAll('#typeChips .chip')).map(c => c.dataset.type), type: S.editor.type, brushR: S.editor.brushR, strength: S.editor.strength, dur: S.editor.dur, durChips: Array.from(document.querySelectorAll('#createDurChips .chip')).map(c => +c.dataset.dur), durVal: $('#createDurVal').textContent, strengthVal: $('#strengthVal').textContent, typeIcons: Array.from(document.querySelectorAll('#typeChips .chip')).map(c => c.textContent.trim()) }),
     shareCode: () => S.shareCode,
     measurements: () => {
       const v = S.video;

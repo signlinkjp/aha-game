@@ -248,6 +248,8 @@ body.fx-off .burst{animation:none}
 .t-rotate{background:#7a5cff}
 .t-blur{background:linear-gradient(90deg,#9a95c2,#e2def5)}
 .t-bright{background:linear-gradient(90deg,#333,#ffd84d)}
+.t-shape{background:linear-gradient(120deg,#14c3a2,#7a5cff)}
+.t-add{background:radial-gradient(circle,#ff9a1f 38%,#ffe0b0 40%)}
 
 /* ===== PRO ===== */
 .pro-hero{text-align:center;padding:.6rem 0 .8rem}
@@ -559,6 +561,12 @@ body.fx-off .hint-dir{animation:none}
   /* v1.0.8: the hint / reveal pair stacks in the slim rail so「答えを見る」never breaks mid-word */
   #scr-play.active #playControlsDuring{flex-direction:column;gap:.3rem;margin-top:.3rem}
   #scr-play.active #playControlsDuring .btn{flex:0 0 auto;width:100%;white-space:nowrap;font-size:.74rem;line-height:1.2;padding:.38rem .3rem;min-height:2.1rem}
+  /* v1.0.9: start-screen / home / settings shortcuts stack in the rail under ヒント / 答えを見る */
+  #scr-play.active #playControlsDuring .during-main{flex-direction:column;gap:.3rem;margin-top:0}
+  #scr-play.active #playNavDuring{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;margin-top:.3rem}
+  #scr-play.active #playNavDuring .nav-btn{min-height:2.125rem;font-size:.92rem;line-height:1.1;padding:.15rem .1rem;border-radius:11px;white-space:nowrap}
+  #scr-play.active #playNavDuring .pn-txt{display:none}
+  #scr-play.active #playNavDuring .pn-ico{font-size:1rem}
   /* v1.0.3: clear / answer screen bottom actions stay in the side column and fit 844x390 */
   #scr-play.active #playResult{order:8;margin-top:.4rem;padding:.45rem .7rem}
   #scr-play.active #playResult h3{font-size:1.02rem;margin:0}
@@ -619,6 +627,9 @@ body.fx-off .hint-dir{animation:none}
   #scr-play.active #playResult{order:8}
   #scr-play.active #playControlsDone{order:9}
   #scr-play.active #clearActions{order:10;grid-column:2}
+  /* v1.0.9: play shortcuts stack in the side column on PCs */
+  #scr-play.active #playControlsDuring .during-main{flex-direction:column;gap:.5rem}
+  #scr-play.active #playNavDuring{display:flex;flex-direction:column;gap:.45rem}
   #scr-video.active #videoAnswer{grid-column:1 / -1}
   #scr-play.active #answerReview .cmp-fig canvas{max-height:42dvh}
   #scr-play.active .play-head{padding:0}
@@ -655,3 +666,18 @@ body.fx-off .hint-dir{animation:none}
 #videoStage.loading-clip :is(.video-status,#videoPickControls,#videoStageDiff,#videoStageRule){visibility:hidden;pointer-events:none}
 #clipLoading{display:none}
 #videoStage.loading-clip #clipLoading{display:grid;position:absolute;inset:0;place-items:center;line-height:1.5;border-radius:18px;color:white;background:#231f35}
+
+/* ===== v1.0.9: play-screen shortcuts while a puzzle is running (start screen / home / settings) ===== */
+#playControlsDuring .during-main{margin-top:.7rem}
+.play-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-top:.5rem}
+.nav-btn{
+  min-height:2.9rem;min-width:0;border-radius:16px;border:2px solid #ffd9e7;background:#fff;color:var(--ink);
+  font-weight:900;font-size:.78rem;line-height:1.2;padding:.3rem .25rem;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 2px 0 rgba(130,40,95,.08),0 4px 10px rgba(220,60,130,.10);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .1s;
+}
+.nav-btn .pn-ico{line-height:1}
+.nav-btn .pn-txt{overflow:hidden;text-overflow:ellipsis}
+.nav-btn:active{transform:scale(.97)}
+body.fx-off .nav-btn{transition:none}

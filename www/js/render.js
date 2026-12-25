@@ -167,6 +167,17 @@
           const bi = ((gy - bEy0) * bEw + (gx - bEx0)) * 3;
           a *= (t === 'vanish' ? 0.98 : 0.84) * (0.45 + 0.55 * power);
           r = blurred[bi]; g = blurred[bi + 1]; b = blurred[bi + 2];
+        } else if (t === 'shape') {
+          // v1.0.9: 形 — pinch the middle and bulge the sides (waist-like warp), tapered at the edge.
+          const kx = 1 + a * power * 0.30 * Math.cos(dy * 2.1) - a * power * 0.10;
+          const ky = 1 - a * power * 0.24 * (1 - dx * dx);
+          bilinear(data, W, H, cx + dx * kx - 0.5, cy + dy * ky - 0.5, tmp);
+          r = tmp[0]; g = tmp[1]; b = tmp[2];
+          a = 1;
+        } else if (t === 'add') {
+          // v1.0.9: 出現 — a copy of what sits beside the spot appears inside it (clone stamp).
+          bilinear(data, W, H, gx + dir * rr * 2.15 - 0.5, gy - rr * 0.15 - 0.5, tmp);
+          r = tmp[0]; g = tmp[1]; b = tmp[2];
         } else {
           const si = (gy * W + gx) * 4; r = data[si]; g = data[si + 1]; b = data[si + 2];
         }

@@ -79,6 +79,10 @@
       'type.rotate': 'Draaien',
       'type.blur': 'Vervagen',
       'type.bright': 'Licht',
+      'type.shape': 'Vorm',
+      'type.add': 'Verschijnen',
+      'create.strength': 'Sterkte',
+      'create.time': 'Tijd',
 
       'common.undo': 'Ongedaan maken',
       'common.clear': 'Wissen',
@@ -105,6 +109,9 @@
       'play.wrong': 'Hier niet…',
       'play.hint': 'Hint',
       'play.reveal': 'Antwoord tonen',
+      'play.navStart': '⏮ Voor start',
+      'play.navHome': '🏠 Home',
+      'play.navSettings': '⚙ Instellingen',
       'play.again': 'Opnieuw spelen',
       'play.shareProblem': 'Puzzel delen',
       'clearbar.new': 'Andere plek, nieuwe puzzel',
@@ -335,20 +342,19 @@
 
       'howto.body': `
       <h2>Wat is een Aha-ervaring?</h2>
-      <p>Ergens in een foto verandert iets langzaam in de loop van de tijd…</p>
-      <p>Merk de verandering op en geniet van dat "Aha!"-moment — een leuke breintraining.</p>
+      <p>Iets in de foto verandert langzaam met de tijd… Merk de verandering op en geniet van dat "Aha!"-moment — een leuke hersentraining.</p>
       <h2>Zo speel je</h2>
       <ol>
         <li>Kies een scène of upload je eigen foto</li>
-        <li>Druk op Start: de verandering ontvouwt zich langzaam in 5–60 seconden</li>
-        <li>Kijk goed en tik op de plek die veranderde</li>
-        <li>Vind ze allemaal om te slagen! Hint en Antwoord tonen zijn beschikbaar</li>
+        <li>Druk op Start: de verandering ontvouwt zich in de tijd die je koos — 10, 20 of 30 seconden (of eigen 5–60 seconden)</li>
+        <li>Kijk goed en tik op de plek die veranderde!</li>
+        <li>Vind ze allemaal om te winnen! Tijdens het spelen heb je Hint en Toon antwoord, en je kunt altijd terug naar het startscherm, Home of Instellingen</li>
       </ol>
       <h2>Puzzels maken</h2>
-      <p>In "Maak van een foto" kun je <b>Auto</b> gebruiken (analyse op het apparaat kiest natuurlijke, opvallende plekken) of</p>
-      <p><b>Plekken kiezen</b> (tik 1–5 plekken; 6 veranderingstypen — kleur, verdwijnen, groter, draaien, vervagen, licht — plus penseelgrootte).</p>
+      <p>In "Maak van een foto" kun je <b>Automatisch</b> gebruiken (analyse op het apparaat kiest natuurlijke, opvallende plekken) of <b>Plekken kiezen</b>:</p>
+      <p>tik 1–5 plekken aan en stel het soort verandering in (8 soorten: kleur, vorm, verschijnen, verdwijnen, groter, draaien, vervagen, licht), de sterkte, de penseelgrootte en de tijd (10 / 20 / 30 s of eigen 5–60 s).</p>
       <h2>Naar vrienden sturen</h2>
-      <p>Deel met een <b>deelcode</b> of <b>QR-code</b>. Je vriend tikt op "Speel een gedeelde puzzel" en plakt de code.</p>
+      <p>Deel met een <b>code</b> of <b>QR-code</b>. Vrienden tikken op "Een ontvangen puzzel spelen" en plakken de code.</p>
       <h2>Contact</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -368,6 +374,6 @@
       <p>Vragen: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Geldig: december 2026</p>
       <h2>Audiocredits</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

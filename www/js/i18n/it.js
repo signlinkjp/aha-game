@@ -79,6 +79,10 @@
       'type.rotate': 'Ruotare',
       'type.blur': 'Sfocare',
       'type.bright': 'Luce',
+      'type.shape': 'Forma',
+      'type.add': 'Comparire',
+      'create.strength': 'Intensità',
+      'create.time': 'Tempo',
 
       'common.undo': 'Indietro',
       'common.clear': 'Svuota',
@@ -105,6 +109,9 @@
       'play.wrong': 'Qui no…',
       'play.hint': 'Indizio',
       'play.reveal': 'Mostra risposta',
+      'play.navStart': '⏮ Prima',
+      'play.navHome': '🏠 Home',
+      'play.navSettings': '⚙ Impostazioni',
       'play.again': 'Gioca ancora',
       'play.shareProblem': 'Condividi enigma',
       'clearbar.new': 'Altro punto, nuovo enigma',
@@ -335,20 +342,19 @@
 
       'howto.body': `
       <h2>Cos'è un'esperienza Aha?</h2>
-      <p>Qualcosa in una foto cambia lentamente nel tempo…</p>
-      <p>Nota il cambiamento e goditi quel momento "Aha!" — un divertente allenamento per il cervello.</p>
+      <p>Qualcosa nella foto cambia piano piano nel tempo… Nota il cambiamento e gustati quel momento "Aha!" — un divertente allenamento per il cervello.</p>
       <h2>Come si gioca</h2>
       <ol>
         <li>Scegli una scena o carica la tua foto</li>
-        <li>Premi Inizia: il cambiamento si svolge gradualmente in 5–60 secondi</li>
+        <li>Premi Inizia: il cambiamento si svolge nel tempo scelto — 10, 20 o 30 secondi (oppure 5–60 secondi personalizzati)</li>
         <li>Guarda attentamente e tocca il punto che è cambiato</li>
-        <li>Trovalli tutti per completare! Hai Indizio e Mostra risposta</li>
+        <li>Trovali tutti per completare! Durante il gioco hai Indizio e Rivela, e puoi tornare alla schermata iniziale, alla Home o alle Impostazioni quando vuoi</li>
       </ol>
       <h2>Creare enigmi</h2>
-      <p>In "Crea da una foto" puoi usare <b>Auto</b> (l'analisi sul dispositivo sceglie punti naturali e visibili) o <b>Scegli i</p>
-      <p>punti</b> (tocca 1–5 punti; 6 tipi di cambiamento — colore, sparire, ingrandire, ruotare, sfocare, luce — più la dimensione del pennello).</p>
+      <p>In "Crea da una foto" puoi usare <b>Auto</b> (l'analisi sul dispositivo sceglie punti naturali e visibili) oppure <b>Scegli i punti</b>:</p>
+      <p>tocca 1–5 punti e regola il tipo di cambiamento (8 tipi: colore, forma, comparire, scomparire, ingrandire, ruotare, sfocare, luce), l'intensità, la dimensione del pennello e il tempo (10 s / 20 s / 30 s o 5–60 s personalizzati).</p>
       <h2>Inviare agli amici</h2>
-      <p>Condividi con un <b>codice</b> o un <b>codice QR</b>. Gli amici toccano "Gioca a un enigma ricevuto" e incollano il codice.</p>
+      <p>Condividi con un <b>codice</b> o un <b>codice QR</b>. Gli amici toccano "Gioca un enigma ricevuto" e incollano il codice.</p>
       <h2>Contatti</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -368,6 +374,6 @@
       <p>Domande: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">In vigore: dicembre 2026</p>
       <h2>Crediti audio</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

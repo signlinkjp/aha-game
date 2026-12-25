@@ -79,6 +79,10 @@
       'type.rotate': '회전',
       'type.blur': '흐림',
       'type.bright': '명암',
+      'type.shape': '모양',
+      'type.add': '나타남',
+      'create.strength': '강도',
+      'create.time': '변화 시간',
 
       'common.undo': '되돌리기',
       'common.clear': '지우기',
@@ -105,6 +109,9 @@
       'play.wrong': '여기가 아니에요…',
       'play.hint': '힌트',
       'play.reveal': '정답 보기',
+      'play.navStart': '⏮ 시작 전',
+      'play.navHome': '🏠 홈',
+      'play.navSettings': '⚙ 설정',
       'play.again': '한 번 더',
       'play.shareProblem': '문제 보내기',
       'clearbar.new': '장소를 바꿔 한 문제 더',
@@ -340,13 +347,13 @@
       <h2>노는 방법</h2>
       <ol>
         <li>장면을 고르거나 내 사진을 올립니다</li>
-        <li>"시작"을 누르면 변화가 5~60초에 걸쳐 천천히 시작됩니다</li>
+        <li>"시작"을 누르면 고른 시간(10초·20초·30초, 맞춤 초는 5~60초)에 걸쳐 변화가 천천히 시작됩니다</li>
         <li>화면을 가만히 보다가 변한 곳을 찾으면 탭!</li>
-        <li>전부 찾으면 클리어! "힌트"와 "정답 보기"도 있어요</li>
+        <li>전부 찾으면 클리어! 플레이 중에도 "힌트"와 "정답 보기", 그리고 시작 전 화면·홈·설정으로 언제든 돌아갈 수 있어요</li>
       </ol>
       <h2>문제 만들기</h2>
-      <p>"사진으로 만들기"에서는 <b>자동으로 만들기</b>(이미지를 분석해 변화를 눈치채기 쉬운 곳을 자동 선택)와</p>
-      <p><b>직접 지정</b>(1~5곳 탭. 색・사라짐・커짐・회전・흐림・명암 6가지 유형＋브러시 크기)을 고를 수 있어요.</p>
+      <p>"사진으로 만들기"에서는 <b>자동으로 만들기</b>(이미지를 분석해 변화를 눈치채기 쉬운 곳을 자동 선택)와 <b>직접 지정</b>이 있어요:</p>
+      <p>1~5곳을 탭하고 변화 방식(색·모양·나타남·사라짐·커짐·회전·흐림·명암 8가지), 강도, 브러시 크기, 변화 시간(10초/20초/30초/맞춤 5~60초)을 세밀하게 정할 수 있어요.</p>
       <h2>친구와 주고받기</h2>
       <p>만든 문제는 "친구에게 보내기"에서 <b>공유 코드</b>나 <b>QR 코드</b>로 건넬 수 있어요.</p>
       <p>받은 사람은 "받은 문제 놀기"에 붙여넣어 놀 수 있습니다.</p>
@@ -369,6 +376,6 @@
       <p>본 정책에 관한 질문은 <span class="mail">t.maks.ts@gmail.com</span>으로 연락해 주세요.</p>
       <p class="hint">제정일: 2026년 12월</p>
       <h2>음성 출처</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

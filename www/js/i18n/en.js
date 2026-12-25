@@ -79,6 +79,10 @@
       'type.rotate': 'Rotate',
       'type.blur': 'Blur',
       'type.bright': 'Light',
+      'type.shape': 'Shape',
+      'type.add': 'Appear',
+      'create.strength': 'Strength',
+      'create.time': 'Change time',
 
       'common.undo': 'Undo',
       'common.clear': 'Clear',
@@ -105,6 +109,9 @@
       'play.wrong': 'Not here…',
       'play.hint': 'Hint',
       'play.reveal': 'Reveal',
+      'play.navStart': '⏮ Start screen',
+      'play.navHome': '🏠 Home',
+      'play.navSettings': '⚙ Settings',
       'play.again': 'Play again',
       'play.shareProblem': 'Share puzzle',
       'clearbar.new': 'New spot, new puzzle',
@@ -339,13 +346,13 @@
       <h2>How to play</h2>
       <ol>
         <li>Pick a scene or upload your own photo</li>
-        <li>Press Start: the change unfolds gradually over 5–60 seconds</li>
+        <li>Press Start: the change unfolds over the time you chose — 10, 20 or 30 seconds (or a custom 5–60 seconds)</li>
         <li>Watch closely and tap the spot that changed</li>
-        <li>Find them all to clear! Hint and Reveal are available</li>
+        <li>Find them all to clear! While playing you can also use Hint or Reveal, or go back to the start screen, Home or Settings at any time</li>
       </ol>
       <h2>Create puzzles</h2>
-      <p>In "Create from a photo" you can use <b>Auto</b> (on-device analysis picks natural, noticeable spots)</p>
-      <p>or <b>Pick spots</b> (tap 1–5 spots; 6 change types — color, vanish, grow, rotate, blur, light — plus brush size).</p>
+      <p>In "Create from a photo" you can use <b>Auto</b> (on-device analysis picks natural, noticeable spots) or <b>Pick spots</b>:</p>
+      <p>tap 1–5 spots and fine-tune how it changes (8 types: colour, shape, appear, vanish, grow, turn, blur, light), the strength, the brush size and the change time (10 s / 20 s / 30 s or a custom 5–60 s).</p>
       <h2>Send to friends</h2>
       <p>Share with a <b>share code</b> or <b>QR code</b>. Friends tap "Play a shared puzzle" and paste the code.</p>
       <h2>Contact</h2>
@@ -367,6 +374,6 @@
       <p>Questions: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Effective: December 2026</p>
       <h2>Audio credits</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

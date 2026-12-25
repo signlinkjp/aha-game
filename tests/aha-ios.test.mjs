@@ -240,7 +240,7 @@ test('CapApp-SPM package points at capacitor-swift-pm 7.6.11', () => {
 test('project.pbxproj carries the あは identity and version 1.0 (108)', () => {
   assert.equal((PBXPROJ.match(/PRODUCT_BUNDLE_IDENTIFIER = jp\.tmaks\.aha;/g) || []).length, 2);
   assert.equal((PBXPROJ.match(/MARKETING_VERSION = 1\.0;/g) || []).length, 2);
-  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 108;/g) || []).length, 2);
+  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 109;/g) || []).length, 2);
   assert.doesNotMatch(PBXPROJ, /MARKETING_VERSION = 1\.0\.0;/);
   assert.equal((PBXPROJ.match(/IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/g) || []).length, 4);
   assert.match(PBXPROJ, /PRODUCT_NAME = "\$\(TARGET_NAME\)";/);
@@ -250,7 +250,7 @@ test('project.pbxproj carries the あは identity and version 1.0 (108)', () => 
   assert.match(PBXPROJ, /developmentRegion = ja;/);
 });
 
-test('the workflow version-read logic returns 1.0 and 108 from project.pbxproj', () => {
+test('the workflow version-read logic returns 1.0 and 109 from project.pbxproj', () => {
   const pbx = read('ios/App/App.xcodeproj/project.pbxproj').toString('utf8');
   const mv = pbx.match(/^(.*)$/m);
   assert.ok(mv);
@@ -259,7 +259,7 @@ test('the workflow version-read logic returns 1.0 and 108 from project.pbxproj',
   const marketing = marketingMatch.match(/MARKETING_VERSION = ([0-9.]+);/)[1];
   const build = buildMatch.match(/CURRENT_PROJECT_VERSION = ([0-9]+);/)[1];
   assert.equal(marketing, '1.0');
-  assert.equal(build, '108');
+  assert.equal(build, '109');
   assert.ok(WORKFLOW.includes(`'MARKETING_VERSION = [0-9.]+;'`));
   assert.ok(WORKFLOW.includes(`'CURRENT_PROJECT_VERSION = [0-9]+;'`));
 });
@@ -628,7 +628,7 @@ test('v1.0.7 web bundle: free photo app (no PRO / video in the UI), hidden video
   const banned = /(?:^|[^a-zA-Z])PRO(?:[^a-zA-Z]|$)|¥|有料|課金|動画|影片|视频|วิดีโอ|वीडियो|فيديو|wideo|video/i;
   for (const code of LANGS) {
     const d = W.I18N[code];
-    assert.equal(Object.keys(d).length, 315, `${code}: 315 keys (hidden PRO/video keys + 4 v1.0.8 difficulty keys preserved)`);
+    assert.equal(Object.keys(d).length, 322, `${code}: 322 keys (v1.0.8 315 + v1.0.9 play nav / change types / create detail keys)`);
     for (const k of ['howto.body', 'privacy.body', 'home.free', 'create.manualHint']) assert.doesNotMatch(String(d[k]), banned, `${code}.${k} still mentions PRO/price/video`);
     assert.ok(!/<h2>PRO<\/h2>/.test(d['howto.body']), `${code}: howto PRO section removed`);
     assert.ok(String(d['howto.body']).includes('<h2>'), `${code}: howto body`);
@@ -651,7 +651,8 @@ test('v1.0.8 web bundle: opening「アハっ！」voice, safe-area layout, 5 dif
   // 1) opening voice: bundled Kokoro-82M mp3, played inside the opening tap, honours SE OFF
   assert.ok(exists('www/assets/audio/opening-aha.mp3'), 'opening voice mp3 is bundled');
   assert.ok(read('www/assets/audio/opening-aha.mp3').length > 1500, 'opening voice has real audio data');
-  assert.ok(text('www/assets/audio/CREDITS.md').includes('Kokoro-82M'));
+  assert.ok(text('www/assets/audio/CREDITS.md').includes('VOICEVOX'));
+  assert.ok(text('www/assets/audio/CREDITS.md').includes('九州そら'));
   assert.match(audio, /['"]opening-aha['"]:\s*'assets\/audio\/opening-aha\.mp3'/);
   assert.match(audio, /voice\(name, opts\)/);
   assert.match(app, /window\.Audio2\.voice\('opening-aha'\)/);
@@ -684,7 +685,7 @@ test('v1.0.8 web bundle: opening「アハっ！」voice, safe-area layout, 5 dif
   assert.match(subj, /const dark=.*<86/);
   assert.match(subj, /const bloom=/);
   assert.match(subj, /const cloth=/);
-  assert.match(subj, /W\*H\*\.16/);
+  assert.match(subj, /W\*H\*\.24/);
   // 20 languages: new difficulty names and the 🌐 … (Language) language label
   const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi', 'id', 'ms', 'ar', 'tr', 'nl', 'pl', 'hi', 'fil'];
   const sandbox = { window: {}, navigator: { language: 'ja' } };
@@ -698,11 +699,68 @@ test('v1.0.8 web bundle: opening「アハっ！」voice, safe-area layout, 5 dif
     assert.ok(String(d['settings.language']).startsWith('🌐 '), `${code}: 🌐 language label`);
     if (code === 'en') assert.equal(d['settings.language'], '🌐 Language');
     else assert.ok(String(d['settings.language']).endsWith(' (Language)'), `${code}: (Language) suffix`);
-    assert.ok(String(d['privacy.body']).includes('Kokoro-82M'), `${code}: voice credit in privacy`);
+    assert.ok(String(d['privacy.body']).includes('VOICEVOX'), `${code}: voice credit in privacy`);
   }
   assert.equal(W.I18N.ja['diff.veryHard'], '激ムズ');
   assert.equal(W.I18N.ja['diff.expert'], '達人');
   assert.equal(W.I18N.ja['create.ruleVeryHard'], '激ムズ：4カ所');
   assert.equal(W.I18N.ja['create.ruleExpert'], '達人：5カ所');
   assert.equal(W.I18N.ja['settings.language'], '🌐 言語 (Language)');
+});
+
+test('v1.0.9 web bundle: VOICEVOX voice + audio recovery, upload answer match, cat face/pose recipes, create detail + 10/20/30 s howto, play shortcuts', () => {
+  const html = text('www/index.html');
+  const app = text('www/js/app.js');
+  const css = text('www/css/app.css');
+  const audio = text('www/js/audio.js');
+  const obj = text('www/js/objects.js');
+  const subj = text('www/js/subjects.js');
+  // 1) opening voice (VOICEVOX:九州そら) played through the AudioContext buffer + recovery from suspended / interrupted
+  assert.match(audio, /'opening-aha':\s*'assets\/audio\/opening-aha\.mp3'/);
+  assert.match(audio, /interrupted/);
+  assert.match(audio, /visibilitychange/);
+  assert.match(audio, /pageshow/);
+  assert.match(audio, /createBufferSource/);
+  assert.match(audio, /function resumeCtx\(\)/);
+  assert.match(audio, /c\.state !== 'running'/);
+  assert.ok(!text('www/assets/audio/CREDITS.md').includes('Kokoro-82M'), 'old Kokoro credit removed');
+  // 2) play-screen shortcuts while running
+  for (const id of ['btnPlayBackReady', 'btnPlayHome', 'btnPlaySettings', 'playNavDuring']) assert.ok(html.includes(id), `index.html missing ${id}`);
+  assert.match(app, /\$\('#btnPlayBackReady'\)\.addEventListener\('click'/);
+  assert.match(app, /\$\('#btnPlayHome'\)\.addEventListener\('click'/);
+  assert.match(app, /\$\('#btnPlaySettings'\)\.addEventListener\('click'/);
+  assert.ok(css.includes('.play-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));
+  // 3) create detail: 8 change types, strength, brush, change time
+  for (const t of ['hue', 'shape', 'add', 'vanish', 'grow', 'rotate', 'blur', 'bright']) assert.ok(html.includes(`data-type="${t}"`), `type chip ${t}`);
+  for (const id of ['strengthRange', 'strengthVal', 'createDurChips', 'createDurRange', 'createDurVal', 'brushVal']) assert.ok(html.includes(id), `index.html missing ${id}`);
+  assert.match(app, /function clampDur\(sec\)/);
+  assert.match(app, /dur: clampDur\(ed\.dur\)/);
+  assert.match(app, /id: 'strengthRange'\)|\$\('#strengthRange'\)\.addEventListener\('input'/);
+  // 4) uploaded photos: sample-style recipes, visibility gate, erase family, legacy upgrader
+  for (const op of ['erase', 'ginger', 'petal', 'fabric']) assert.ok(subj.includes(`'${op}'`), `subjects op ${op}`);
+  assert.match(subj, /function visibility\(img,sp\)/);
+  assert.match(subj, /function clearEnough\(v\)/);
+  assert.match(subj, /result\._img=\{W,H,data\}/);
+  assert.match(subj, /function upgrade\(img,sp,ar,d,seed\)/);
+  assert.match(obj, /op==='tilt'/);
+  assert.match(obj, /def\.source\[0\]-box\[0\]/);
+  // 5) cat face-direction / posture recipes (room + cafe)
+  for (const id of ['catHeadTilt', 'catBodyTurn', 'catPawsBend', 'catCafeHeadTilt', 'catCafeTurn']) assert.ok(obj.includes(`define('${id}',`), `missing recipe ${id}`);
+  // 6) 20 languages: howto 10/20/30 s, new keys, VOICEVOX credits
+  const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi', 'id', 'ms', 'ar', 'tr', 'nl', 'pl', 'hi', 'fil'];
+  const sandbox = { window: {}, navigator: { language: 'ja' } };
+  vm.createContext(sandbox);
+  vm.runInContext(text('www/js/i18n.js'), sandbox);
+  for (const c of LANGS) vm.runInContext(text(`www/js/i18n/${c}.js`), sandbox);
+  const W = sandbox.window;
+  for (const c of LANGS) {
+    const b = String(W.I18N[c]['howto.body']);
+    assert.ok(/10/.test(b) && /20/.test(b) && /30/.test(b), `${c}: howto explains 10/20/30 s`);
+    for (const k of ['play.navStart', 'play.navHome', 'play.navSettings', 'type.shape', 'type.add', 'create.strength', 'create.time']) assert.ok(String(W.I18N[c][k] || '').trim().length > 0, `${c}: ${k}`);
+    assert.ok(String(W.I18N[c]['privacy.body']).includes('VOICEVOX'), `${c}: voice credit`);
+  }
+  assert.ok(String(W.I18N.ja['howto.body']).includes('10秒・20秒・30秒'));
+  assert.ok(String(W.I18N.ja['howto.body']).includes('色・形・出現'));
+  assert.equal(W.I18N.ja['type.shape'], '形');
+  assert.equal(W.I18N.ja['type.add'], '出現');
 });

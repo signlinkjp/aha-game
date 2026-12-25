@@ -79,6 +79,10 @@
       'type.rotate': 'Obrót',
       'type.blur': 'Rozmycie',
       'type.bright': 'Światło',
+      'type.shape': 'Kształt',
+      'type.add': 'Pojawienie',
+      'create.strength': 'Siła',
+      'create.time': 'Czas',
 
       'common.undo': 'Cofnij',
       'common.clear': 'Wyczyść',
@@ -105,6 +109,9 @@
       'play.wrong': 'Nie tu…',
       'play.hint': 'Podpowiedź',
       'play.reveal': 'Pokaż odpowiedź',
+      'play.navStart': '⏮ Przed startem',
+      'play.navHome': '🏠 Start',
+      'play.navSettings': '⚙ Ustawienia',
       'play.again': 'Zagraj ponownie',
       'play.shareProblem': 'Udostępnij zagadkę',
       'clearbar.new': 'Inne miejsce, nowa zagadka',
@@ -335,19 +342,19 @@
 
       'howto.body': `
       <h2>Czym jest doświadczenie Aha?</h2>
-      <p>Coś na zdjęciu powoli zmienia się z czasem… Zauważ zmianę i ciesz się chwilą „Aha!” — zabawny trening mózgu.</p>
+      <p>Coś na zdjęciu powoli zmienia się z czasem… Zauważ zmianę i rozkoszuj się chwilą "Aha!" — zabawny trening mózgu.</p>
       <h2>Jak grać</h2>
       <ol>
-        <li>Wybierz scenę lub prześlij własne zdjęcie</li>
-        <li>Naciśnij Start: zmiana rozwija się powoli w 5–60 sekund</li>
-        <li>Patrz uważnie i dotknij miejsca, które się zmieniło</li>
-        <li>Znajdź wszystkie, aby ukończyć! Dostępne są Podpowiedź i Pokaż odpowiedź</li>
+        <li>Wybierz scenę lub wgraj własne zdjęcie</li>
+        <li>Naciśnij Start: zmiana rozwija się przez wybrany czas — 10, 20 lub 30 sekund (albo własne 5–60 sekund)</li>
+        <li>Przyglądaj się uważnie i dotknij miejsca, które się zmieniło!</li>
+        <li>Znajdź wszystkie, aby zaliczyć! W trakcie gry masz Podpowiedź i Pokaż odpowiedź, a w każdej chwili możesz wrócić do ekranu startowego, Startu lub Ustawień</li>
       </ol>
       <h2>Tworzenie zagadek</h2>
-      <p>W „Utwórz ze zdjęcia” możesz użyć <b>Auto</b> (analiza na urządzeniu wybiera naturalne, widoczne punkty) lub <b>Wybierz</p>
-      <p>punkty</b> (dotknij 1–5 punktów; 6 rodzajów zmian — kolor, znikanie, powiększenie, obrót, rozmycie, światło — oraz rozmiar pędzla).</p>
+      <p>W "Utwórz ze zdjęcia" możesz użyć <b>Automatycznie</b> (analiza na urządzeniu wybiera naturalne, widoczne miejsca) lub <b>Wybierz miejsca</b>:</p>
+      <p>dotknij 1–5 miejsc i dopasuj sposób zmiany (8 typów: kolor, kształt, pojawienie, zniknięcie, powiększenie, obrót, rozmycie, światło), siłę, rozmiar pędzla i czas zmiany (10 / 20 / 30 s lub własne 5–60 s).</p>
       <h2>Wysyłanie do znajomych</h2>
-      <p>Udostępnij za pomocą <b>kodu udostępniania</b> lub <b>kodu QR</b>. Znajomy dotknie „Zagraj w przesłaną zagadkę” i wklei kod.</p>
+      <p>Udostępnij przez <b>kod</b> lub <b>kod QR</b>. Znajomy dotyka "Zagraj w otrzymaną zagadkę" i wkleja kod.</p>
       <h2>Kontakt</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -367,6 +374,6 @@
       <p>Pytania: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Obowiązuje od: grudnia 2026</p>
       <h2>Źródła dźwięku</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

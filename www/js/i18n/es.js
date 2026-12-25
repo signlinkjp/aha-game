@@ -79,6 +79,10 @@
       'type.rotate': 'Girar',
       'type.blur': 'Desenfocar',
       'type.bright': 'Luz',
+      'type.shape': 'Forma',
+      'type.add': 'Aparecer',
+      'create.strength': 'Intensidad',
+      'create.time': 'Tiempo',
 
       'common.undo': 'Deshacer',
       'common.clear': 'Borrar',
@@ -105,6 +109,9 @@
       'play.wrong': 'Aquí no…',
       'play.hint': 'Pista',
       'play.reveal': 'Revelar',
+      'play.navStart': '⏮ Empezar',
+      'play.navHome': '🏠 Inicio',
+      'play.navSettings': '⚙ Ajustes',
       'play.again': 'Jugar otra vez',
       'play.shareProblem': 'Compartir acertijo',
       'clearbar.new': 'Otro sitio, otro reto',
@@ -340,13 +347,13 @@
       <h2>Cómo jugar</h2>
       <ol>
         <li>Elige una escena o sube tu propia foto</li>
-        <li>Pulsa Empezar: el cambio se desarrolla poco a poco entre 5 y 60 segundos</li>
+        <li>Pulsa Empezar: el cambio se desarrolla en el tiempo que elijas — 10, 20 o 30 segundos (o de 5 a 60 segundos a tu gusto)</li>
         <li>Mira con atención y toca el punto que cambió</li>
-        <li>¡Encuéntralos todos para superarlo! Tienes Pista y Revelar</li>
+        <li>¡Encuéntralos todos para superarlo! Mientras juegas tienes Pista y Revelar, y puedes volver a la pantalla inicial, a Inicio o a Ajustes cuando quieras</li>
       </ol>
       <h2>Crear acertijos</h2>
-      <p>En "Crear con una foto" puedes usar <b>Auto</b> (el análisis en el dispositivo elige puntos naturales y notables) o <b>Elegir</p>
-      <p>puntos</b> (toca de 1 a 5 puntos; 6 tipos de cambio — color, desaparecer, crecer, girar, desenfocar, luz — además del tamaño del pincel).</p>
+      <p>En "Crear con una foto" puedes usar <b>Auto</b> (el análisis en el dispositivo elige puntos naturales y notables) o <b>Elegir puntos</b>:</p>
+      <p>toca de 1 a 5 puntos y ajusta cómo cambia (8 tipos: color, forma, aparecer, desaparecer, crecer, girar, desenfocar, luz), la intensidad, el tamaño del pincel y el tiempo de cambio (10 s / 20 s / 30 s o de 5 a 60 s a tu gusto).</p>
       <h2>Enviar a amigos</h2>
       <p>Comparte con un <b>código</b> o un <b>código QR</b>. Tus amigos tocan "Jugar un acertijo recibido" y pegan el código.</p>
       <h2>Contacto</h2>
@@ -368,6 +375,6 @@
       <p>Preguntas: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Vigente: diciembre de 2026</p>
       <h2>Créditos de audio</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

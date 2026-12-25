@@ -79,6 +79,10 @@
       'type.rotate': 'Tourner',
       'type.blur': 'Flouter',
       'type.bright': 'Lumière',
+      'type.shape': 'Forme',
+      'type.add': 'Apparaître',
+      'create.strength': 'Intensité',
+      'create.time': 'Durée',
 
       'common.undo': 'Défaire',
       'common.clear': 'Effacer',
@@ -105,6 +109,9 @@
       'play.wrong': 'Pas ici…',
       'play.hint': 'Indice',
       'play.reveal': 'Révéler',
+      'play.navStart': '⏮ Début',
+      'play.navHome': '🏠 Accueil',
+      'play.navSettings': '⚙ Réglages',
       'play.again': 'Rejouer',
       'play.shareProblem': "Partager l'énigme",
       'clearbar.new': 'Un autre endroit, une nouvelle énigme',
@@ -335,18 +342,17 @@
 
       'howto.body': `
       <h2>Qu'est-ce qu'une expérience Aha ?</h2>
-      <p>Quelque chose dans une photo change peu à peu avec le temps… Repérez le changement et savourez ce moment « Aha !</p>
-      <p>» — un entraînement cérébral amusant.</p>
+      <p>Quelque chose dans une photo change peu à peu avec le temps… Repérez le changement et savourez ce moment « Aha ! » — un entraînement cérébral amusant.</p>
       <h2>Comment jouer</h2>
       <ol>
         <li>Choisissez une scène ou importez votre propre photo</li>
-        <li>Appuyez sur Commencer : le changement se déroule en douceur sur 5 à 60 secondes</li>
+        <li>Appuyez sur Commencer : le changement se déroule sur la durée choisie — 10, 20 ou 30 secondes (ou de 5 à 60 secondes à votre goût)</li>
         <li>Regardez attentivement et touchez la zone qui a changé</li>
-        <li>Trouvez-les toutes pour gagner ! Indice et Révéler sont disponibles</li>
+        <li>Trouvez-les toutes pour gagner ! En jeu, vous avez Indice et Révéler, et vous pouvez revenir à l'écran de départ, à l'accueil ou aux réglages à tout moment</li>
       </ol>
       <h2>Créer des énigmes</h2>
-      <p>Dans « Créer avec une photo », utilisez <b>Auto</b> (l'analyse sur l'appareil choisit des zones naturelles et visibles) ou <b>Choisir</p>
-      <p>les zones</b> (touchez 1 à 5 zones ; 6 types de changement — couleur, disparaître, agrandir, tourner, flouter, lumière — plus la taille du pinceau).</p>
+      <p>Dans « Créer avec une photo », utilisez <b>Auto</b> (l'analyse sur l'appareil choisit des zones naturelles et visibles) ou <b>Choisir les zones</b> :</p>
+      <p>touchez 1 à 5 zones et réglez le type de changement (8 types : couleur, forme, apparition, disparition, agrandir, rotation, flou, lumière), l'intensité, la taille du pinceau et la durée du changement (10 s / 20 s / 30 s ou 5 à 60 s à votre goût).</p>
       <h2>Envoyer à des amis</h2>
       <p>Partagez avec un <b>code</b> ou un <b>code QR</b>. Vos amis touchent « Jouer une énigme reçue » et collent le code.</p>
       <h2>Contact</h2>
@@ -370,6 +376,6 @@
       <p>Questions : <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">En vigueur : décembre 2026</p>
       <h2>Crédits audio</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

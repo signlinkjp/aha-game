@@ -79,6 +79,10 @@
       'type.rotate': 'Drehen',
       'type.blur': 'Weichzeichnen',
       'type.bright': 'Licht',
+      'type.shape': 'Form',
+      'type.add': 'Erscheinen',
+      'create.strength': 'Stärke',
+      'create.time': 'Zeit',
 
       'common.undo': 'Rückgängig',
       'common.clear': 'Leeren',
@@ -105,6 +109,9 @@
       'play.wrong': 'Hier nicht…',
       'play.hint': 'Hinweis',
       'play.reveal': 'Lösung zeigen',
+      'play.navStart': '⏮ Start',
+      'play.navHome': '🏠 Startseite',
+      'play.navSettings': '⚙ Einstellungen',
       'play.again': 'Nochmal spielen',
       'play.shareProblem': 'Rätsel teilen',
       'clearbar.new': 'Anderer Ort, neues Rätsel',
@@ -335,19 +342,19 @@
 
       'howto.body': `
       <h2>Was ist ein Aha-Erlebnis?</h2>
-      <p>Etwas in einem Foto verändert sich mit der Zeit langsam…</p>
-      <p>Entdecke die Veränderung und genieße diesen „Aha!“-Moment – ein unterhaltsames Gehirntraining.</p>
+      <p>Irgendwo im Foto verändert sich etwas langsam mit der Zeit… Entdecke die Veränderung und genieße diesen „Aha!“-Moment — ein lustiges Gehirntraining.</p>
       <h2>So wird gespielt</h2>
       <ol>
         <li>Wähle eine Szene oder lade dein eigenes Foto hoch</li>
-        <li>Drücke Start: Die Veränderung entfaltet sich langsam über 5–60 Sekunden</li>
-        <li>Schau genau hin und tippe auf die veränderte Stelle</li>
-        <li>Finde alle, um zu gewinnen! Hinweis und Lösung zeigen stehen bereit</li>
+        <li>Drücke Start: Die Veränderung entfaltet sich in der gewählten Zeit — 10, 20 oder 30 Sekunden (oder eigene 5–60 Sekunden)</li>
+        <li>Schau genau hin und tippe auf die Stelle, die sich verändert hat</li>
+        <li>Finde alle, um zu schaffen! Während des Spiels gibt es Tipp und Auflösen, und du kannst jederzeit zum Startbildschirm, zur Startseite oder zu den Einstellungen zurückkehren</li>
       </ol>
       <h2>Rätsel erstellen</h2>
-      <p>Unter „Mit einem Foto erstellen“ nutzt du <b>Auto</b> (Analyse auf dem Gerät wählt natürliche, auffällige Stellen) oder <b>Stellen wählen</b> (tippe 1–5 Stellen; 6 Änderungsarten – Farbe, Verschwinden, Größer, Drehen, Weichzeichnen, Licht – plus Pinselgröße).</p>
+      <p>In „Foto verwenden“ kannst du <b>Automatisch</b> wählen (die Analyse auf dem Gerät sucht natürliche, auffällige Stellen) oder <b>Stellen wählen</b>:</p>
+      <p>tippe 1–5 Stellen an und stelle die Art der Veränderung (8 Typen: Farbe, Form, Erscheinen, Verschwinden, Größer, Drehen, Unschärfe, Licht), die Stärke, die Pinselgröße und die Zeit (10 s / 20 s / 30 s oder eigene 5–60 s) fein ein.</p>
       <h2>An Freunde senden</h2>
-      <p>Teile per <b>Code</b> oder <b>QR-Code</b>. Freunde tippen auf „Geteiltes Rätsel spielen“ und fügen den Code ein.</p>
+      <p>Teile mit einem <b>Code</b> oder <b>QR-Code</b>. Freunde tippen auf „Erhaltenes Rätsel spielen“ und fügen den Code ein.</p>
       <h2>Kontakt</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -368,6 +375,6 @@
       <p>Fragen: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Gültig: Dezember 2026</p>
       <h2>Audio-Credits</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

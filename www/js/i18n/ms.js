@@ -79,6 +79,10 @@
       'type.rotate': 'Berputar',
       'type.blur': 'Kabur',
       'type.bright': 'Cahaya',
+      'type.shape': 'Bentuk',
+      'type.add': 'Muncul',
+      'create.strength': 'Kekuatan',
+      'create.time': 'Masa',
 
       'common.undo': 'Buat asal',
       'common.clear': 'Kosongkan',
@@ -105,6 +109,9 @@
       'play.wrong': 'Bukan di sini…',
       'play.hint': 'Petunjuk',
       'play.reveal': 'Tunjuk jawapan',
+      'play.navStart': '⏮ Sebelum',
+      'play.navHome': '🏠 Utama',
+      'play.navSettings': '⚙ Tetapan',
       'play.again': 'Main lagi',
       'play.shareProblem': 'Kongsi teka-teki',
       'clearbar.new': 'Tukar tempat, soalan baharu',
@@ -335,20 +342,19 @@
 
       'howto.body': `
       <h2>Apakah pengalaman Aha?</h2>
-      <p>Sesuatu dalam foto berubah perlahan-lahan lama-kelamaan…</p>
-      <p>Perhatikan perubahan dan nikmati saat "Aha!" — latihan otak yang menyeronokkan.</p>
+      <p>Sesuatu dalam foto berubah perlahan-lahan mengikut masa… Perhatikan perubahannya dan nikmati saat "Aha!" — latihan otak yang menyeronokkan.</p>
       <h2>Cara bermain</h2>
       <ol>
-        <li>Pilih babak atau muat naik foto anda sendiri</li>
-        <li>Tekan Mula: perubahan berlaku perlahan-lahan dalam 5–60 saat</li>
-        <li>Perhatikan dengan teliti dan ketik lokasi yang berubah</li>
-        <li>Jumpa semuanya untuk berjaya! Ada Petunjuk dan Tunjuk jawapan</li>
+        <li>Pilih pemandangan atau muat naik foto anda sendiri</li>
+        <li>Tekan Mula: perubahan berlaku dalam masa yang anda pilih — 10, 20 atau 30 saat (atau tersuai 5–60 saat)</li>
+        <li>Perhatikan dengan teliti dan ketik tempat yang berubah!</li>
+        <li>Cari semua untuk menang! Semasa bermain ada Petunjuk dan Lihat jawapan, dan anda boleh kembali ke skrin permulaan, Utama atau Tetapan bila-bila masa</li>
       </ol>
       <h2>Mencipta teka-teki</h2>
-      <p>Dalam "Cipta daripada foto" anda boleh guna <b>Auto</b> (analisis dalam peranti memilih lokasi semula jadi yang mudah dilihat)</p>
-      <p>atau <b>Pilih lokasi</b> (ketik 1–5 lokasi; 6 jenis perubahan — warna, hilang, membesar, berputar, kabur, cahaya — serta saiz berus).</p>
+      <p>Dalam "Buat daripada foto" anda boleh guna <b>Automatik</b> (analisis pada peranti memilih tempat semula jadi dan menyerlah) atau <b>Pilih tempat</b>:</p>
+      <p>ketik 1–5 tempat dan tetapkan jenis perubahan (8 jenis: warna, bentuk, muncul, hilang, membesar, berpusing, kabur, terang-gelap), kekuatan, saiz berus dan masa perubahan (10 / 20 / 30 saat atau tersuai 5–60 saat).</p>
       <h2>Hantar kepada rakan</h2>
-      <p>Kongsi dengan <b>kod kongsi</b> atau <b>kod QR</b>. Rakan anda mengetik "Main teka-teki yang diterima" dan menampal kod.</p>
+      <p>Kongsi dengan <b>kod kongsi</b> atau <b>kod QR</b>. Rakan mengetik "Main teka-teki yang diterima" dan tampal kodnya.</p>
       <h2>Hubungi</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -370,6 +376,6 @@
       <p>Sebarang pertanyaan tentang dasar ini boleh dihantar ke <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Dikuatkuasakan: Disember 2026</p>
       <h2>Kredit audio</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

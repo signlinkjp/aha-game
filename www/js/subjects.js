@@ -8,7 +8,10 @@
   // plant (autumn) and drink recolour (brew). Every op is still a short numeric recipe.
   // v1.0.8: plus animal/coat warmth (ginger), flowers/cloth hue (petal) and cloth wash (fabric),
   // assigned from on-device colour/shape cues across animals, furniture, books, clothes, people, props and buildings.
-  const ops=['swap','add','waist','flip','narrow','bend','knob','material','autumn','brew','ginger','petal','fabric'];
+  // v1.0.9: plus erase (an object quietly disappears, filled from a nearby clean surface — like the
+  // sample's vanishing dish/book). Every chosen change is also rendered at analysis size and only
+  // kept when it is actually visible (the sample design: clear, natural, no invisible warps on fur).
+  const ops=['swap','add','waist','flip','narrow','bend','knob','material','autumn','brew','ginger','petal','fabric','erase'];
   const dist=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]));
   const norm=(x,y,w,h,W,H)=>[x/W,y/H,w/W,h/H];
   function encode(op,b,source,rgb){
@@ -27,7 +30,7 @@
     }
     const dst=box(0),src=box(4);
     if(!dst||!src)return null;
-    return {op,box:dst,source:['add','swap'].includes(op)?src:null,rgb:a.slice(8),user:true};
+    return {op,box:dst,source:['add','swap','erase'].includes(op)?src:null,rgb:a.slice(8),user:true};
   }
   function scan(base,frames){
     if(!frames&&cache.has(base))return cache.get(base);
@@ -87,10 +90,13 @@
       const pad=Math.max(2,Math.round(Math.min(iw,ih)*.24)),w=iw+pad*2,h=ih+pad*2;
       x-=pad;y-=pad;
       // v1.0.8: allow larger real subjects (animals, furniture, people, buildings) up to ~16% of the frame.
-      if(x<1||y<1||x+w>=W||y+h>=H||w*h>W*H*.16||Math.hypot(w,h)>.5*W)continue;
+      // v1.0.9: a close-up pet/person can fill more of the photo — allow up to ~24% and a slightly longer diagonal
+      if(x<1||y<1||x+w>=W||y+h>=H||w*h>W*H*.24||Math.hypot(w,h)>.62*W)continue;
       const rgb=[r/count,g/count,b/count],edge=sample(x,y,w,h,true);
       const contrast=dist(rgb,edge.rgb);
-      if(contrast<38)continue;
+      // v1.0.9: small subjects inside a similar-toned scene (a puppy next to a dog, a cup on a table)
+      // have little ring contrast — accept them a bit more easily so uploads keep getting object changes
+      if(contrast<(count<600?26:36))continue;
       const box=norm(x,y,w,h,W,H),motion=movement(box),colour=id<13;
       if(!motion.stable&&!(motion.at&&colour))continue;
       const {asym}=sample(x,y,w,h,false);
@@ -120,28 +126,64 @@
       candidates.push({box,edge,rgb,score,colour,dest,asym,at:motion.at,fill,aspect:Math.max(w,h)/Math.min(w,h),drink,plant,dark,bloom,cloth});
     }
     const result=candidates.sort((a,b)=>b.score-a.score).slice(0,36);
+    // v1.0.9: keep the tiny analysis pixels with the pool so plan() can check that each chosen
+    // change is really visible (rendered with the same recipe the player will see).
+    result._img={W,H,data};
     if(!frames)cache.set(base,result);
     return result;
   }
   function aspect0(w,h){return Math.max(w,h)/Math.max(1,Math.min(w,h));}
+  function shuffleChoices(list,rng){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  // v1.0.9: how clearly would this recipe show up? Renders the patch at analysis size with the
+  // exact same still() renderer the game uses, then measures the visible change inside its box.
+  function visibility(img,sp){
+    if(!img||!window.AhaObjects||!window.AhaObjects.still)return null;
+    try{
+      const res=window.AhaObjects.still({data:img.data},img.W,img.H,sp);
+      if(!res)return null;
+      const cw=res.canvas.width,ch=res.canvas.height;
+      if(!cw||!ch)return null;
+      const pd=res.canvas.getContext('2d').getImageData(0,0,cw,ch).data;
+      let sum=0,n=0,strong=0;
+      for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){
+        const pi=(j*cw+i)*4,gi=((res.y+j)*img.W+(res.x+i))*4;
+        const a=pd[pi+3]/255;n++;
+        if(a<=0.02)continue;
+        const d=(Math.abs(pd[pi]-img.data[gi])+Math.abs(pd[pi+1]-img.data[gi+1])+Math.abs(pd[pi+2]-img.data[gi+2]))/3*a;
+        sum+=d;if(d>12)strong++;
+      }
+      return n?{mean:sum/n,frac:strong/n}:null;
+    }catch(e){return null;}
+  }
+  // v1.0.9: a change counts as clear when the average visible difference is noticeable and a
+  // reasonable share of the box really changed (sample recipes sit far above this line).
+  function clearEnough(v){return !!v&&v.mean>=5&&v.frac>=0.075;}
+  // Build one recipe spot from a candidate-like object (shared by plan() and the legacy upgrader).
+  function mkSpot(a,op,kind,d,ar,W,b){
+    const box=op==='add'?a.dest:a.box,[x,y,w,h]=box;
+    const t=encode(op,box,op==='erase'?a.dest:(b?b.box:a.box),a.rgb);
+    return {x:x+w/2,y:y+h/2,r:Math.max(.032,Math.hypot(w,h*ar)/2+3/W),
+      t,effect:op,s:d.strength,c:d.contrast,dir:1,start:0,kind:kind||'gradual',found:false,_b:box};
+  }
   function plan(pool,W,H,d,kinds,seed,avoid,video){
     const out=[],rng=AhaAnalyze.mulberry32(seed),ar=H/W;
     function spot(a,op,kind,b){
-      const box=op==='add'?a.dest:a.box,[x,y,w,h]=box;
-      const t=encode(op,box,b?b.box:a.box,a.rgb);
-      const s={x:x+w/2,y:y+h/2,r:Math.max(.032,Math.hypot(w,h*ar)/2+3/W),
-        t,effect:op,s:d.strength,c:d.contrast,dir:1,start:0,kind,found:false};
+      const s=mkSpot(a,op,kind,d,ar,W,b);
       if(kind==='sudden'){s.at=a.at||.44+.27*rng();s.cut=true;s.occ=!!a.at;}
       return s;
     }
     const apart=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*ar);
-    const fits=s=>out.every(b=>apart(s,b)>Math.max(.089,s.r+b.r));
+    // v1.0.9: two subjects whose boxes are clearly apart can both be used even when their rings
+    // are large (e.g. a big dog and a small dog in one photo); otherwise keep the circular gap.
+    const boxApart=(b1,b2)=>b1[0]+b1[2]+.012<b2[0]||b2[0]+b2[2]+.012<b1[0]||b1[1]+b1[3]+.012<b2[1]||b2[1]+b2[3]+.012<b1[1];
+    const fits=s=>out.every(b=>apart(s,b)>Math.max(.089,s.r+b.r)||(s._b&&b._b&&boxApart(s._b,b._b)&&apart(s,b)>.1));
     const order=pool.map(a=>{
       const p=spot(a,'material','gradual');
       const repeat=avoid.some(b=>apart(p,b)<.085);
       return {a,rank:a.score*(.2+rng())*(repeat ? .06 : 1)};
     }).sort((a,b)=>b.rank-a.rank).map(v=>v.a);
     const remaining=kinds.slice();
+    const img=pool._img||null;
     // A crossing has priority over exchanging two otherwise stable objects.
     const cross=order.find(a=>a.at);
     if(cross&&remaining.includes('sudden')){
@@ -173,12 +215,13 @@
       if(a.dark)choices.push('ginger','ginger');
       if(a.bloom)choices.push('petal','petal');
       if(a.cloth)choices.push('fabric');
-      if(a.edge.sd<52){
-        choices.push('waist','narrow');
-        if(a.edge.sd<46)choices.push('bend');
-        if(a.colour&&a.edge.sd<40&&a.aspect<1.9)choices.push('knob');
+      // v1.0.9: warps read as smears on fur/foliage, so they are limited to fairly smooth objects
+      // (sd <= 44) and get a single combined slot instead of dominating every pick.
+      if(a.edge.sd<=44&&a.fill>=.4){
+        const warp=a.edge.sd<=38?['waist','narrow','bend','knob']:['waist','narrow'];
+        choices.push(warp[Math.floor(rng()*warp.length)]);
       }
-      if(a.asym>12&&a.edge.sd<34)choices.push('flip');
+      if(a.asym>10&&a.edge.sd<=46)choices.push('flip');
       if(a.dest){
         const to=spot(a,'add','gradual');
         const blocks=remaining.length>1&&order.some(b=>{
@@ -186,16 +229,73 @@
           return a!==b&&fits(other)&&apart(to,other)<to.r+other.r;
         });
         if(!blocks&&fits(to))choices.push('add','add');
+        // v1.0.9: an object can also disappear into the clean surface beside it (sample: vanishing dish/book)
+        if(a.edge.sd<=50)choices.push('erase','erase');
       }
       if(!choices.length)continue;
-      const s=spot(a,choices[Math.floor(rng()*choices.length)],remaining.shift());
+      // v1.0.9: pick a change that is really visible at analysis size — try the other families first,
+      // then fall back to the most visible one (never an invisible change).
+      const kind=remaining.shift();
+      const order2=shuffleChoices(choices,rng);
+      let pick=null,best=null,bestV=-1;
+      for(const op of order2){
+        if(op==='add'&&!fits(spot(a,'add','gradual')))continue;
+        const cand=spot(a,op,kind);
+        const v=visibility(img,cand);
+        if(v){if(v.mean>bestV){bestV=v.mean;best=cand;}if(clearEnough(v)){pick=cand;break;}}
+        else{pick=cand;break;}
+      }
+      const s=pick||best;
+      if(!s){remaining.unshift(kind);continue;}
       if(s.kind==='gradual')s.start=out.filter(b=>b.kind==='gradual').length*.09;
       out.push(s);
     }
     return out;
   }
+  // v1.0.9: turn a legacy circular pick (hue/bright patch) into a recipe-based change at the same
+  // place — the same families as the bundled samples (colour / coat / petal / fabric / autumn),
+  // so an uploaded photo never falls back to a vague circular smudge.
+  function upgrade(img,sp,ar,d,seed){
+    if(!img||!sp)return null;
+    const W=img.W,H=img.H,data=img.data;
+    const r=Math.max(.032,Math.min(.12,sp.r||.08));
+    const wN=Math.min(.92,2*r),hN=Math.min(.92,wN/ar);
+    const x0=Math.max(0,Math.min(1-wN,(sp.x||.5)-wN/2)),y0=Math.max(0,Math.min(1-hN,(sp.y||.5)-hN/2));
+    const px0=Math.round(x0*W),py0=Math.round(y0*H),pw=Math.max(4,Math.round(wN*W)),ph=Math.max(4,Math.round(hN*H));
+    let R=0,G=0,B=0,u=0,n=0;
+    for(let j=0;j<ph;j++)for(let i=0;i<pw;i++){
+      const gx=Math.min(W-1,px0+i),gy=Math.min(H-1,py0+j),k=(gy*W+gx)*4;
+      const rr=data[k],gg=data[k+1],bb=data[k+2];
+      R+=rr;G+=gg;B+=bb;u+=rr*rr+gg*gg+bb*bb;n++;
+    }
+    if(!n)return null;
+    const rgb=[R/n,G/n,B/n];
+    const sd=Math.sqrt(Math.max(0,u/n-(rgb[0]*rgb[0]+rgb[1]*rgb[1]+rgb[2]*rgb[2])/3));
+    const hi=Math.max(rgb[0],rgb[1],rgb[2]),lo=Math.min(rgb[0],rgb[1],rgb[2]),chroma=hi-lo;
+    const a={box:[x0,y0,wN,hN],rgb,edge:{sd},colour:chroma>26&&hi>50,
+      plant:rgb[1]>rgb[0]+10&&rgb[1]>rgb[2]+10,dark:hi<86&&chroma<=46,
+      bloom:chroma>=50&&rgb[0]>rgb[1]+26&&rgb[0]>rgb[2]+6,cloth:sd<=42,asym:0,dest:null,fill:.6,
+      aspect:Math.max(wN,hN*ar)/Math.min(wN,hN*ar)};
+    const choices=[];
+    if(a.colour)choices.push('material');
+    if(a.plant)choices.push('autumn','autumn');
+    if(a.dark)choices.push('ginger','ginger');
+    if(a.bloom)choices.push('petal','petal');
+    if(a.cloth||!choices.length)choices.push('fabric');
+    const rng=AhaAnalyze.mulberry32(((seed||1)^0x7f4a7c15)>>>0);
+    const kind=sp.kind||'gradual';
+    let pick=null,best=null,bestV=-1;
+    for(const op of shuffleChoices(choices,rng)){
+      const s=mkSpot(a,op,kind,d,ar,W);
+      const v=visibility(img,s);
+      if(v){if(v.mean>bestV){bestV=v.mean;best=s;}if(clearEnough(v)){pick=s;break;}}
+      else{pick=s;break;}
+    }
+    return pick||best;
+  }
   // Fill missing targets with the original low-contrast method, preserving count.
-  function complete(spots,legacy,ar){
+  // v1.0.9: legacy circular picks are upgraded to recipe spots when the analysis image is supplied.
+  function complete(spots,legacy,ar,img,d,seed){
     const need=legacy.map(s=>s.kind||'gradual');
     for(const s of spots)need.splice(need.indexOf(s.kind),1);
     const result=spots.slice();
@@ -204,9 +304,13 @@
       if(result.some(a=>Math.hypot(a.x-s.x,(a.y-s.y)*ar)<a.r+s.r+.01))continue;
       const k=need.shift();
       if(s.kind&&k!==s.kind)s={...s,kind:k,at:.58,occ:false};
-      result.push(s);
+      if(!(typeof s.t==='string'&&s.t.startsWith('U~'))&&img&&d){
+        const up=upgrade(img,s,ar,d,seed);
+        if(up)result.push(up);
+        else result.push(s);
+      } else result.push(s);
     }
     return need.length?legacy:result;
   }
-  window.AhaSubjects={scan,plan,decode,complete};
+  window.AhaSubjects={scan,plan,decode,complete,upgrade,visibility,clearEnough,mkSpot};
 })();

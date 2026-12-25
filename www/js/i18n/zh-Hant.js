@@ -79,6 +79,10 @@
       'type.rotate': '旋轉',
       'type.blur': '模糊',
       'type.bright': '明暗',
+      'type.shape': '形狀',
+      'type.add': '出現',
+      'create.strength': '強度',
+      'create.time': '變化時間',
 
       'common.undo': '復原',
       'common.clear': '清除',
@@ -105,6 +109,9 @@
       'play.wrong': '不是這裡…',
       'play.hint': '提示',
       'play.reveal': '查看答案',
+      'play.navStart': '⏮ 開始前',
+      'play.navHome': '🏠 首頁',
+      'play.navSettings': '⚙ 設定',
       'play.again': '再玩一次',
       'play.shareProblem': '分享題目',
       'clearbar.new': '換個地方再來一題',
@@ -335,18 +342,19 @@
 
       'howto.body': `
       <h2>什麼是啊哈體驗？</h2>
-      <p>相片的某處會隨著時間慢慢變化……察覺變化那一瞬間的「啊哈！」——這是一款享受這種瞬間的健腦遊戲。</p>
+      <p>照片的某處會隨著時間慢慢發生變化……察覺變化那一瞬間的「啊哈！」——這是一款享受這種瞬間的腦力訓練遊戲。</p>
       <h2>玩法</h2>
       <ol>
-        <li>選擇場景，或上傳自己的相片</li>
-        <li>按下「開始」，變化會在 5～60 秒內慢慢展開</li>
+        <li>選擇一個場景，或上傳自己的照片</li>
+        <li>按下「開始」，變化會依你選擇的時間慢慢展開：10秒・20秒・30秒（自訂 5～60 秒）</li>
         <li>仔細盯著畫面，發現變化的地方就點一下！</li>
-        <li>全部找到就過關！還有「提示」和「查看答案」</li>
+        <li>全部找到就過關！遊戲中隨時可以使用「提示」「查看答案」，也可以回到開始前的畫面、首頁或設定</li>
       </ol>
       <h2>出題</h2>
-      <p>在「用相片製作」裡，可以選擇<b>自動製作</b>（分析圖片，自動挑選容易察覺變化的位置）或<b>自己指定</b>（點選 1～5 處；變色、消失、變大、旋轉、模糊、明暗 6 種類型＋畫筆大小）。</p>
+      <p>在「用照片製作」裡，可以選擇<b>自動製作</b>（分析圖片，自動挑選容易察覺變化的位置）或<b>自己指定</b>：</p>
+      <p>點擊 1～5 處，並細調變化方式（顏色、形狀、出現、消失、變大、旋轉、模糊、明暗 8 種）、強度、畫筆大小和變化時間（10秒／20秒／30秒／自訂 5～60 秒）。</p>
       <h2>與朋友互傳</h2>
-      <p>做好的題目可以從「傳送給朋友」用<b>分享碼</b>或<b>QR 碼</b>送出。收到的人在「玩收到的題目」裡貼上即可遊玩。</p>
+      <p>做好的題目可以從「發給朋友」用<b>分享碼</b>或<b>QR碼</b>送出。收到的人在「玩收到的題目」裡貼上即可遊玩。</p>
       <h2>聯絡我們</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -365,6 +373,6 @@
       <p>有關本政策的問題請聯絡 <span class="mail">t.maks.ts@gmail.com</span>。</p>
       <p class="hint">制定日期：2026年12月</p>
       <h2>音訊素材</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

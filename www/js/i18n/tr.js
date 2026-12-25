@@ -79,6 +79,10 @@
       'type.rotate': 'Döndür',
       'type.blur': 'Bulanıklaştır',
       'type.bright': 'Işık',
+      'type.shape': 'Şekil',
+      'type.add': 'Belirme',
+      'create.strength': 'Güç',
+      'create.time': 'Süre',
 
       'common.undo': 'Geri al',
       'common.clear': 'Temizle',
@@ -105,6 +109,9 @@
       'play.wrong': 'Burası değil…',
       'play.hint': 'İpucu',
       'play.reveal': 'Cevabı göster',
+      'play.navStart': '⏮ Öncesi',
+      'play.navHome': '🏠 Ana sayfa',
+      'play.navSettings': '⚙ Ayarlar',
       'play.again': 'Tekrar oyna',
       'play.shareProblem': 'Bulmacayı paylaş',
       'clearbar.new': 'Yer değişsin, yeni bulmaca',
@@ -335,20 +342,19 @@
 
       'howto.body': `
       <h2>Aha deneyimi nedir?</h2>
-      <p>Bir fotoğrafın bir yeri zamanla yavaş yavaş değişir…</p>
-      <p>Değişimi fark et ve o "Aha!" anının tadını çıkar — eğlenceli bir beyin antrenmanı.</p>
+      <p>Fotoğraftaki bir şey zamanla yavaş yavaş değişir… Değişimi fark et ve o "Aha!" anının tadını çıkar — eğlenceli bir beyin egzersizi.</p>
       <h2>Nasıl oynanır</h2>
       <ol>
         <li>Bir sahne seç ya da kendi fotoğrafını yükle</li>
-        <li>Başla'ya bas: değişim 5–60 saniye içinde yavaşça başlar</li>
-        <li>Ekrana dikkatle bak ve değişen yere dokun</li>
-        <li>Hepsini bul ve tamamla! İpucu ve Cevabı göster de var</li>
+        <li>Başla'ya bas: değişim seçtiğin sürede yavaşça başlar — 10, 20 veya 30 saniye (ya da özel 5–60 saniye)</li>
+        <li>Dikkatle bak ve değişen yere dokun!</li>
+        <li>Hepsini bul ve kazan! Oyun sırasında İpucu ve Cevabı gör var; dilediğin an başlangıç ekranına, Ana sayfaya veya Ayarlar'a dönebilirsin</li>
       </ol>
       <h2>Bulmaca oluşturma</h2>
-      <p>"Fotoğraftan oluştur"da <b>Oto</b> (cihazdaki analiz doğal ve belirgin noktaları seçer) ya da <b>Nokta seç</b></p>
-      <p>(1–5 noktaya dokun; renk, kaybol, büyü, döndür, bulanıklaştır, ışık olmak üzere 6 değişim türü ve fırça boyutu) kullanabilirsin.</p>
+      <p>"Fotoğraftan oluştur" içinde <b>Otomatik</b> (cihazdaki analiz doğal ve fark edilir yerleri seçer) ya da <b>Yer seç</b> kullanabilirsin:</p>
+      <p>1–5 yere dokun ve değişim şeklini (8 tür: renk, şekil, belirme, kaybolma, büyüme, dönme, bulanıklaşma, ışık), gücünü, fırça boyutunu ve değişim süresini (10 / 20 / 30 sn veya özel 5–60 sn) ince ayarla.</p>
       <h2>Arkadaşlarla paylaşma</h2>
-      <p><b>Paylaşım kodu</b> veya <b>QR kod</b> ile paylaş. Arkadaşın "Paylaşılan bulmacayı oyna"ya dokunur ve kodu yapıştırır.</p>
+      <p><b>Paylaşım kodu</b> veya <b>QR kod</b> ile gönder. Arkadaşın "Gelen bulmacayı oyna"ya dokunup kodu yapıştırır.</p>
       <h2>İletişim</h2>
       <p class="mail">t.maks.ts@gmail.com</p>
     `,
@@ -368,6 +374,6 @@
       <p>Bu politikayla ilgili sorularınız için: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Yürürlük: Aralık 2026</p>
       <h2>Ses kredileri</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };

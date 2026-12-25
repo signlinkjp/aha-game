@@ -79,6 +79,10 @@
       'type.rotate': '旋转',
       'type.blur': '模糊',
       'type.bright': '明暗',
+      'type.shape': '形状',
+      'type.add': '出现',
+      'create.strength': '强度',
+      'create.time': '变化时间',
 
       'common.undo': '撤销',
       'common.clear': '清空',
@@ -105,6 +109,9 @@
       'play.wrong': '不是这里…',
       'play.hint': '提示',
       'play.reveal': '查看答案',
+      'play.navStart': '⏮ 开始前',
+      'play.navHome': '🏠 首页',
+      'play.navSettings': '⚙ 设置',
       'play.again': '再来一次',
       'play.shareProblem': '分享题目',
       'clearbar.new': '换个地方再来一题',
@@ -339,12 +346,13 @@
       <h2>玩法</h2>
       <ol>
         <li>选择一个场景，或上传自己的照片</li>
-        <li>按下“开始”，变化会在 5～60 秒内慢慢展开</li>
+        <li>按下“开始”，变化会按你选择的时间慢慢展开：10秒・20秒・30秒（自定义 5～60 秒）</li>
         <li>仔细盯着画面，发现变化的地方就点一下！</li>
-        <li>全部找到就通关！还有“提示”和“查看答案”</li>
+        <li>全部找到就通关！游戏中随时可以使用“提示”“查看答案”，也可以回到开始前的画面、首页或设置</li>
       </ol>
       <h2>出题</h2>
-      <p>在“用照片制作”里，可以选择<b>自动制作</b>（分析图片，自动挑选容易察觉变化的位置）或<b>自己指定</b>（点击 1～5 处；变色、消失、变大、旋转、模糊、明暗 6 种类型＋画笔大小）。</p>
+      <p>在“用照片制作”里，可以选择<b>自动制作</b>（分析图片，自动挑选容易察觉变化的位置）或<b>自己指定</b>：</p>
+      <p>点击 1～5 处，并细调变化方式（颜色、形状、出现、消失、变大、旋转、模糊、明暗 8 种）、强度、画笔大小和变化时间（10秒／20秒／30秒／自定义 5～60 秒）。</p>
       <h2>与好友互送</h2>
       <p>做好的题目可以从“发给好友”用<b>分享码</b>或<b>QR码</b>送出。收到的人在“玩收到的题目”里粘贴即可游玩。</p>
       <h2>联系我们</h2>
@@ -365,6 +373,6 @@
       <p>有关本政策的疑问请联系 <span class="mail">t.maks.ts@gmail.com</span>。</p>
       <p class="hint">制定日期：2026年12月</p>
       <h2>音频素材</h2>
-      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
+      <p>The opening “Aha!” voice was generated with <b>VOICEVOX</b> (free to use, commercial use OK, redistribution of generated audio OK) — voice library <b>VOICEVOX: Kyushu Sora</b> (Normal). Terms: https://zunko.jp/con_ongen_kiyaku.html</p>
     `,
 };
