@@ -11,7 +11,9 @@
   // v1.0.9: plus erase (an object quietly disappears, filled from a nearby clean surface — like the
   // sample's vanishing dish/book). Every chosen change is also rendered at analysis size and only
   // kept when it is actually visible (the sample design: clear, natural, no invisible warps on fur).
-  const ops=['swap','add','waist','flip','narrow','bend','knob','material','autumn','brew','ginger','petal','fabric','erase'];
+  // v1.0.10: plus the opposite-direction families — move left/right, grow/shrink, lighter/darker —
+  // so uploads carry the same balanced 消える⇔発生 / 左⇔右移動 / 大きく⇔小さく / 明るく⇔暗く pairs as the samples.
+  const ops=['swap','add','waist','flip','narrow','bend','knob','material','autumn','brew','ginger','petal','fabric','erase','movel','mover','grow','shrink','lighter','darker'];
   const dist=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]));
   const norm=(x,y,w,h,W,H)=>[x/W,y/H,w/W,h/H];
   function encode(op,b,source,rgb){
@@ -30,7 +32,7 @@
     }
     const dst=box(0),src=box(4);
     if(!dst||!src)return null;
-    return {op,box:dst,source:['add','swap','erase'].includes(op)?src:null,rgb:a.slice(8),user:true};
+    return {op,box:dst,source:['add','swap','erase','movel','mover','grow','shrink'].includes(op)?src:null,rgb:a.slice(8),user:true};
   }
   function scan(base,frames){
     if(!frames&&cache.has(base))return cache.get(base);
@@ -158,10 +160,24 @@
   // v1.0.9: a change counts as clear when the average visible difference is noticeable and a
   // reasonable share of the box really changed (sample recipes sit far above this line).
   function clearEnough(v){return !!v&&v.mean>=5&&v.frac>=0.075;}
+  // v1.0.10: scale a normalised box around its centre, kept inside the photo.
+  function zoomBox(b,k){
+    const cx=b[0]+b[2]/2,cy=b[1]+b[3]/2,w=Math.min(1,b[2]*k),h=Math.min(1,b[3]*k);
+    return [Math.max(0,Math.min(1-w,cx-w/2)),Math.max(0,Math.min(1-h,cy-h/2)),w,h];
+  }
   // Build one recipe spot from a candidate-like object (shared by plan() and the legacy upgrader).
   function mkSpot(a,op,kind,d,ar,W,b){
-    const box=op==='add'?a.dest:a.box,[x,y,w,h]=box;
-    const t=encode(op,box,op==='erase'?a.dest:(b?b.box:a.box),a.rgb);
+    let box=op==='add'?a.dest:a.box, from=op==='erase'?a.dest:(b?b.box:a.box);
+    if(op==='grow'){ box=zoomBox(a.box,1.34); from=a.box; }
+    else if(op==='shrink'){ box=a.box; from=zoomBox(a.box,1.34); }
+    else if(op==='movel'||op==='mover'){
+      // the box covers old + new position; the source is the very same box shifted back by dx
+      const dx=(a.box[2]*.6+3/W)*(op==='mover'?1:-1);
+      box=[op==='mover'?a.box[0]:a.box[0]+dx,a.box[1],a.box[2]+Math.abs(dx),a.box[3]];
+      from=[box[0]-dx,box[1],box[2],box[3]];
+    }
+    const [x,y,w,h]=box;
+    const t=encode(op,box,from,a.rgb);
     return {x:x+w/2,y:y+h/2,r:Math.max(.032,Math.hypot(w,h*ar)/2+3/W),
       t,effect:op,s:d.strength,c:d.contrast,dir:1,start:0,kind:kind||'gradual',found:false,_b:box};
   }
@@ -222,6 +238,14 @@
         choices.push(warp[Math.floor(rng()*warp.length)]);
       }
       if(a.asym>10&&a.edge.sd<=46)choices.push('flip');
+      // v1.0.10: opposite-direction pairs — left⇔right move, grow⇔shrink, lighter⇔darker (with the colour change above).
+      if(a.box[2]*W>=10){
+        const dx=a.box[2]*.6+3/W;
+        // one vote per pair (direction picked at random) so these stay balanced with the colour families
+        if(a.box[0]>=dx&&a.box[0]+a.box[2]+dx<=1)choices.push(rng()<.5?'movel':'mover');
+        choices.push(rng()<.5?'grow':'shrink');
+      }
+      if(a.colour)choices.push(rng()<.5?'lighter':'darker');
       if(a.dest){
         const to=spot(a,'add','gradual');
         const blocks=remaining.length>1&&order.some(b=>{
@@ -282,6 +306,9 @@
     if(a.dark)choices.push('ginger','ginger');
     if(a.bloom)choices.push('petal','petal');
     if(a.cloth||!choices.length)choices.push('fabric');
+    if(a.colour)choices.push('lighter','darker');
+    if(px0>=pw*.6+2&&px0+pw*1.6<=W)choices.push('movel','mover');
+    if(pw>=10)choices.push('grow','shrink');
     const rng=AhaAnalyze.mulberry32(((seed||1)^0x7f4a7c15)>>>0);
     const kind=sp.kind||'gradual';
     let pick=null,best=null,bestV=-1;
@@ -312,5 +339,5 @@
     }
     return need.length?legacy:result;
   }
-  window.AhaSubjects={scan,plan,decode,complete,upgrade,visibility,clearEnough,mkSpot};
+  window.AhaSubjects={scan,plan,decode,complete,upgrade,visibility,clearEnough,mkSpot,zoomBox};
 })();

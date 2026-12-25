@@ -11,13 +11,13 @@
   "files": [
     {
       "path": "assets/audio/CREDITS.md",
-      "bytes": 1600,
-      "sha256": "16b712b7b24208309039a846564b34c392722a869175b48f3fed2ae1adedc4f4"
+      "bytes": 1917,
+      "sha256": "21a41571dbff88255a70062ad1c6298cd1159d99c298b76a43d17e3ded03a6d1"
     },
     {
       "path": "assets/audio/opening-aha.mp3",
-      "bytes": 4556,
-      "sha256": "88a53d27aa40d3d3a0508f0e4e3f3ea8f706357e418a460812f095b8a088ee88"
+      "bytes": 3116,
+      "sha256": "f90b7433c56acfdce4c45248b975e925b7e72d13d308be8737a4a7dd1b53e822"
     },
     {
       "path": "assets/favicon-32.png",
@@ -166,8 +166,8 @@
     },
     {
       "path": "js/audio.js",
-      "bytes": 16836,
-      "sha256": "5c7b10041fc92d579968d377ab7b835b43c3ea57897e4f2551f68ce9cfd93e43"
+      "bytes": 23243,
+      "sha256": "97ba0d2b1b742679062565c422930e32ce64b0766a589fe2aca334656ea7be34"
     },
     {
       "path": "js/i18n.js",
@@ -276,8 +276,8 @@
     },
     {
       "path": "js/objects.js",
-      "bytes": 26473,
-      "sha256": "831854443514406123fcc8007f26cd69ca7d93566b6d57d0b60900f74276966c"
+      "bytes": 33671,
+      "sha256": "a3f14f4948f5ffbd2bd6eccbf49f5c845f016e5ee1e052e1379570f7467a29f1"
     },
     {
       "path": "js/pro.js",
@@ -301,8 +301,8 @@
     },
     {
       "path": "js/subjects.js",
-      "bytes": 17545,
-      "sha256": "abab3f1f5f20991a8bafa79bb018247bd7d8d3899b85cf50d8114d05d0e05974"
+      "bytes": 19297,
+      "sha256": "3a5ae435b86010a947fa50b22915f2c6fce42e4b2831e5fff64a297a78e5f7cc"
     },
     {
       "path": "js/video-maps.js",

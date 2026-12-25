@@ -5,13 +5,21 @@
      gentle C / Am pad — all through a 2600 Hz low-pass so it stays soft on the ears
    - loudness kept close to v1.0.2
 
-   v1.0.9 — 「音がよく出なくなる」の根治（WKWebView / iOS 対応）:
+   v1.0.9 — 「音がよく出なくなる」対策（WKWebView / iOS 対応）:
    - AudioContext は suspended だけでなく iOS 独自の interrupted からも、ユーザー操作・
-     画面復帰（visibilitychange / pageshow / focus）のたびに確実に resume する
-   - 止まっている間は BGM の音符を予約しない（復帰時に溜まった音符が一斉に鳴る・
-     音が飛ぶのを防ぐ）
-   - オープニング音声は AudioBuffer 再生（HTMLAudioElement の多重再生衝突・AbortError
-     を避ける）。decode できない環境だけ HTMLAudio にフォールバック
+     画面復帰のたびに確実に resume する
+   - 止まっている間は BGM の音符を予約しない（復帰時に溜まった音符が一斉に鳴るのを防ぐ）
+
+   v1.0.10 — オープニング音声の無音を根治 + 復帰時の音切れを二段構えで根治:
+   - オープニング「あはっ！」は HTMLAudioElement をタップの瞬間に同期再生する（v1.0.8 で
+     iPhone 実機で鳴った経路）。v1.0.9 の「fetch → decodeAudioData → 非同期 start」は
+     タッチ操作が終わった後に再生が始まるため WKWebView で無音になり、decode 失敗時は
+     HTMLAudio へもフォールバックしなかった。いまは HTMLAudio が拒否された時だけ
+     デコード済み AudioBuffer が代わりに鳴る（二重には鳴らない）。
+   - アプリを離れて戻ったとき: resume の即時実行 → 240ms ごとの再試行 → それでも running に
+     ならない（interrupted / closed のまま）なら AudioContext を作り直す（rebuildCtx）。
+     さらに iOS ネイティブ（AppDelegate）が AVAudioSession を再アクティブ化して
+     Audio2.nativeWake() を呼ぶ（WKWebView が running のまま無音になる定番現象への対策）。
    - 音量・ミュートは Settings（se/seVol/bgm/bgmVol）の一系統だけを見る */
 (function () {
   const A = {
@@ -20,11 +28,13 @@
     voiceBuf: null, voiceBufKey: null, voiceBufLoading: null, voiceSrc: null,
     voiceSource: null, voiceSourceStop: null,
     resumeCalls: 0, wakes: 0, suspendedSkips: 0, voiceBlocked: 0, voiceSkipped: 0,
-    wakeBound: false, lastState: 'none', bgmNoteDrops: 0
+    wakeBound: false, lastState: 'none', bgmNoteDrops: 0,
+    htmlPlays: 0, bufferPlays: 0, lastVoiceVia: null, rebuilds: 0, everRan: false,
+    nativeWakes: 0, hiddenAt: 0, recoverTimer: null, rebuildAt: 0
   };
   /* v1.0.8: opening voice「あはっ！」(VOICEVOX:九州そら / VOICEVOX ENGINE — assets/audio/CREDITS.md).
-     v1.0.9: same short bundled MP3, now generated natively in Japanese and played through the
-     AudioContext buffer so it survives interruptions and rapid re-taps. */
+     v1.0.10: same bundled MP3 (3番 rising pop, 0.43 s), played synchronously through the
+     HTMLAudioElement inside the opening tap, with the AudioBuffer as the fallback. */
   const VOICES = { 'opening-aha': 'assets/audio/opening-aha.mp3' };
 
   /* ---------- BGM sound design (exported for settings/tests) ---------- */
@@ -68,6 +78,7 @@
             const st = A.ctx ? A.ctx.state : 'none';
             A.lastState = st;
             if (st === 'running') {
+              A.everRan = true;
               // Resume scheduling right away so BGM continues after an interruption.
               if (A.bgmOn && !A.bgmTimer) startBgmTimer();
             }
@@ -76,6 +87,9 @@
       } catch (e) { return null; }
     }
     return A.ctx;
+  }
+  function stateNow() {
+    try { return A.ctx ? A.ctx.state : 'none'; } catch (e) { return 'none'; }
   }
   function isStopped(c) {
     const st = c && c.state;
@@ -94,7 +108,50 @@
         if (p && p.catch) p.catch(() => { });
       } catch (e) { A.resumeCalls--; }
     }
+    if (c.state === 'running') A.everRan = true;
     return c.state === 'running';
+  }
+  /* v1.0.10: build a brand-new AudioContext. Used when an old context stays interrupted /
+     closed (or when iOS keeps reporting "running" for a dead audio session after the app
+     comes back from the background). All nodes of the old context are dropped with it. */
+  function rebuildCtx() {
+    const prev = A.ctx;
+    A.ctx = null; A.bgmOut = null; A.voiceSource = null;
+    A.rebuilds++; A.rebuildAt = Date.now();
+    try { if (prev && prev.close) { const p = prev.close(); if (p && p.catch) p.catch(() => { }); } } catch (e) { }
+    const c = rawCtx();
+    if (c) {
+      A.lastState = (() => { try { return c.state; } catch (e) { return 'none'; } })();
+      try { const p = c.resume(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+      if (A.bgmOn && !A.bgmTimer) startBgmTimer();
+    }
+    return c;
+  }
+  /* v1.0.10: keep trying to get the context running again; if it is still stuck after the
+     retries (and it had been running before the interruption), rebuild it once. */
+  function scheduleRecover() {
+    if (A.recoverTimer) return;
+    const started = Date.now();
+    const step = () => {
+      A.recoverTimer = null;
+      const st = stateNow();
+      if (!A.ctx) return;
+      if (st === 'running') { A.everRan = true; if (A.bgmOn && !A.bgmTimer) startBgmTimer(); return; }
+      if (Date.now() - started >= 700) {
+        if (A.everRan && Date.now() - A.rebuildAt > 1200) {
+          rebuildCtx();
+          A.recoverTimer = setTimeout(() => {
+            A.recoverTimer = null;
+            if (A.ctx && stateNow() !== 'running') resumeCtx();
+            if (A.bgmOn && !A.bgmTimer) startBgmTimer();
+          }, 420);
+        }
+        return;
+      }
+      resumeCtx();
+      A.recoverTimer = setTimeout(step, 230);
+    };
+    A.recoverTimer = setTimeout(step, 240);
   }
   /* The single entry point used by tone/SE/BGM. Returns null while audio is still blocked
      (instead of queueing notes that would all fire at once on resume). */
@@ -110,7 +167,7 @@
 
   /* BGM bus: gentle low-pass so the melody stays soft and warm */
   function bgmBus(c) {
-    if (A.bgmOut) return A.bgmOut;
+    if (A.bgmOut && A.bgmOut.context === c) return A.bgmOut;
     try {
       const f = c.createBiquadFilter();
       f.type = 'lowpass';
@@ -186,7 +243,7 @@
     if (A.bgmTimer) { clearInterval(A.bgmTimer); A.bgmTimer = null; }
   }
 
-  /* ---------- voice clips (AudioBuffer first, HTMLAudio fallback) ---------- */
+  /* ---------- voice clips (HTMLAudio first, AudioBuffer fallback) ---------- */
   function loadVoiceBuffer(key, src, c) {
     if (A.voiceBuf && A.voiceBufKey === key) return Promise.resolve(A.voiceBuf);
     if (A.voiceBufLoading && A.voiceBufLoading.key === key) return A.voiceBufLoading.p;
@@ -236,6 +293,7 @@
         node.onended = () => { if (A.voiceSource === node) A.voiceSource = null; };
         A.voiceSource = node;
         node.start(0);
+        A.bufferPlays++; A.lastVoiceVia = 'buffer';
         return true;
       } catch (e) { return false; }
     };
@@ -248,22 +306,35 @@
     }).catch(() => { });
     return null; // pending
   }
-  function playVoiceHtml(src, vol) {
+  /* v1.0.10: the opening voice through an HTMLAudioElement, started synchronously inside the
+     user's tap (the path that worked on iPhone in v1.0.8). If play() is refused (autoplay
+     blocked, NotSupportedError …) onFail asks the decoded AudioBuffer to take over. */
+  function playVoiceHtml(key, src, vol, onFail) {
     try {
       if (!A.voiceEl || A.voiceEl.dataset.src !== src) {
-        A.voiceEl = new Audio(src);
+        A.voiceEl = new Audio();
         A.voiceEl.preload = 'auto';
+        A.voiceEl.src = src;
         A.voiceEl.dataset.src = src;
+        try { A.voiceEl.setAttribute('playsinline', ''); A.voiceEl.playsInline = true; } catch (e) { }
       }
       const el = A.voiceEl;
+      stopVoiceSource();
       try { el.pause(); el.currentTime = 0; } catch (e) { }
       el.volume = Math.min(1, Math.max(0, vol * 1.3));
       const p = el.play();
-      if (p && p.catch) p.catch(err => {
-        // AbortError from a rapid re-tap is not a block; only count real autoplay blocks.
-        if (err && err.name === 'AbortError') return;
-        A.voiceBlocked = (A.voiceBlocked || 0) + 1;
-      });
+      if (p && p.then) {
+        p.then(() => {
+          if (A.voiceName === key) { A.htmlPlays++; A.lastVoiceVia = 'html'; }
+        }).catch(err => {
+          // AbortError from a rapid re-tap is not a block; only count real failures.
+          if (err && err.name === 'AbortError') return;
+          A.voiceBlocked = (A.voiceBlocked || 0) + 1;
+          if (onFail) onFail();
+        });
+      } else {
+        A.htmlPlays++; A.lastVoiceVia = 'html';
+      }
       return true;
     } catch (e) { return false; }
   }
@@ -277,16 +348,55 @@
   /* ---------- wake-up hooks (visibility / pageshow / focus / user gesture) ---------- */
   function wake() {
     A.wakes++;
+    const st = stateNow();
     if (A.ctx) {
-      if (A.ctx.state !== 'running') resumeCtx();
+      if (st !== 'running') {
+        resumeCtx();
+        if (st === 'interrupted' || st === 'closed') scheduleRecover();
+      }
     }
     if (A.bgmOn && !A.bgmTimer) startBgmTimer();
+  }
+  /* Called by the iOS native side (AppDelegate) when the app becomes active again or an audio
+     interruption ends. WKWebView can keep reporting "running" for an AudioContext whose audio
+     session was deactivated in the background — which is silent. Rebuilding the context once
+     gives the page a live audio session again (BGM restarts on the next tick / tap). */
+  function nativeWake(opts) {
+    A.nativeBridge = true;
+    A.nativeWakes++;
+    A.wakes++;
+    const o = opts || {};
+    if (!A.ctx) return;
+    const st = stateNow();
+    if (st !== 'running') { resumeCtx(); }
+    const wasAway = o.backgrounded || (A.hiddenAt && Date.now() - A.hiddenAt > 300) || !o.first;
+    if (wasAway && A.everRan && Date.now() - A.rebuildAt > 700) rebuildCtx();
+    else if (st !== 'running') scheduleRecover();
+    if (A.bgmOn && !A.bgmTimer) startBgmTimer();
+  }
+  /* Coming back from hidden (browser / WKWebView visibilitychange). When there is no native
+     bridge calling nativeWake, do the stronger recovery ourselves. */
+  function wakeFromHidden() {
+    const away = A.hiddenAt ? Date.now() - A.hiddenAt : 0;
+    A.hiddenAt = 0;
+    wake();
+    if (away > 600 && A.everRan && !A.nativeBridge) {
+      // Try a resume first; if the context is still not running after the retries, rebuild.
+      scheduleRecover();
+      if (A.ctx && stateNow() === 'running' && away > 2000) {
+        // iOS can report running while the page is silent after backgrounding: rebuild once.
+        if (Date.now() - A.rebuildAt > 700) rebuildCtx();
+      }
+    }
   }
   function bindWake() {
     if (A.wakeBound) return;
     A.wakeBound = true;
     try {
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { A.hiddenAt = Date.now(); return; }
+        wakeFromHidden();
+      });
       window.addEventListener('pageshow', () => wake());
       window.addEventListener('focus', () => wake());
       window.addEventListener('blur', () => { /* nothing: timers are guarded by state */ });
@@ -294,6 +404,8 @@
       window.addEventListener('pointerdown', () => wake(), { capture: true, passive: true });
       window.addEventListener('touchstart', () => wake(), { capture: true, passive: true });
       window.addEventListener('keydown', () => wake(), { capture: true, passive: true });
+      // iOS native bridge (AppDelegate.swift) tells the page when the app is back in front.
+      window.addEventListener('aha-native-active', () => nativeWake({ backgrounded: true }));
       if (navigator && navigator.mediaSession && navigator.mediaSession.setActionHandler) {
         try { navigator.mediaSession.setActionHandler('play', () => wake()); } catch (e) { }
       }
@@ -304,6 +416,9 @@
   window.Audio2 = {
     unlock() { resumeCtx(); preloadVoice('opening-aha'); },
     wake,
+    /* v1.0.10: hooks used by AppDelegate.swift (AVAudioSession reactivation on return). */
+    nativeWake,
+    markNativeBridge() { A.nativeBridge = true; },
     /* Play a bundled voice clip (no-op when SE is muted). Returns true when playback starts (or is scheduled). */
     voice(name, opts) {
       const key = name || 'opening-aha';
@@ -314,10 +429,13 @@
       const vol = o.force ? 1 : (s.se ? (s.seVol / 100) : 0);
       if (vol <= 0) { A.voiceName = key; A.voiceSkipped = (A.voiceSkipped || 0) + 1; return false; }
       A.voiceName = key; A.voicePlays++;
-      const r = playVoiceBuffer(key, src, vol);
-      if (r === true) return true;
-      if (r === null) return true;   // buffer decoding → will play when ready
-      return playVoiceHtml(src, vol); // decode path failed → HTMLAudio fallback
+      // Arm the WebAudio context in the same gesture (SE / BGM / buffer fallback).
+      if (window.AudioContext || window.webkitAudioContext) { resumeCtx(); preloadVoice(key); }
+      // v1.0.10: HTMLAudioElement first — synchronous play() inside the tap, the iPhone-proven path.
+      const ok = playVoiceHtml(key, src, vol, () => { playVoiceBuffer(key, src, vol); });
+      if (ok) return true;
+      // HTMLAudio could not even be attempted → decoded AudioBuffer fallback.
+      return playVoiceBuffer(key, src, vol) === true;
     },
     stopVoice() {
       stopVoiceSource();
@@ -327,10 +445,12 @@
       let playing = false;
       if (A.voiceSource) playing = true;
       if (A.voiceEl && !A.voiceEl.paused && !A.voiceEl.ended) playing = true;
+      const engine = A.lastVoiceVia || (A.voiceSource ? 'buffer' : (A.voiceEl || A.voiceBuf ? 'html' : null));
       return {
         name: A.voiceName, plays: A.voicePlays, skipped: A.voiceSkipped || 0, blocked: A.voiceBlocked || 0,
         src: A.voiceName ? VOICES[A.voiceName] : null, playing,
-        bufferReady: !!(A.voiceBuf && A.voiceBufKey === A.voiceName), engine: A.voiceSource ? 'buffer' : (A.voiceBuf ? 'buffer' : 'html')
+        bufferReady: !!(A.voiceBuf && A.voiceBufKey === A.voiceName), engine,
+        htmlPlays: A.htmlPlays, bufferPlays: A.bufferPlays
       };
     },
     preloadVoice,
@@ -391,7 +511,9 @@
         lowpassHz: BGM.lowpassHz, step: A.step,
         voice: A.voiceName, voicePlays: A.voicePlays, voiceSkipped: A.voiceSkipped || 0, voiceBlocked: A.voiceBlocked || 0,
         ctxState: A.ctx ? A.ctx.state : 'none', resumeCalls: A.resumeCalls, wakes: A.wakes,
-        suspendedSkips: A.suspendedSkips, bgmTimer: !!A.bgmTimer, bgmNoteDrops: A.bgmNoteDrops
+        suspendedSkips: A.suspendedSkips, bgmTimer: !!A.bgmTimer, bgmNoteDrops: A.bgmNoteDrops,
+        rebuilds: A.rebuilds, nativeWakes: A.nativeWakes, engine: A.lastVoiceVia,
+        htmlPlays: A.htmlPlays, bufferPlays: A.bufferPlays
       };
     },
     /* test-only: force the context into suspended / interrupted-like state */
@@ -409,6 +531,7 @@
       const c = rawCtx(); if (!c) return null;
       try { delete c.state; } catch (e) { }
       return c.state;
-    }
+    },
+    _testRebuild() { return rebuildCtx() ? stateNow() : null; }
   };
 })();

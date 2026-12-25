@@ -53,6 +53,11 @@
   define('catBodyTurn',[636,462,160,88],'tilt',{ang:.12,dir:-1});
   define('catPawsBend',[688,512,120,40],'bend');
   define('ukulele',[710,258,54,136],'waist');
+  // v1.0.10: room objects also grow / shrink / move / brighten / darken (inverse pairs)
+  define('ukuleleGrow',[703,241,68,170],'grow',{source:[710,258,54,136],soft:.12});
+  define('ukuleleShrink',[710,258,54,136],'shrink',{source:[703,241,68,170],soft:.12});
+  define('teapotGrow',[484,325,68,62],'grow',{source:[492,332,52,48],soft:.12});
+  define('teapotShrink',[492,332,52,48],'shrink',{source:[484,325,68,62],soft:.12});
   define('teapot',[492,332,52,48],'knob');
   define('cupL',[518,352,30,28],'swap',{source:[548,348,24,28],pair:1,poly:[520,355,528,353,546,353,549,356,548,378,544,381,526,381,520,376]});
   define('cupR',[548,348,24,28],'swap',{source:[518,352,30,28],pair:1,poly:[550,350,556,349,569,349,572,352,571,374,566,377,553,377,549,373]});
@@ -76,14 +81,35 @@
   define('palmPot',[432,100,92,215],'autumn');
   define('bushRight',[860,200,164,215],'autumn');
   define('bouquet2',[212,220,84,78],'petal');
-  define('cloudA',[700,16,170,70],'knob');
+  // v1.0.10: cafe clouds also change in a way you can see at a glance (消える / 大きく / 小さく / 左へ移動)
+  define('cloudA',[733,27,80,35],'erase',{source:[640,60,80,35],soft:.2});              // 雲が消える (was a subtle knob warp)
+  define('cafeCloudGrow',[719,21,108,47],'grow',{source:[733,27,80,35],soft:.15});       // 雲が大きくなる
+  define('cafeCloudShrink',[733,27,80,35],'shrink',{source:[719,21,108,47],soft:.15});   // 雲が小さくなる
+  define('cafeCloudMoveL',[812,112,150,46],'move',{source:[862,112,150,46]});          // 雲が左へ移動
+  define('juiceGrow',[380,276,90,144],'grow',{source:[390,292,69,111],soft:.12});        // ジュースが大きくなる
+  define('juiceShrink',[390,292,69,111],'shrink',{source:[380,276,90,144],soft:.12});    // ジュースが小さくなる
   define('lagoon',[520,185,504,90],'tint',{rgb:[121,169,185],to:[70,115,220],soft:.1});
   define('cafePot',[452,315,62,62],'tint',{rgb:[150,110,80],to:[95,140,205]});
   // beach — red parasol, island, cloud (left shape / new cloud), boat hull, rocks, two more blooms, left palms, sea.
+  // v1.0.10: clouds & the island change in ways you can spot at a glance (消える / 発生 / 移動 / 大きく / 小さく / 入れ替わる),
+  // and every clear change is paired with its opposite direction in the same scene.
   define('parasolRed',[176,300,74,28],'material',{nomatch:true,sat:35});
-  define('island',[452,236,148,50],'autumn');
-  define('cloudLeft',[20,0,130,95],'waist');
+  define('island',[452,236,148,50],'autumn');                                   // colour: green island → autumn orange
+  define('islandGone',[446,230,160,58],'erase',{source:[602,230,160,58],soft:.04});       // 島が消える（代わりに小さな岩と海）
+  define('islandGrow',[426,227,200,68],'grow',{source:[452,236,148,50],soft:.1});        // 島が大きくなる
+  define('islandShrink',[452,236,148,50],'shrink',{source:[426,227,200,68],soft:.1});    // 島が小さくなる
+  define('islandMove',[452,232,268,54],'move',{source:[332,232,268,54]});               // 島が右へ移動
+  define('islandNew',[788,236,148,50],'add',{source:[452,236,148,50],soft:.14});        // 新しい島が発生
+  define('cloudLeft',[536,48,128,70],'erase',{source:[655,48,128,70],soft:.04});        // 雲が消える (was a subtle waist warp)
   define('cloudNew',[620,100,150,80],'add',{source:[382,70,150,80],ellipse:[.5,.5,.47,.42],key:'white'});
+  define('cloudGrow',[543,162,130,66],'grow',{source:[558,170,100,50],soft:.1});       // 雲が大きくなる
+  define('cloudShrink',[558,170,100,50],'shrink',{source:[538,158,130,66],soft:.15});   // 雲が小さくなる
+  define('cloudMove',[556,63,138,42],'move',{source:[496,63,138,42]});                  // 雲が右へ移動
+  define('cloudMoveL',[498,63,138,42],'move',{source:[556,63,138,42]});                 // 雲が左へ移動
+  define('ballGrow',[273,379,44,44],'grow',{source:[279,385,32,32],soft:.1});            // ビーチボールが大きくなる
+  define('ballShrink',[279,385,32,32],'shrink',{source:[273,379,44,44],soft:.1});         // 小さくなる
+  define('parasolLighter',[213,311,94,37],'lighter',{poly:[214,342,234,325,249,317,260,315,276,317,296,325,305,335,282,340,252,343]});
+  define('parasolDarker',[213,311,94,37],'darker',{poly:[214,342,234,325,249,317,260,315,276,317,296,325,305,335,282,340,252,343]});
   define('boatHull',[548,340,215,58],'tint',{rgb:[176,62,45],to:[62,108,192],tol:150});
   define('rocks',[368,260,64,38],'knob');
   define('hibiscus2',[189,418,52,52],'petal');
@@ -104,6 +130,13 @@
   define('fruitStand',[220,395,140,120],'material',{nomatch:true,sat:45});
   define('streetUmbrella',[612,297,80,36],'tint',{rgb:[150,55,70],to:[70,130,200],tol:100});
   define('roofShisa',[783,148,42,42],'flip');
+  // v1.0.10: street clouds (消える / 発生 / 移動 / 小さく) and azalea bush (大きく / 小さく / 明るく / 暗く)
+  define('streetCloudGone',[448,48,62,52],'erase',{source:[570,4,62,52],soft:.18});
+  define('streetCloudNew',[512,18,62,52],'add',{source:[448,48,62,52],soft:.16});
+  define('streetCloudMove',[448,48,126,52],'move',{source:[384,48,126,52],obj:[448,48,62,52],dx:64,dy:0,clean:[570,4,62,52],soft:.14});
+  define('streetCloudShrink',[448,48,62,52],'shrink',{source:[430,34,98,80],soft:.1});
+  define('azaleaGrow',[674,35,145,148],'grow',{source:[686,48,121,123],soft:.12});
+  define('azaleaShrink',[686,48,121,123],'shrink',{source:[674,35,145,148],soft:.12});
   // harbor — lighthouse, boats, palm, croton, roofs, sunset sky, extra bloom, sea.
   define('lighthouse',[318,146,34,88],'tint',{rgb:[215,200,185],to:[255,150,140],tol:110,poly:[329,148,343,148,344,170,349,233,320,233,326,170]});
   define('smallBoat',[276,292,112,30],'flip');
@@ -116,6 +149,11 @@
   define('croton',[780,340,150,90],'autumn');
   define('houseRoof',[840,164,66,36],'material',{nomatch:true,sat:30});
   define('houseRoof2',[976,160,48,32],'material',{nomatch:true,sat:30});
+  // v1.0.10: harbor gets a swap pair (two roofs exchange), boat scale changes and sky light/dark
+  define('roofSwapA',[840,164,66,36],'swap',{source:[976,160,48,32],pair:1});
+  define('roofSwapB',[976,160,48,32],'swap',{source:[840,164,66,36],pair:1});
+  define('bigBoatGrow',[366,329,200,92],'grow',{source:[386,338,160,74],soft:.12});
+  define('bigBoatShrink',[386,338,160,74],'shrink',{source:[366,329,200,92],soft:.12});
   define('harborSky',[0,0,520,120],'tint',{rgb:[238,170,130],to:[185,140,205],tol:140,soft:.22});
   define('extraHibiscus',[556,468,74,74],'add',{source:[627,462,105,102],key:'red'});
   define('harborSea',[0,175,330,85],'tint',{rgb:[150,120,100],to:[90,130,185],tol:140,soft:.2});
@@ -141,11 +179,11 @@
   define('lampA',[230,1,14,24],'swap',{source:[363,23,14,24],pair:1});
   define('lampB',[363,23,14,24],'swap',{source:[230,1,14,24],pair:1});
   const photos={
-    cafe:['juice','iced','petals','vase','bouquet2','catCafeFlip','catCafeCool','catCafeHeadTilt','catCafeTurn','palmPot','bushRight','cloudA','lagoon','cafePot',['glassA','glassB']],
-    beach:['skiff','ball','hibiscus','parasol','extraBloom','parasolRed','island','cloudLeft','cloudNew','boatHull','rocks','hibiscus2','hibiscus3','bushLeft','lagoonBeach'],
-    room:['leaf','cup','plant','door','mat','catFlip','catGinger','catHeadTilt','catBodyTurn','catPawsBend','ukulele','teapot','shojiPaper','shojiPaperR','garden','bookGone1','bookGone2','bookGone3','shelfPot','cushion2','fusuma','potTint','dish',['booksA','booksB'],['cupL','cupR']],
-    harbor:['beacon','boatCabin','palm','lily','lighthouse','smallBoat','boatLeft','bigBoat','midBoat','rightBoat','farBoat','palmHarbor','croton','houseRoof','houseRoof2','harborSky','extraHibiscus','harborSea'],
-    street:['sign','azalea','newFlower','lantern','shirtWhite','womanTop','blackTee','womanTopR','awningRed','stripeAwning','roofLeft','roofRight','palmRight','plantsLeft','fruitStand','streetUmbrella','roofShisa',['shisaL','shisaR']]
+    cafe:['juice','iced','petals','vase','bouquet2','catCafeFlip','catCafeCool','catCafeHeadTilt','catCafeTurn','palmPot','bushRight','cloudA','lagoon','cafePot',['glassA','glassB'],'cafeCloudGrow','cafeCloudShrink','cafeCloudMoveL','juiceGrow','juiceShrink'],
+    beach:['skiff','ball','hibiscus','parasol','extraBloom','parasolRed','island','cloudLeft','cloudNew','boatHull','rocks','hibiscus2','hibiscus3','bushLeft','lagoonBeach','islandGone','islandGrow','islandShrink','islandMove','islandNew','cloudGrow','cloudShrink','cloudMove','cloudMoveL','ballGrow','ballShrink','parasolLighter','parasolDarker'],
+    room:['leaf','cup','plant','door','mat','catFlip','catGinger','catHeadTilt','catBodyTurn','catPawsBend','ukulele','teapot','shojiPaper','shojiPaperR','garden','bookGone1','bookGone2','bookGone3','shelfPot','cushion2','fusuma','potTint','dish','ukuleleGrow','ukuleleShrink','teapotGrow','teapotShrink',['booksA','booksB'],['cupL','cupR']],
+    harbor:['beacon','boatCabin','palm','lily','lighthouse','smallBoat','boatLeft','bigBoat','midBoat','rightBoat','farBoat','palmHarbor','croton','houseRoof','houseRoof2','harborSky','extraHibiscus','harborSea','bigBoatGrow','bigBoatShrink',['roofSwapA','roofSwapB']],
+    street:['sign','azalea','newFlower','lantern','shirtWhite','womanTop','blackTee','womanTopR','awningRed','stripeAwning','roofLeft','roofRight','palmRight','plantsLeft','fruitStand','streetUmbrella','roofShisa',['shisaL','shisaR'],'streetCloudGone','streetCloudNew','streetCloudMove','streetCloudShrink','azaleaGrow','azaleaShrink']
   };
   const videos={
     beach:[['vBoat','vBloom','vFlower','vUmbrella','vHull'],['vBloom','vUmbrella','vHull','vFlower']],
@@ -170,7 +208,8 @@
       return spot(id,d,false);
     });
   }
-  const geometric=new Set(['add','flip','waist','narrow','knob','bend','swap','erase','tilt']);
+  // v1.0.10: move / grow / shrink join the geometric families (paired with colour changes in every puzzle).
+  const geometric=new Set(['add','flip','waist','narrow','knob','bend','swap','erase','tilt','move','movel','mover','grow','shrink']);
   function shuffle(input,rng){
     const a=input.slice();
     for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[j],a[i]]=[a[i],a[j]];}
@@ -266,7 +305,16 @@
     const def=defs[sp.t]||AhaSubjects.decode(sp.t,video); if(!def)return null;
     const ref=video?640:1024;
     const {box,op}=def, dst=rect(box,W,H,ref);
-    const src=def.source?rect(def.source,W,H,ref):dst;
+    let src=def.source?rect(def.source,W,H,ref):dst;
+    // v1.0.10: a refined `move` (def.obj + def.clean) samples from two places: the shifted content
+    // and a clean background patch for the vacated part — both live in one union source rect.
+    let union=null;
+    if((op==='move'||op==='movel'||op==='mover')&&def.clean&&def.obj){
+      const s=rect(def.source,W,H,ref), c=rect(def.clean,W,H,ref);
+      const ux=Math.min(s.x,c.x), uy=Math.min(s.y,c.y);
+      union={x:ux,y:uy,w:Math.max(s.x+s.w,c.x+c.w)-ux,h:Math.max(s.y+s.h,c.y+c.h)-uy};
+      src=union;
+    }
     const {x,y,w,h}=dst, n=w*h;
     const alpha=new Float32Array(n), lut=new Int32Array(n);
     const poly=def.poly?mask(def.poly,w,h,box):def.cut?mask(def.cut,w,h,def.source):null;
@@ -295,10 +343,16 @@
       } else if(op==='erase'){
         // v1.0.8: an object quietly disappears — masked pixels sample a nearby clean surface.
         // v1.0.9: uploaded photos carry that clean surface as the recipe's source box.
-        let f=def.fill;
-        if(!f&&def.source)f=[def.source[0]-box[0],def.source[1]-box[1]];
-        if(!f)f=[0,0];
-        fx=u+f[0]/(box[2]||1); fy=v+f[1]/(box[3]||1);
+        // v1.0.10: a source box (same size) is copied 1:1 into the box; fill shifts within the box.
+        if(def.fill){ fx=u+def.fill[0]/(box[2]||1); fy=v+def.fill[1]/(box[3]||1); }
+        else { fx=u; fy=v; }
+      } else if(op==='move'||op==='movel'||op==='mover'||op==='grow'||op==='shrink'){
+        // v1.0.10: resample the recipe's source rect into the box (1:1 relative) with a soft edge.
+        //   grow   : box larger than source  → the object gets bigger
+        //   shrink : box smaller than source → the object gets smaller
+        //   move   : box = old+new position, source = the box shifted back → the object shifts
+        const e4=clamp(Math.min(u,1-u,v,1-v)*14);
+        a=e4*e4*(3-2*e4);
       } else if(op==='stripe'){
         a*=v>.32&&v<.57||v>.74&&v<.86?1:0;
       } else if(op==='narrow'){
@@ -321,6 +375,23 @@
       }
       if(def.soft)a*=clamp(Math.min(u,1-u,v,1-v)/def.soft);
       alpha[i]=a;
+      if(union){
+        // refined move: moved object → shifted source (same u,v); vacated part → clean patch
+        const kx=W/ref, ky=H/(ref*9/16), ob=def.obj, mx=def.dx||0, my=def.dy||0;
+        const ax=box[0]+u*box[2], ay=box[1]+v*box[3];
+        const px0=ax-mx, py0=ay-my;
+        let tx, ty;
+        if(px0>=ob[0]&&px0<ob[0]+ob[2]&&py0>=ob[1]&&py0<ob[1]+ob[3]){ tx=px0*kx; ty=py0*ky; }
+        else {
+          const cxr=def.clean[0]+clamp(ax-ob[0],0,ob[2]-1);
+          const cyr=def.clean[1]+clamp(ay-ob[1],0,ob[3]-1);
+          tx=cxr*kx; ty=cyr*ky;
+        }
+        const lx=Math.min(union.w-1,Math.max(0,Math.floor(tx-union.x)));
+        const ly=Math.min(union.h-1,Math.max(0,Math.floor(ty-union.y)));
+        lut[i]=4*(ly*union.w+lx);
+        continue;
+      }
       const px=Math.min(src.w-1,Math.floor(clamp(fx)*src.w)),py=Math.min(src.h-1,Math.floor(clamp(fy)*src.h));
       lut[i]=4*(py*src.w+px);
     }
@@ -349,7 +420,7 @@
   }
   function apply(p,img,source,q) {
     const d=img.data, ref=source.data, {op,alpha,lut,shadow}=p;
-    const remap=['swap','add','flip','waist','narrow','knob','bend','erase','tilt'].includes(op);
+    const remap=['swap','add','flip','waist','narrow','knob','bend','erase','tilt','move','movel','mover','grow','shrink'].includes(op);
     for(let i=0,n=0;n<alpha.length;n++,i+=4){
       let a=alpha[n]*q;
       if(p.base)a*=visible(d,i,p.base);
@@ -443,6 +514,13 @@
             else{r=88+.50*light;g=20+.28*light;b=52+.42*light;}
             break;
           }
+          case 'lighter': case 'darker': {
+            // v1.0.10: 明るくなる ⇔ 暗くなる (inverse pair). Lift toward white or deepen the object's colour.
+            if(p.def.user)a*=match(p.def.rgb,R,G,B,120);
+            if(op==='lighter'){r=R+(255-R)*.40;g=G+(255-G)*.40;b=B+(255-B)*.40;}
+            else{r=R*.56;g=G*.56;b=B*.56;}
+            break;
+          }
           case 'stripe': r=R*.73;g=G*.21;b=B*.25;break;
           case 'lights':case 'parasols':
             a*=clamp((Math.max(R,G,B)-Math.min(R,G,B)-13)/40);
@@ -469,7 +547,7 @@
     return {canvas:c,x:p.x,y:p.y,cx:sp.x*W,cy:sp.y*H,rr:sp.r*W,start:p.start};
   }
   function needsSource(p){
-    return p.object && ['add','swap','flip','waist','narrow','knob','bend','erase'].includes(p.op);
+    return p.object && ['add','swap','flip','waist','narrow','knob','bend','erase','move','movel','mover','grow','shrink'].includes(p.op);
   }
   function draw(ctx,p,a,read,target){
     let img;

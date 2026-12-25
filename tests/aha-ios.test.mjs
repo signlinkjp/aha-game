@@ -237,10 +237,10 @@ test('CapApp-SPM package points at capacitor-swift-pm 7.6.11', () => {
 
 // ------------------------------------------------------------ Xcode project
 
-test('project.pbxproj carries the あは identity and version 1.0 (108)', () => {
+test('project.pbxproj carries the あは identity and version 1.0 (110)', () => {
   assert.equal((PBXPROJ.match(/PRODUCT_BUNDLE_IDENTIFIER = jp\.tmaks\.aha;/g) || []).length, 2);
   assert.equal((PBXPROJ.match(/MARKETING_VERSION = 1\.0;/g) || []).length, 2);
-  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 109;/g) || []).length, 2);
+  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 110;/g) || []).length, 2);
   assert.doesNotMatch(PBXPROJ, /MARKETING_VERSION = 1\.0\.0;/);
   assert.equal((PBXPROJ.match(/IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/g) || []).length, 4);
   assert.match(PBXPROJ, /PRODUCT_NAME = "\$\(TARGET_NAME\)";/);
@@ -250,7 +250,7 @@ test('project.pbxproj carries the あは identity and version 1.0 (108)', () => 
   assert.match(PBXPROJ, /developmentRegion = ja;/);
 });
 
-test('the workflow version-read logic returns 1.0 and 109 from project.pbxproj', () => {
+test('the workflow version-read logic returns 1.0 and 110 from project.pbxproj', () => {
   const pbx = read('ios/App/App.xcodeproj/project.pbxproj').toString('utf8');
   const mv = pbx.match(/^(.*)$/m);
   assert.ok(mv);
@@ -259,7 +259,7 @@ test('the workflow version-read logic returns 1.0 and 109 from project.pbxproj',
   const marketing = marketingMatch.match(/MARKETING_VERSION = ([0-9.]+);/)[1];
   const build = buildMatch.match(/CURRENT_PROJECT_VERSION = ([0-9]+);/)[1];
   assert.equal(marketing, '1.0');
-  assert.equal(build, '109');
+  assert.equal(build, '110');
   assert.ok(WORKFLOW.includes(`'MARKETING_VERSION = [0-9.]+;'`));
   assert.ok(WORKFLOW.includes(`'CURRENT_PROJECT_VERSION = [0-9]+;'`));
 });
@@ -743,7 +743,7 @@ test('v1.0.9 web bundle: VOICEVOX voice + audio recovery, upload answer match, c
   assert.match(subj, /result\._img=\{W,H,data\}/);
   assert.match(subj, /function upgrade\(img,sp,ar,d,seed\)/);
   assert.match(obj, /op==='tilt'/);
-  assert.match(obj, /def\.source\[0\]-box\[0\]/);
+  assert.match(obj, /else if\(op==='move'\|\|op==='movel'/);
   // 5) cat face-direction / posture recipes (room + cafe)
   for (const id of ['catHeadTilt', 'catBodyTurn', 'catPawsBend', 'catCafeHeadTilt', 'catCafeTurn']) assert.ok(obj.includes(`define('${id}',`), `missing recipe ${id}`);
   // 6) 20 languages: howto 10/20/30 s, new keys, VOICEVOX credits
@@ -763,4 +763,57 @@ test('v1.0.9 web bundle: VOICEVOX voice + audio recovery, upload answer match, c
   assert.ok(String(W.I18N.ja['howto.body']).includes('色・形・出現'));
   assert.equal(W.I18N.ja['type.shape'], '形');
   assert.equal(W.I18N.ja['type.add'], '出現');
+});
+
+test('v1.0.10 web bundle: HTMLAudio opening voice + context rebuild + iOS AVAudioSession recovery, clear cloud/island/other-substance changes (move/grow/shrink/lighter/darker) with inverse pairs, upload ops', () => {
+  const audio = text('www/js/audio.js');
+  const obj = text('www/js/objects.js');
+  const subj = text('www/js/subjects.js');
+  const delegate = text('ios/App/App/AppDelegate.swift');
+  // 1) opening voice: HTMLAudioElement started synchronously in the tap, decoded AudioBuffer only as fallback
+  assert.match(audio, /function playVoiceHtml\(key, src, vol, onFail\)/);
+  assert.match(audio, /const ok = playVoiceHtml\(key, src, vol, \(\) => \{ playVoiceBuffer\(key, src, vol\); \}\);/);
+  assert.match(audio, /htmlPlays/);
+  assert.match(audio, /bufferPlays/);
+  // 2) recovery: retry → rebuild the AudioContext; native wake from AppDelegate
+  assert.match(audio, /function rebuildCtx\(\)/);
+  assert.match(audio, /function scheduleRecover\(\)/);
+  assert.match(audio, /function nativeWake\(opts\)/);
+  assert.match(audio, /nativeWakes/);
+  assert.match(audio, /aha-native-active/);
+  // 3) iOS native: AVAudioSession .ambient / .mixWithOthers reactivated on foreground, interruption end, media reset
+  assert.match(delegate, /import AVFoundation/);
+  assert.match(delegate, /setCategory\(\.ambient, mode: \.default, options: \[\.mixWithOthers\]\)/);
+  assert.match(delegate, /setActive\(true\)/);
+  assert.match(delegate, /didBecomeActiveNotification/);
+  assert.match(delegate, /interruptionNotification/);
+  assert.match(delegate, /mediaServicesWereResetNotification/);
+  assert.match(delegate, /CAPBridgeViewController/);
+  assert.match(delegate, /Audio2\.nativeWake/);
+  assert.match(delegate, /evaluateJavaScript/);
+  // 4) clouds & island: clear one-glance changes; the old unclear cloud warps are gone
+  for (const id of ['islandGone', 'islandGrow', 'islandShrink', 'islandMove', 'islandNew',
+    'cloudGrow', 'cloudShrink', 'cloudMove', 'cloudMoveL', 'cloudA', 'cafeCloudGrow', 'cafeCloudShrink', 'cafeCloudMoveL',
+    'streetCloudGone', 'streetCloudNew', 'streetCloudMove', 'streetCloudShrink']) {
+    assert.ok(obj.includes(`define('${id}',`), `missing recipe ${id}`);
+  }
+  assert.match(obj, /define\('cloudA',\[733,27,80,35\],'erase'/);
+  assert.match(obj, /define\('cloudLeft',\[536,48,128,70\],'erase'/);
+  assert.doesNotMatch(obj, /define\('cloudA',\[[^\]]*\],'knob'\)/);
+  assert.doesNotMatch(obj, /define\('cloudLeft',\[[^\]]*\],'waist'\)/);
+  assert.match(obj, /define\('islandGone',\[446,230,160,58\],'erase'/);
+  assert.match(obj, /define\('cloudNew',\[620,100,150,80\],'add'/);
+  // 5) operators: move / grow / shrink (resample from a source rect) + lighter / darker (inverse colour pair)
+  for (const op of ["'move'", "'grow'", "'shrink'", "'lighter'", "'darker'"]) assert.ok(obj.includes(op), `objects op ${op}`);
+  assert.match(obj, /op==='move'\|\|op==='movel'\|\|op==='mover'\|\|op==='grow'\|\|op==='shrink'/);
+  assert.match(obj, /case 'lighter': case 'darker'/);
+  // 6) inverse pairs packed into the puzzle pools
+  const pools = ['islandGrow', 'islandShrink', 'cloudMove', 'cloudMoveL', 'ballGrow', 'ballShrink', 'parasolLighter', 'parasolDarker',
+    'teapotGrow', 'teapotShrink', 'ukuleleGrow', 'ukuleleShrink', 'juiceGrow', 'juiceShrink', 'bigBoatGrow', 'bigBoatShrink',
+    'azaleaGrow', 'azaleaShrink', 'roofSwapA', 'roofSwapB'];
+  for (const id of pools) assert.ok(obj.includes(`'${id}'`), `missing pool entry ${id}`);
+  // 7) uploads: 20 families incl. movel / mover / grow / shrink / lighter / darker
+  for (const op of ["'movel'", "'mover'", "'grow'", "'shrink'", "'lighter'", "'darker'"]) assert.ok(subj.includes(op), `subjects op ${op}`);
+  assert.match(subj, /function zoomBox\(b,k\)/);
+  assert.match(subj, /op==='movel'\|\|op==='mover'/);
 });
