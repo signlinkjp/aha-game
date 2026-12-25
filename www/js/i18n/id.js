@@ -34,6 +34,8 @@
       'diff.easy': 'Mudah',
       'diff.normal': 'Sedang',
       'diff.hard': 'Sulit',
+      'diff.veryHard': 'Sangat sulit',
+      'diff.expert': 'Ahli',
       'scene.cafe': 'Kafe tepi laut',
       'scene.beach': 'Pantai Okinawa',
       'scene.room': 'Kucing di ruang tatami',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'Mudah: 1 tempat',
       'create.ruleNormal': 'Sedang: 2 tempat',
       'create.ruleHard': 'Sulit: 3 tempat',
+      'create.ruleVeryHard': 'Sangat sulit: 4 tempat',
+      'create.ruleExpert': 'Ahli: 5 tempat',
       'create.needSpots': 'Ketuk setidaknya satu titik',
       'create.fav': '☆ Favorit',
       'create.faved': '★ Tersimpan',
@@ -308,7 +312,7 @@
       'battle.next': 'Ronde berikutnya…',
 
       'settings.title': 'Pengaturan',
-      'settings.language': 'Bahasa / Language',
+      'settings.language': '🌐 Bahasa (Language)',
       'settings.textSize': 'Ukuran teks',
       'settings.textStd': 'Standar',
       'settings.textLarge': 'Besar',
@@ -362,5 +366,7 @@
       <h2>5. Kontak</h2>
       <p>Pertanyaan: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Berlaku: Desember 2026</p>
+      <h2>Kredit audio</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

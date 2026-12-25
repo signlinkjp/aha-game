@@ -34,6 +34,8 @@
       'diff.easy': 'Easy',
       'diff.normal': 'Normal',
       'diff.hard': 'Hard',
+      'diff.veryHard': 'Very Hard',
+      'diff.expert': 'Expert',
       'scene.cafe': 'Seaside Café',
       'scene.beach': 'Okinawa Beach',
       'scene.room': 'Tatami Room',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'Easy: 1 spot',
       'create.ruleNormal': 'Normal: 2 spots',
       'create.ruleHard': 'Hard: 3 spots',
+      'create.ruleVeryHard': 'Very hard: 4 spots',
+      'create.ruleExpert': 'Expert: 5 spots',
       'create.needSpots': 'Tap at least one spot',
       'create.fav': '☆ Favorite',
       'create.faved': '★ Saved',
@@ -308,7 +312,7 @@
       'battle.next': 'Next round…',
 
       'settings.title': 'Settings',
-      'settings.language': 'Language',
+      'settings.language': '🌐 Language',
       'settings.textSize': 'Text size',
       'settings.textStd': 'Std',
       'settings.textLarge': 'Large',
@@ -362,5 +366,7 @@
       <h2>5. Contact</h2>
       <p>Questions: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Effective: December 2026</p>
+      <h2>Audio credits</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

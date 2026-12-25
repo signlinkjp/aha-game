@@ -34,6 +34,8 @@
       'diff.easy': '简单',
       'diff.normal': '普通',
       'diff.hard': '困难',
+      'diff.veryHard': '超难',
+      'diff.expert': '达人',
       'scene.cafe': '海景咖啡馆',
       'scene.beach': '冲绳海滩',
       'scene.room': '和室里的猫',
@@ -63,6 +65,8 @@
       'create.ruleEasy': '简单：1 处',
       'create.ruleNormal': '普通：2 处',
       'create.ruleHard': '困难：3 处',
+      'create.ruleVeryHard': '超难：4 处',
+      'create.ruleExpert': '达人：5 处',
       'create.needSpots': '请至少点击一处位置',
       'create.fav': '☆ 收藏',
       'create.faved': '★ 已保存',
@@ -308,7 +312,7 @@
       'battle.next': '下一回合…',
 
       'settings.title': '设置',
-      'settings.language': '语言 / Language',
+      'settings.language': '🌐 语言 (Language)',
       'settings.textSize': '文字大小',
       'settings.textStd': '标准',
       'settings.textLarge': '大',
@@ -360,5 +364,7 @@
       <h2>5. 联系方式</h2>
       <p>有关本政策的疑问请联系 <span class="mail">t.maks.ts@gmail.com</span>。</p>
       <p class="hint">制定日期：2026年12月</p>
+      <h2>音频素材</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

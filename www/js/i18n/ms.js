@@ -34,6 +34,8 @@
       'diff.easy': 'Senang',
       'diff.normal': 'Sederhana',
       'diff.hard': 'Susah',
+      'diff.veryHard': 'Sangat susah',
+      'diff.expert': 'Pakar',
       'scene.cafe': 'Kafe tepi laut',
       'scene.beach': 'Pantai Okinawa',
       'scene.room': 'Kucing di bilik tatami',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'Mudah: 1 tempat',
       'create.ruleNormal': 'Sederhana: 2 tempat',
       'create.ruleHard': 'Susah: 3 tempat',
+      'create.ruleVeryHard': 'Sangat susah: 4 tempat',
+      'create.ruleExpert': 'Pakar: 5 tempat',
       'create.needSpots': 'Ketik sekurang-kurangnya satu lokasi',
       'create.fav': '☆ Kegemaran',
       'create.faved': '★ Disimpan',
@@ -308,7 +312,7 @@
       'battle.next': 'Pusingan seterusnya…',
 
       'settings.title': 'Tetapan',
-      'settings.language': 'Bahasa / Language',
+      'settings.language': '🌐 Bahasa (Language)',
       'settings.textSize': 'Saiz teks',
       'settings.textStd': 'Standard',
       'settings.textLarge': 'Besar',
@@ -365,5 +369,7 @@
       <h2>5. Hubungi</h2>
       <p>Sebarang pertanyaan tentang dasar ini boleh dihantar ke <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Dikuatkuasakan: Disember 2026</p>
+      <h2>Kredit audio</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

@@ -34,17 +34,22 @@
      hard r .058 / s .50) and the contrast multiplier is neutral (1.00) — no exaggerated
      hue shift, no oversized radius, no extreme colour pop.
      `minSpots` / `maxSpots` are the authoritative spot count (minSpots === maxSpots for the
-     three live modes); minCount / maxCount are kept as identical aliases for older callers.
-     Future very_hard / expert / master stay defined (enabled:false) with their own ranges, so a
-     later update only flips `enabled` on. */
+     live modes); minCount / maxCount are kept as identical aliases for older callers.
+     v1.0.8: five live levels. easy 1 / normal 2 / hard 3 keep the natural first-design values
+     (r .105/.080/.058, s .95/.75/.50). very_hard (4 spots) and expert (5 spots) add more,
+     smaller and less obvious subjects with a softer, subtler change (r .050/.042, s .44/.38).
+     master (6 spots) stays defined but disabled for a later update. */
   const DIFFICULTY_PROFILES = {
-    easy:      { order: 1, enabled: true,  labelKey: 'diff.easy',   minSpots: 1, maxSpots: 1, minCount: 1, maxCount: 1, r: 0.105, strength: 0.95, contrast: 1.00 },
-    normal:    { order: 2, enabled: true,  labelKey: 'diff.normal', minSpots: 2, maxSpots: 2, minCount: 2, maxCount: 2, r: 0.080, strength: 0.75, contrast: 1.00 },
-    hard:      { order: 3, enabled: true,  labelKey: 'diff.hard',   minSpots: 3, maxSpots: 3, minCount: 3, maxCount: 3, r: 0.058, strength: 0.50, contrast: 1.00 },
-    very_hard: { order: 4, enabled: false, labelKey: 'diff.veryHard', minSpots: 2, maxSpots: 4, minCount: 2, maxCount: 4, r: 0.050, strength: 0.44, contrast: 1.00 },
-    expert:    { order: 5, enabled: false, labelKey: 'diff.expert',   minSpots: 3, maxSpots: 4, minCount: 3, maxCount: 4, r: 0.042, strength: 0.38, contrast: 1.00 },
-    master:    { order: 6, enabled: false, labelKey: 'diff.master',   minSpots: 3, maxSpots: 5, minCount: 3, maxCount: 5, r: 0.034, strength: 0.32, contrast: 1.00 }
+    easy:      { order: 1, enabled: true,  labelKey: 'diff.easy',     minSpots: 1, maxSpots: 1, minCount: 1, maxCount: 1, r: 0.105, strength: 0.95, contrast: 1.00, subtle: 0 },
+    normal:    { order: 2, enabled: true,  labelKey: 'diff.normal',   minSpots: 2, maxSpots: 2, minCount: 2, maxCount: 2, r: 0.080, strength: 0.75, contrast: 1.00, subtle: 0 },
+    hard:      { order: 3, enabled: true,  labelKey: 'diff.hard',     minSpots: 3, maxSpots: 3, minCount: 3, maxCount: 3, r: 0.058, strength: 0.50, contrast: 1.00, subtle: 1 },
+    very_hard: { order: 4, enabled: true,  labelKey: 'diff.veryHard', minSpots: 4, maxSpots: 4, minCount: 4, maxCount: 4, r: 0.050, strength: 0.44, contrast: 1.00, subtle: 2 },
+    expert:    { order: 5, enabled: true,  labelKey: 'diff.expert',   minSpots: 5, maxSpots: 5, minCount: 5, maxCount: 5, r: 0.042, strength: 0.38, contrast: 1.00, subtle: 3 },
+    master:    { order: 6, enabled: false, labelKey: 'diff.master',   minSpots: 6, maxSpots: 6, minCount: 6, maxCount: 6, r: 0.034, strength: 0.32, contrast: 1.00, subtle: 3 }
   };
+  function ruleKey(diffKey) {
+    return 'create.rule' + String(diffKey || '').split('_').filter(Boolean).map(capFirst).join('');
+  }
   function difficultyOrder() {
     return Object.keys(DIFFICULTY_PROFILES)
       .filter(k => DIFFICULTY_PROFILES[k].enabled)
@@ -596,7 +601,7 @@
     }).join('');
     box.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setCreateDiff(c.dataset.cdiff)));
     const rl = $('#createDiffRule');
-    if (rl) rl.textContent = t('create.rule' + capFirst(S.editor.diff));
+    if (rl) rl.textContent = t(ruleKey(S.editor.diff));
   }
   function setCreateDiff(k) {
     const ed = S.editor;
@@ -2150,6 +2155,8 @@
     // opening
     $('#btnOpeningStart').addEventListener('click', () => {
       $('#opening').classList.add('gone');
+      // v1.0.8: bright「アハっ！」voice on the first tap (inside the gesture so iOS allows playback).
+      window.Audio2.voice('opening-aha');
       window.Audio2.unlock(); window.Audio2.sync();
     });
     document.addEventListener('pointerdown', () => window.Audio2.unlock(), { once: true, passive: true });
@@ -2436,6 +2443,7 @@
     videoInfo: () => S.video ? { mode:S.video.mode, phase: S.video.phase, W: S.video.W, H: S.video.H, spots: S.video.spots.map(sp => ({ x: sp.x, y: sp.y, r: sp.r, kind: sp.kind, at: sp.at == null ? null : sp.at, effect: sp.effect || null, s: sp.s == null ? null : sp.s, occ: !!sp.occ, found: !!sp.found, start: sp.start || 0 })), q: S.video.q, muted: S.video.el.muted, paused: S.video.el.paused, volume: S.video.el.volume, soundBlocked: !!S.video.soundBlocked, diffKey: S.video.diffKey, seed: S.video.seed, src: S.video.src, sampleId: S.video.sampleId, videoDur: S.video.videoDur, motion: !!S.video.motion, occPeaks: videoOcclusionPeaks(S.video).length, occTop: videoOcclusionPeaks(S.video).slice(0, 16).map(c => ({ gx: c.gx, gy: c.gy, frac: c.frac, prom: c.prom, spike: c.spike, score: c.score })), occAll: videoOcclusionPeaks(S.video).map(c => ({ gx: c.gx, gy: c.gy, frac: c.frac })), occFracs: Array.from(new Set(videoOcclusionPeaks(S.video).map(c => c.frac))).slice(0, 24), patches: S.video.patches.length, answerVisible: !$('#videoAnswer').classList.contains('hidden'), answerTitle: $('#videoAnswerTitle').textContent, answerRows: Array.from(document.querySelectorAll('#videoAnswerList .va-row')).map(r => ({ kind: r.dataset.kind, label: r.querySelector('b').textContent, desc: r.querySelector('small').textContent })), ruleText: $('#videoStageRule').textContent, pickRuleText: $('#videoRule').textContent, diffChipsVisible: !$('#videoStageDiff').classList.contains('hidden'), pips: $('#videoPips').querySelectorAll('.pip').length, foundPips: $('#videoPips').querySelectorAll('.pip.found').length } : null,
     audioInfo: () => window.Audio2.state(),
     audioConfig: () => window.Audio2.config(),
+    voiceInfo: () => window.Audio2.voiceInfo(),
     videoSamples: () => VIDEO_SAMPLES.map(v => ({ id: v.id, src: v.src, thumb: v.thumb, key: v.key })),
     videoPlan: (diffKey, seed) => videoPlanKinds(diffKey, seed),
     videoSeekQ: q => { const V = S.video; if (V) V.el.currentTime = window.AhaRender.clamp01(q)*V.dur; },

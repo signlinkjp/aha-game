@@ -34,6 +34,8 @@
       'diff.easy': '쉬움',
       'diff.normal': '보통',
       'diff.hard': '어려움',
+      'diff.veryHard': '매우 어려움',
+      'diff.expert': '달인',
       'scene.cafe': '바다가 보이는 카페',
       'scene.beach': '오키나와 해변',
       'scene.room': '다다미방의 고양이',
@@ -63,6 +65,8 @@
       'create.ruleEasy': '쉬움: 1곳',
       'create.ruleNormal': '보통: 2곳',
       'create.ruleHard': '어려움: 3곳',
+      'create.ruleVeryHard': '매우 어려움: 4곳',
+      'create.ruleExpert': '달인: 5곳',
       'create.needSpots': '장소를 하나 이상 탭해 주세요',
       'create.fav': '☆ 즐겨찾기',
       'create.faved': '★ 저장됨',
@@ -308,7 +312,7 @@
       'battle.next': '다음 라운드…',
 
       'settings.title': '설정',
-      'settings.language': '언어 / Language',
+      'settings.language': '🌐 언어 (Language)',
       'settings.textSize': '글자 크기',
       'settings.textStd': '표준',
       'settings.textLarge': '크게',
@@ -364,5 +368,7 @@
       <h2>5. 문의</h2>
       <p>본 정책에 관한 질문은 <span class="mail">t.maks.ts@gmail.com</span>으로 연락해 주세요.</p>
       <p class="hint">제정일: 2026년 12월</p>
+      <h2>음성 출처</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

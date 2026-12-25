@@ -34,6 +34,8 @@
       'diff.easy': 'Łatwy',
       'diff.normal': 'Normalny',
       'diff.hard': 'Trudny',
+      'diff.veryHard': 'Bardzo trudny',
+      'diff.expert': 'Mistrz',
       'scene.cafe': 'Kawiarnia z widokiem na morze',
       'scene.beach': 'Plaża na Okinawie',
       'scene.room': 'Kot w pokoju tatami',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'Łatwy: 1 miejsce',
       'create.ruleNormal': 'Normalny: 2 miejsca',
       'create.ruleHard': 'Trudny: 3 miejsca',
+      'create.ruleVeryHard': 'Bardzo trudny: 4 miejsca',
+      'create.ruleExpert': 'Mistrz: 5 miejsc',
       'create.needSpots': 'Dotknij co najmniej jednego punktu',
       'create.fav': '☆ Ulubione',
       'create.faved': '★ Zapisano',
@@ -308,7 +312,7 @@
       'battle.next': 'Następna runda…',
 
       'settings.title': 'Ustawienia',
-      'settings.language': 'Język / Language',
+      'settings.language': '🌐 Język (Language)',
       'settings.textSize': 'Rozmiar tekstu',
       'settings.textStd': 'Standardowy',
       'settings.textLarge': 'Duży',
@@ -362,5 +366,7 @@
       <h2>5. Kontakt</h2>
       <p>Pytania: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Obowiązuje od: grudnia 2026</p>
+      <h2>Źródła dźwięku</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

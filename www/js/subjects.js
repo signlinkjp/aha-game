@@ -6,7 +6,9 @@
   // v1.0.7: uploads get the same change families as the bundled photos —
   // shape (waist / narrow / bend / knob), appear (add), mirror (flip), swap, colour (material),
   // plant (autumn) and drink recolour (brew). Every op is still a short numeric recipe.
-  const ops=['swap','add','waist','flip','narrow','bend','knob','material','autumn','brew'];
+  // v1.0.8: plus animal/coat warmth (ginger), flowers/cloth hue (petal) and cloth wash (fabric),
+  // assigned from on-device colour/shape cues across animals, furniture, books, clothes, people, props and buildings.
+  const ops=['swap','add','waist','flip','narrow','bend','knob','material','autumn','brew','ginger','petal','fabric'];
   const dist=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]));
   const norm=(x,y,w,h,W,H)=>[x/W,y/H,w/W,h/H];
   function encode(op,b,source,rgb){
@@ -84,7 +86,8 @@
       if(count<Math.max(22,W*H*.0012)||Math.min(iw,ih)<4||fill<.35||iw>ih*5||ih>iw*5)continue;
       const pad=Math.max(2,Math.round(Math.min(iw,ih)*.24)),w=iw+pad*2,h=ih+pad*2;
       x-=pad;y-=pad;
-      if(x<1||y<1||x+w>=W||y+h>=H||w*h>W*H*.078||Math.hypot(w,h)>.37*W)continue;
+      // v1.0.8: allow larger real subjects (animals, furniture, people, buildings) up to ~16% of the frame.
+      if(x<1||y<1||x+w>=W||y+h>=H||w*h>W*H*.16||Math.hypot(w,h)>.5*W)continue;
       const rgb=[r/count,g/count,b/count],edge=sample(x,y,w,h,true);
       const contrast=dist(rgb,edge.rgb);
       if(contrast<38)continue;
@@ -107,12 +110,20 @@
       const chroma=Math.max(rgb[0],rgb[1],rgb[2])-Math.min(rgb[0],rgb[1],rgb[2]);
       const plant=colour&&rgb[1]>rgb[0]+10&&rgb[1]>rgb[2]+10;
       const drink=colour&&!plant&&chroma>=65&&edge.sd<=42&&ih>=iw*1.15&&(y+h/2)/H>=.3&&fill>=.5&&contrast>=50&&motion.stable;
-      candidates.push({box,edge,rgb,score,colour,dest,asym,at:motion.at,fill,aspect:Math.max(w,h)/Math.min(w,h),drink,plant});
+      // v1.0.8 cues (cheap scalars only):
+      // dark & saturated enough → animal fur / dark coat or prop (warm ginger);
+      // warm red/pink blob → flower or red clothing (petal hue);
+      // flat, fairly uniform mid-size region → cloth / furniture / wall (fabric wash).
+      const dark=!plant&&!drink&&Math.max(rgb[0],rgb[1],rgb[2])<86&&contrast>=40&&edge.sd<=50;
+      const bloom=colour&&!plant&&!drink&&chroma>=50&&rgb[0]>rgb[1]+26&&rgb[0]>rgb[2]+6&&fill>=.4&&contrast>=40;
+      const cloth=colour&&!plant&&!drink&&!dark&&fill>=.55&&edge.sd<=42&&aspect0(w,h)<=2.4&&contrast>=44;
+      candidates.push({box,edge,rgb,score,colour,dest,asym,at:motion.at,fill,aspect:Math.max(w,h)/Math.min(w,h),drink,plant,dark,bloom,cloth});
     }
     const result=candidates.sort((a,b)=>b.score-a.score).slice(0,36);
     if(!frames)cache.set(base,result);
     return result;
   }
+  function aspect0(w,h){return Math.max(w,h)/Math.max(1,Math.min(w,h));}
   function plan(pool,W,H,d,kinds,seed,avoid,video){
     const out=[],rng=AhaAnalyze.mulberry32(seed),ar=H/W;
     function spot(a,op,kind,b){
@@ -153,16 +164,21 @@
     for(const a of order){
       if(!remaining.length)break;
       if(a.at||!fits(spot(a,'material','gradual')))continue;
+      // v1.0.8: every family gets one balanced vote (no single family dominates), then a seed pick.
+      // Plant / drink keep their priority slots so the v1.0.7 recipes stay as frequent as before.
       const choices=[];
-      if(a.colour)choices.push('material','material');
+      if(a.colour)choices.push('material');
       if(a.drink)choices.push('brew','brew');
       if(a.plant)choices.push('autumn','autumn');
-      if(a.edge.sd<45){
+      if(a.dark)choices.push('ginger','ginger');
+      if(a.bloom)choices.push('petal','petal');
+      if(a.cloth)choices.push('fabric');
+      if(a.edge.sd<52){
         choices.push('waist','narrow');
-        if(a.edge.sd<38)choices.push('bend');
-        if(a.colour&&a.edge.sd<34&&a.aspect<1.9)choices.push('knob');
-        if(a.asym>15&&a.edge.sd<30)choices.push('flip','flip');
+        if(a.edge.sd<46)choices.push('bend');
+        if(a.colour&&a.edge.sd<40&&a.aspect<1.9)choices.push('knob');
       }
+      if(a.asym>12&&a.edge.sd<34)choices.push('flip');
       if(a.dest){
         const to=spot(a,'add','gradual');
         const blocks=remaining.length>1&&order.some(b=>{

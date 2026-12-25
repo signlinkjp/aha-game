@@ -237,10 +237,10 @@ test('CapApp-SPM package points at capacitor-swift-pm 7.6.11', () => {
 
 // ------------------------------------------------------------ Xcode project
 
-test('project.pbxproj carries the あは identity and version 1.0 (107)', () => {
+test('project.pbxproj carries the あは identity and version 1.0 (108)', () => {
   assert.equal((PBXPROJ.match(/PRODUCT_BUNDLE_IDENTIFIER = jp\.tmaks\.aha;/g) || []).length, 2);
   assert.equal((PBXPROJ.match(/MARKETING_VERSION = 1\.0;/g) || []).length, 2);
-  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 107;/g) || []).length, 2);
+  assert.equal((PBXPROJ.match(/CURRENT_PROJECT_VERSION = 108;/g) || []).length, 2);
   assert.doesNotMatch(PBXPROJ, /MARKETING_VERSION = 1\.0\.0;/);
   assert.equal((PBXPROJ.match(/IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/g) || []).length, 4);
   assert.match(PBXPROJ, /PRODUCT_NAME = "\$\(TARGET_NAME\)";/);
@@ -250,7 +250,7 @@ test('project.pbxproj carries the あは identity and version 1.0 (107)', () => 
   assert.match(PBXPROJ, /developmentRegion = ja;/);
 });
 
-test('the workflow version-read logic returns 1.0 and 107 from project.pbxproj', () => {
+test('the workflow version-read logic returns 1.0 and 108 from project.pbxproj', () => {
   const pbx = read('ios/App/App.xcodeproj/project.pbxproj').toString('utf8');
   const mv = pbx.match(/^(.*)$/m);
   assert.ok(mv);
@@ -259,7 +259,7 @@ test('the workflow version-read logic returns 1.0 and 107 from project.pbxproj',
   const marketing = marketingMatch.match(/MARKETING_VERSION = ([0-9.]+);/)[1];
   const build = buildMatch.match(/CURRENT_PROJECT_VERSION = ([0-9]+);/)[1];
   assert.equal(marketing, '1.0');
-  assert.equal(build, '107');
+  assert.equal(build, '108');
   assert.ok(WORKFLOW.includes(`'MARKETING_VERSION = [0-9.]+;'`));
   assert.ok(WORKFLOW.includes(`'CURRENT_PROJECT_VERSION = [0-9]+;'`));
 });
@@ -608,10 +608,10 @@ test('v1.0.7 web bundle: free photo app (no PRO / video in the UI), hidden video
   assert.doesNotMatch(app, /toJpegDataURL\([^)]*window\.Settings\.get\(\)\.pro/);
   assert.match(app, /function go\(name\) \{\n[^\n]*name = 'home';/);
   assert.match(app, /filter\(x => x\.kind !== 'video'\)/);
-  // play layout v1.0.7: portrait full-bleed + landscape compact topbar & slim rail
+  // play layout v1.0.7 kept (portrait full-bleed + slim rail); v1.0.8 safe-area variables, bigger landscape tap targets, stacked hint/reveal
   assert.ok(css.includes('#scr-play .play-wrap{margin-inline:-.3rem}'));
-  assert.ok(css.includes('grid-template-columns:minmax(0,1fr) minmax(112px,18vw)'));
-  assert.ok(css.includes('--cvh:calc(100dvh - 44px)'));
+  assert.ok(css.includes('grid-template-columns:minmax(0,1fr) minmax(124px,18.5vw)'));
+  assert.ok(css.includes('--cvh:calc(100dvh - 54px - var(--sa-t) - var(--sa-b))'));
   // uploads: 10 change families incl. plant autumn + drink brew
   for (const op of ['swap', 'add', 'waist', 'flip', 'narrow', 'bend', 'knob', 'material', 'autumn', 'brew']) assert.ok(subj.includes(`'${op}'`), `subjects.js missing op ${op}`);
   assert.match(obj, /case 'brew':/);
@@ -628,7 +628,7 @@ test('v1.0.7 web bundle: free photo app (no PRO / video in the UI), hidden video
   const banned = /(?:^|[^a-zA-Z])PRO(?:[^a-zA-Z]|$)|¥|有料|課金|動画|影片|视频|วิดีโอ|वीडियो|فيديو|wideo|video/i;
   for (const code of LANGS) {
     const d = W.I18N[code];
-    assert.equal(Object.keys(d).length, 311, `${code}: 311 keys (hidden PRO/video keys preserved)`);
+    assert.equal(Object.keys(d).length, 315, `${code}: 315 keys (hidden PRO/video keys + 4 v1.0.8 difficulty keys preserved)`);
     for (const k of ['howto.body', 'privacy.body', 'home.free', 'create.manualHint']) assert.doesNotMatch(String(d[k]), banned, `${code}.${k} still mentions PRO/price/video`);
     assert.ok(!/<h2>PRO<\/h2>/.test(d['howto.body']), `${code}: howto PRO section removed`);
     assert.ok(String(d['howto.body']).includes('<h2>'), `${code}: howto body`);
@@ -639,4 +639,70 @@ test('v1.0.7 web bundle: free photo app (no PRO / video in the UI), hidden video
   assert.ok(W.I18N.ja['privacy.body'].includes('写真の扱い'));
   assert.ok(W.I18N.ja['howto.body'].includes('友達と送り合う'));
   assert.ok(W.I18N.ja['howto.body'].includes('t.maks.ts@gmail.com'));
+});
+
+test('v1.0.8 web bundle: opening「アハっ！」voice, safe-area layout, 5 difficulty levels, every built-in subject, broader uploads', () => {
+  const html = text('www/index.html');
+  const app = text('www/js/app.js');
+  const css = text('www/css/app.css');
+  const audio = text('www/js/audio.js');
+  const obj = text('www/js/objects.js');
+  const subj = text('www/js/subjects.js');
+  // 1) opening voice: bundled Kokoro-82M mp3, played inside the opening tap, honours SE OFF
+  assert.ok(exists('www/assets/audio/opening-aha.mp3'), 'opening voice mp3 is bundled');
+  assert.ok(read('www/assets/audio/opening-aha.mp3').length > 1500, 'opening voice has real audio data');
+  assert.ok(text('www/assets/audio/CREDITS.md').includes('Kokoro-82M'));
+  assert.match(audio, /['"]opening-aha['"]:\s*'assets\/audio\/opening-aha\.mp3'/);
+  assert.match(audio, /voice\(name, opts\)/);
+  assert.match(app, /window\.Audio2\.voice\('opening-aha'\)/);
+  assert.doesNotMatch(html, /https?:\/\/[^"']*opening-aha/, 'voice is local (offline-safe)');
+  // 2) safe-area variables for every orientation/device + big landscape buttons + stacked nowrap hint/reveal
+  for (const v of ['--sa-t:env(safe-area-inset-top, 0px)', '--sa-r:env(safe-area-inset-right, 0px)', '--sa-b:env(safe-area-inset-bottom, 0px)', '--sa-l:env(safe-area-inset-left, 0px)']) assert.ok(css.includes(v), `missing ${v}`);
+  assert.match(css, /#topbar \.icon-btn\{width:2\.625rem;height:2\.625rem/);
+  assert.ok(css.includes('#scr-play.active #playControlsDuring{flex-direction:column;gap:.3rem;margin-top:.3rem}'));
+  assert.match(css, /#scr-play\.active #playControlsDuring \.btn\{[^}]*white-space:nowrap/);
+  // 3) five live difficulty levels (1→5 spots), master stays disabled, subtlety rises
+  for (const [k, n] of [['easy', 1], ['normal', 2], ['hard', 3], ['very_hard', 4], ['expert', 5]]) {
+    const re = new RegExp(`${k}:\\s*\\{[^}]*enabled: true[^}]*minSpots: ${n}, maxSpots: ${n}[^}]*minCount: ${n}, maxCount: ${n}`);
+    assert.match(app, re, `${k}: ${n} spots`);
+  }
+  assert.match(app, /master:\s*\{[^}]*enabled: false[^}]*minSpots: 6, maxSpots: 6/);
+  assert.match(app, /function ruleKey\(diffKey\)/);
+  // 4) every built-in subject has a recipe: new change families + expanded photo pools
+  for (const op of ["'ginger'", "'tint'", "'erase'"]) assert.ok(obj.includes(`,${op})`) || obj.includes(`,${op},`), `objects op ${op}`);
+  for (const id of ['catFlip', 'catGinger', 'ukulele', 'teapot', 'cupL', 'cupR', 'dish', 'shojiPaper', 'garden', 'bookGone1', 'cushion2', 'fusuma', 'potTint',
+    'catCafeFlip', 'catCafeCool', 'palmPot', 'bushRight', 'bouquet2', 'cloudA', 'lagoon', 'cafePot',
+    'parasolRed', 'island', 'cloudLeft', 'cloudNew', 'boatHull', 'rocks', 'hibiscus2', 'hibiscus3', 'bushLeft', 'lagoonBeach',
+    'shirtWhite', 'womanTop', 'blackTee', 'womanTopR', 'awningRed', 'stripeAwning', 'roofLeft', 'roofRight', 'palmRight', 'plantsLeft', 'fruitStand', 'streetUmbrella', 'roofShisa',
+    'lighthouse', 'smallBoat', 'boatLeft', 'bigBoat', 'midBoat', 'rightBoat', 'farBoat', 'palmHarbor', 'croton', 'houseRoof', 'houseRoof2', 'harborSky', 'extraHibiscus', 'harborSea']) {
+    assert.ok(obj.includes(`define('${id}',`), `missing recipe ${id}`);
+  }
+  assert.match(obj, /n>5\)return null/);
+  assert.match(obj, /areaTier/);
+  // 5) uploads: 13 families incl. ginger / petal / fabric, larger real subjects, balanced choices
+  assert.ok(subj.includes("'ginger','petal','fabric'"));
+  assert.match(subj, /const dark=.*<86/);
+  assert.match(subj, /const bloom=/);
+  assert.match(subj, /const cloth=/);
+  assert.match(subj, /W\*H\*\.16/);
+  // 20 languages: new difficulty names and the 🌐 … (Language) language label
+  const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi', 'id', 'ms', 'ar', 'tr', 'nl', 'pl', 'hi', 'fil'];
+  const sandbox = { window: {}, navigator: { language: 'ja' } };
+  vm.createContext(sandbox);
+  vm.runInContext(text('www/js/i18n.js'), sandbox);
+  for (const code of LANGS) vm.runInContext(text(`www/js/i18n/${code}.js`), sandbox);
+  const W = sandbox.window;
+  for (const code of LANGS) {
+    const d = W.I18N[code];
+    for (const k of ['diff.veryHard', 'diff.expert', 'create.ruleVeryHard', 'create.ruleExpert']) assert.ok(String(d[k] || '').trim().length > 0, `${code}.${k}`);
+    assert.ok(String(d['settings.language']).startsWith('🌐 '), `${code}: 🌐 language label`);
+    if (code === 'en') assert.equal(d['settings.language'], '🌐 Language');
+    else assert.ok(String(d['settings.language']).endsWith(' (Language)'), `${code}: (Language) suffix`);
+    assert.ok(String(d['privacy.body']).includes('Kokoro-82M'), `${code}: voice credit in privacy`);
+  }
+  assert.equal(W.I18N.ja['diff.veryHard'], '激ムズ');
+  assert.equal(W.I18N.ja['diff.expert'], '達人');
+  assert.equal(W.I18N.ja['create.ruleVeryHard'], '激ムズ：4カ所');
+  assert.equal(W.I18N.ja['create.ruleExpert'], '達人：5カ所');
+  assert.equal(W.I18N.ja['settings.language'], '🌐 言語 (Language)');
 });

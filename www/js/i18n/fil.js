@@ -34,6 +34,8 @@
       'diff.easy': 'Madali',
       'diff.normal': 'Katamtaman',
       'diff.hard': 'Mahirap',
+      'diff.veryHard': 'Napakahirap',
+      'diff.expert': 'Dalubhasa',
       'scene.cafe': 'Kapehan sa tabi ng dagat',
       'scene.beach': 'Dalampasigan ng Okinawa',
       'scene.room': 'Pusa sa silid na tatami',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'Madali: 1 lugar',
       'create.ruleNormal': 'Katamtaman: 2 lugar',
       'create.ruleHard': 'Mahirap: 3 lugar',
+      'create.ruleVeryHard': 'Napakahirap: 4 lugar',
+      'create.ruleExpert': 'Dalubhasa: 5 lugar',
       'create.needSpots': 'I-tap ang kahit isang lokasyon',
       'create.fav': '☆ Paborito',
       'create.faved': '★ Nai-save',
@@ -308,7 +312,7 @@
       'battle.next': 'Susunod na round…',
 
       'settings.title': 'Mga Setting',
-      'settings.language': 'Wika / Language',
+      'settings.language': '🌐 Wika (Language)',
       'settings.textSize': 'Laki ng teksto',
       'settings.textStd': 'Standard',
       'settings.textLarge': 'Malaki',
@@ -365,5 +369,7 @@
       <h2>5. Makipag-ugnayan</h2>
       <p>Para sa mga tanong tungkol sa patakarang ito, mag-email sa <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Petsa ng pagtatakda: Disyembre 2026</p>
+      <h2>Mga credit ng audio</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

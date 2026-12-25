@@ -5,7 +5,11 @@
      gentle C / Am pad — all through a 2600 Hz low-pass so it stays soft on the ears
    - loudness kept close to v1.0.2 */
 (function () {
-  const A = { ctx: null, bgmTimer: null, bgmOn: false, step: 0, held: false, bgmOut: null };
+  const A = { ctx: null, bgmTimer: null, bgmOn: false, step: 0, held: false, bgmOut: null, voiceEl: null, voiceName: null, voicePlays: 0 };
+  /* v1.0.8: opening voice「アハっ！」(Kokoro-82M jf_alpha, Apache-2.0 — assets/audio/CREDITS.md).
+     A tiny bundled MP3, played inside the first tap so iOS/WKWebView autoplay rules allow it.
+     Honours the sound settings: SE OFF or volume 0 = silent. */
+  const VOICES = { 'opening-aha': 'assets/audio/opening-aha.mp3' };
 
   /* ---------- BGM sound design (exported for settings/tests) ---------- */
   const BGM = {
@@ -90,6 +94,32 @@
 
   window.Audio2 = {
     unlock() { ctx(); },
+    /* Play a bundled voice clip (no-op when SE is muted). Returns true when playback was started. */
+    voice(name, opts) {
+      const key = name || 'opening-aha';
+      const src = VOICES[key];
+      if (!src) return false;
+      const s = window.Settings.get();
+      const o = opts || {};
+      const vol = o.force ? 1 : (s.se ? (s.seVol / 100) : 0);
+      if (vol <= 0) { A.voiceName = key; A.voiceSkipped = (A.voiceSkipped || 0) + 1; return false; }
+      try {
+        if (!A.voiceEl || A.voiceEl.dataset.key !== key) {
+          A.voiceEl = new Audio(src);
+          A.voiceEl.preload = 'auto';
+          A.voiceEl.dataset.key = key;
+        }
+        const el = A.voiceEl;
+        try { el.pause(); el.currentTime = 0; } catch (e) { }
+        el.volume = Math.min(1, Math.max(0, vol * 1.3));
+        A.voiceName = key; A.voicePlays++;
+        const p = el.play();
+        if (p && p.catch) p.catch(() => { A.voiceBlocked = (A.voiceBlocked || 0) + 1; });
+        return true;
+      } catch (e) { return false; }
+    },
+    stopVoice() { try { if (A.voiceEl) { A.voiceEl.pause(); A.voiceEl.currentTime = 0; } } catch (e) { } },
+    voiceInfo() { return { name: A.voiceName, plays: A.voicePlays, skipped: A.voiceSkipped || 0, blocked: A.voiceBlocked || 0, src: A.voiceName ? VOICES[A.voiceName] : null, playing: !!(A.voiceEl && !A.voiceEl.paused && !A.voiceEl.ended) }; },
     se(kind) {
       const v = seVol(); if (v <= 0) return;
       switch (kind) {
@@ -172,7 +202,8 @@
       return {
         bgmOn: A.bgmOn, held: !!A.held, bgmSetting: !!window.Settings.get().bgm,
         bpm: BGM.bpm, intervalMs: BGM.intervalMs, scale: BGM.scale, wave: BGM.wave,
-        lowpassHz: BGM.lowpassHz, step: A.step
+        lowpassHz: BGM.lowpassHz, step: A.step,
+        voice: A.voiceName, voicePlays: A.voicePlays, voiceSkipped: A.voiceSkipped || 0, voiceBlocked: A.voiceBlocked || 0
       };
     }
   };

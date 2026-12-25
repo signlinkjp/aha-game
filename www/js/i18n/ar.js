@@ -34,6 +34,8 @@
       'diff.easy': 'سهل',
       'diff.normal': 'عادي',
       'diff.hard': 'صعب',
+      'diff.veryHard': 'صعب جدًا',
+      'diff.expert': 'خبير',
       'scene.cafe': 'مقهى مطل على البحر',
       'scene.beach': 'شاطئ أوكيناوا',
       'scene.room': 'قط في غرفة تاتامي',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'سهل: مكان واحد',
       'create.ruleNormal': 'عادي: مكانان',
       'create.ruleHard': 'صعب: 3 أماكن',
+      'create.ruleVeryHard': 'صعب جدًا: 4 أماكن',
+      'create.ruleExpert': 'خبير: 5 أماكن',
       'create.needSpots': 'اضغط موضعًا واحدًا على الأقل',
       'create.fav': '☆ مفضلة',
       'create.faved': '★ محفوظة',
@@ -308,7 +312,7 @@
       'battle.next': 'الجولة التالية…',
 
       'settings.title': 'الإعدادات',
-      'settings.language': 'اللغة / Language',
+      'settings.language': '🌐 اللغة (Language)',
       'settings.textSize': 'حجم الخط',
       'settings.textStd': 'قياسي',
       'settings.textLarge': 'كبير',
@@ -362,5 +366,7 @@
       <h2>5. تواصل معنا</h2>
       <p>لأي استفسار حول هذه السياسة، راسلنا على <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">تاريخ الإصدار: ديسمبر 2026</p>
+      <h2>حقوق الصوت</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

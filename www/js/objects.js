@@ -42,6 +42,76 @@
   define('shisaR',[852,362,65,60],'swap',{source:[112,365,64,57],pair:1,
     poly:[852,362,868,367,892,368,916,363,908,381,916,401,899,419,879,420,858,409,855,392,860,381]});
   define('lantern',[455,301,39,33],'narrow');
+  // ===== v1.0.8: every changeable thing in the bundled photos =====
+  // room — the cat (turn around / ginger), ukulele, teapot, tea cups, dish, shoji paper,
+  // garden foliage, a book leaves the shelf, shelf pot, back cushion, sliding door, plant pot.
+  const catPoly=[640,512,645,490,660,476,690,465,720,464,750,470,775,478,793,483,792,520,775,540,740,548,690,548,655,540,640,528];
+  define('catFlip',[636,462,160,88],'flip');
+  define('catGinger',[636,462,160,88],'ginger',{poly:catPoly});
+  define('ukulele',[710,258,54,136],'waist');
+  define('teapot',[492,332,52,48],'knob');
+  define('cupL',[518,352,30,28],'swap',{source:[548,348,24,28],pair:1,poly:[520,355,528,353,546,353,549,356,548,378,544,381,526,381,520,376]});
+  define('cupR',[548,348,24,28],'swap',{source:[518,352,30,28],pair:1,poly:[550,350,556,349,569,349,572,352,571,374,566,377,553,377,549,373]});
+  define('dish',[572,372,98,24],'erase',{fill:[50,0],poly:[574,374,620,374,618,392,576,392]});
+  define('shojiPaper',[58,14,184,380],'tint',{rgb:[216,205,192],to:[255,200,190]});
+  define('shojiPaperR',[430,52,92,320],'tint',{rgb:[180,163,136],to:[255,190,170]});
+  define('garden',[236,52,192,336],'autumn');
+  define('bookGone1',[552,300,40,52],'erase',{fill:[14,0],poly:[552,304,566,304,566,350,552,350]});
+  define('bookGone2',[658,246,44,48],'erase',{fill:[14,0],poly:[660,252,674,252,674,292,660,292]});
+  define('bookGone3',[654,200,44,44],'erase',{fill:[-13,0],poly:[668,202,682,202,682,240,668,240]});
+  define('shelfPot',[640,164,22,24],'tint',{rgb:[70,55,45],to:[168,105,80]});
+  define('cushion2',[590,400,152,64],'fabric');
+  define('fusuma',[800,28,222,372],'tint',{rgb:[190,172,150],to:[250,200,210]});
+  define('potTint',[344,336,76,72],'tint',{rgb:[140,113,84],to:[120,150,200]});
+  // cafe — the orange cat (turn around / turn pale), potted palm, right bushes, second flower, cloud, sea, pot.
+  define('catCafeFlip',[553,415,264,112],'flip');
+  define('catCafeCool',[553,415,264,112],'tint',{rgb:[205,150,98],to:[200,205,215]});
+  define('palmPot',[432,100,92,215],'autumn');
+  define('bushRight',[860,200,164,215],'autumn');
+  define('bouquet2',[212,220,84,78],'petal');
+  define('cloudA',[700,16,170,70],'knob');
+  define('lagoon',[520,185,504,90],'tint',{rgb:[121,169,185],to:[70,115,220],soft:.1});
+  define('cafePot',[452,315,62,62],'tint',{rgb:[150,110,80],to:[95,140,205]});
+  // beach — red parasol, island, cloud (left shape / new cloud), boat hull, rocks, two more blooms, left palms, sea.
+  define('parasolRed',[176,300,74,28],'material',{nomatch:true,sat:35});
+  define('island',[452,236,148,50],'autumn');
+  define('cloudLeft',[20,0,130,95],'waist');
+  define('cloudNew',[620,100,150,80],'add',{source:[382,70,150,80],ellipse:[.5,.5,.47,.42],key:'white'});
+  define('boatHull',[548,340,215,58],'tint',{rgb:[176,62,45],to:[62,108,192],tol:150});
+  define('rocks',[368,260,64,38],'knob');
+  define('hibiscus2',[189,418,52,52],'petal');
+  define('hibiscus3',[274,444,52,64],'petal');
+  define('bushLeft',[0,118,135,250],'autumn');
+  define('lagoonBeach',[600,285,400,180],'tint',{rgb:[110,200,200],to:[72,135,215],soft:.18});
+  // street — people's clothes, awnings, tile roofs, palm, left plants, fruit stand, parasol, roof shisa.
+  define('shirtWhite',[405,358,46,56],'tint',{rgb:[235,232,225],to:[255,205,80],tol:90});
+  define('womanTop',[458,372,48,60],'tint',{rgb:[225,220,210],to:[120,195,235],tol:90});
+  define('blackTee',[535,357,40,62],'ginger');
+  define('womanTopR',[570,368,42,60],'tint',{rgb:[230,228,222],to:[255,160,190],tol:90});
+  define('awningRed',[178,222,146,62],'material',{nomatch:true,sat:35,poly:[178,222,322,256,322,282,181,244]});
+  define('stripeAwning',[900,210,124,62],'material',{nomatch:true,sat:35});
+  define('roofLeft',[0,150,320,116],'material',{nomatch:true,sat:28,poly:[0,155,165,152,320,205,320,262,200,225,150,212,0,205]});
+  define('roofRight',[840,80,184,120],'material',{nomatch:true,sat:30});
+  define('palmRight',[750,300,150,58],'autumn');
+  define('plantsLeft',[0,280,90,180],'autumn');
+  define('fruitStand',[220,395,140,120],'material',{nomatch:true,sat:45});
+  define('streetUmbrella',[612,297,80,36],'tint',{rgb:[150,55,70],to:[70,130,200],tol:100});
+  define('roofShisa',[783,148,42,42],'flip');
+  // harbor — lighthouse, boats, palm, croton, roofs, sunset sky, extra bloom, sea.
+  define('lighthouse',[318,146,34,88],'tint',{rgb:[215,200,185],to:[255,150,140],tol:110,poly:[329,148,343,148,344,170,349,233,320,233,326,170]});
+  define('smallBoat',[276,292,112,30],'flip');
+  define('boatLeft',[306,272,104,32],'flip');
+  define('bigBoat',[386,338,160,74],'flip');
+  define('midBoat',[524,320,118,58],'flip');
+  define('rightBoat',[566,274,194,74],'flip');
+  define('farBoat',[636,254,120,38],'flip');
+  define('palmHarbor',[795,185,229,240],'autumn');
+  define('croton',[780,340,150,90],'autumn');
+  define('houseRoof',[840,164,66,36],'material',{nomatch:true,sat:30});
+  define('houseRoof2',[976,160,48,32],'material',{nomatch:true,sat:30});
+  define('harborSky',[0,0,520,120],'tint',{rgb:[238,170,130],to:[185,140,205],tol:140,soft:.22});
+  define('extraHibiscus',[556,468,74,74],'add',{source:[627,462,105,102],key:'red'});
+  define('harborSea',[0,175,330,85],'tint',{rgb:[150,120,100],to:[90,130,185],tol:140,soft:.2});
   // Time of each cut is in fractions of the actual clip. Occlusion events
   // were selected from the original footage, not from playback wall time.
   define('vFlower',[113,164,59,64],'petal');
@@ -64,11 +134,11 @@
   define('lampA',[230,1,14,24],'swap',{source:[363,23,14,24],pair:1});
   define('lampB',[363,23,14,24],'swap',{source:[230,1,14,24],pair:1});
   const photos={
-    cafe:['juice','iced','petals','vase',['glassA','glassB']],
-    beach:['skiff','ball','hibiscus','parasol','extraBloom'],
-    room:['leaf','cup','plant','door','mat',['booksA','booksB']],
-    harbor:['beacon','boatCabin','palm','lily'],
-    street:['sign','azalea','newFlower','lantern',['shisaL','shisaR']]
+    cafe:['juice','iced','petals','vase','bouquet2','catCafeFlip','catCafeCool','palmPot','bushRight','cloudA','lagoon','cafePot',['glassA','glassB']],
+    beach:['skiff','ball','hibiscus','parasol','extraBloom','parasolRed','island','cloudLeft','cloudNew','boatHull','rocks','hibiscus2','hibiscus3','bushLeft','lagoonBeach'],
+    room:['leaf','cup','plant','door','mat','catFlip','catGinger','ukulele','teapot','shojiPaper','shojiPaperR','garden','bookGone1','bookGone2','bookGone3','shelfPot','cushion2','fusuma','potTint','dish',['booksA','booksB'],['cupL','cupR']],
+    harbor:['beacon','boatCabin','palm','lily','lighthouse','smallBoat','boatLeft','bigBoat','midBoat','rightBoat','farBoat','palmHarbor','croton','houseRoof','houseRoof2','harborSky','extraHibiscus','harborSea'],
+    street:['sign','azalea','newFlower','lantern','shirtWhite','womanTop','blackTee','womanTopR','awningRed','stripeAwning','roofLeft','roofRight','palmRight','plantsLeft','fruitStand','streetUmbrella','roofShisa',['shisaL','shisaR']]
   };
   const videos={
     beach:[['vBoat','vBloom','vFlower','vUmbrella','vHull'],['vBloom','vUmbrella','vHull','vFlower']],
@@ -93,7 +163,7 @@
       return spot(id,d,false);
     });
   }
-  const geometric=new Set(['add','flip','waist','narrow','knob','bend','swap']);
+  const geometric=new Set(['add','flip','waist','narrow','knob','bend','swap','erase']);
   function shuffle(input,rng){
     const a=input.slice();
     for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[j],a[i]]=[a[i],a[j]];}
@@ -106,14 +176,34 @@
       return x+w+3<u||u+a+3<x||y+h+3<v||v+b+3<y;
     });
   }
+  function areaTier(id) {
+    const b=defs[id].box, a=(b[2]||1)*(b[3]||1);
+    return a>6000?1:a>2200?2:3; // larger target = easier to notice
+  }
   function photo(scene,d,n,seed,avoid=[]){
-    const pool=photos[scene];if(!pool||n>3)return null;
+    const pool=photos[scene];if(!pool||n>5)return null;
     const rng=AhaAnalyze.mulberry32(seed);
     const used=avoid.map(s=>s.t);
     const singles=pool.filter(i=>typeof i==='string');
-    const pair=pool.find(Array.isArray);
-    const ids=pair&&n>=2&&(!used.length?rng()<.42:!used.includes(pair[0]))?pair.slice():[];
-    const order=shuffle(singles,rng).sort((a,b)=>used.includes(a)-used.includes(b));
+    const pairs=pool.filter(Array.isArray);
+    let ids=[];
+    if(pairs.length&&n>=2){
+      // Several swap pairs per scene: rotate the list by the seed, skip the last answer's pair.
+      const rot=pairs.slice(Math.floor(rng()*pairs.length));
+      const p=rot.concat(pairs).find(q=>!used.includes(q[0]));
+      if(p&&(!used.length?rng()<.45:true))ids=p.slice();
+    }
+    const subtle=(d&&d.subtle)||0;
+    // v1.0.8: higher levels lean toward smaller, less obvious targets, while keeping every play random.
+    const weight=id=>{
+      const t=areaTier(id);
+      if(subtle>=3)return t===3?3.2:t===2?1.7:0.8;
+      if(subtle===2)return t===3?2.2:t===2?1.5:1.0;
+      if(subtle===1)return t===3?1.4:t===2?1.2:1.0;
+      return 1;
+    };
+    const shuffleW=rng2=>singles.map(id=>({id,k:Math.pow(rng2(),1/weight(id))})).sort((a,b)=>b.k-a.k).map(o=>o.id);
+    const order=shuffleW(rng).sort((a,b)=>used.includes(a)-used.includes(b));
     // Combine colour and geometry automatically when the scene permits it.
     // Keep the two halves of a swap together and avoid reusing the last answer.
     while(ids.length<n){
@@ -188,6 +278,10 @@
         fx=1-u;
         const edge=clamp(Math.min(u,1-u)*11)*clamp(Math.min(v,1-v)*5.4);
         a=edge*edge*(3-2*edge);
+      } else if(op==='erase'){
+        // v1.0.8: an object quietly disappears — masked pixels sample a nearby clean surface.
+        const f=def.fill||[0,0];
+        fx=u+f[0]/(box[2]||1); fy=v+f[1]/(box[3]||1);
       } else if(op==='stripe'){
         a*=v>.32&&v<.57||v>.74&&v<.86?1:0;
       } else if(op==='narrow'){
@@ -208,6 +302,7 @@
         }
         if(shadow)shadow[i]=.40*clamp(1-((u-.39)/.49)**2-((v-.83)/.16)**2);
       }
+      if(def.soft)a*=clamp(Math.min(u,1-u,v,1-v)/def.soft);
       alpha[i]=a;
       const px=Math.min(src.w-1,Math.floor(clamp(fx)*src.w)),py=Math.min(src.h-1,Math.floor(clamp(fy)*src.h));
       lut[i]=4*(py*src.w+px);
@@ -215,11 +310,12 @@
     return {...dst,src,alpha,lut,shadow,op,def,kind:sp.kind,at:sp.at,start:sp.start||0,
       cut:!!sp.cut,occ:!!sp.occ,object:true};
   }
-  function match(rgb,r,g,b){
+  function match(rgb,r,g,b,tol){
     // Distance in colour and exposure. Reject pixels from the foreground.
+    const T=tol||80;
     const dr=r-rgb[0],dg=g-rgb[1],db=b-rgb[2];
     const error=Math.max(dr,dg,db)-Math.min(dr,dg,db)+Math.abs(dr+dg+db)*.14;
-    return clamp((80-error)/50);
+    return clamp((T-error)/(T*.62));
   }
   function visible(now,i,base){
     const delta=Math.abs(now[i]-base[i])+Math.abs(now[i+1]-base[i+1])+Math.abs(now[i+2]-base[i+2]);
@@ -236,7 +332,7 @@
   }
   function apply(p,img,source,q) {
     const d=img.data, ref=source.data, {op,alpha,lut,shadow}=p;
-    const remap=['swap','add','flip','waist','narrow','knob','bend'].includes(op);
+    const remap=['swap','add','flip','waist','narrow','knob','bend','erase'].includes(op);
     for(let i=0,n=0;n<alpha.length;n++,i+=4){
       let a=alpha[n]*q;
       if(p.base)a*=visible(d,i,p.base);
@@ -251,20 +347,43 @@
         if(op==='add'&&p.def.user)a*=match(p.def.rgb,r,g,b);
         if(p.def.key==='green')a*=clamp((g-r-1)/12)*clamp((g-b)/24);
         if(p.def.key==='red')a*=clamp((r-Math.max(g,b)-12)/50);
+        if(p.def.key==='flower')a*=clamp((Math.max(r,b)-g-8)/40);
+        if(p.def.key==='white')a*=clamp((Math.min(r,g,b)-140)/60);
       }else{
         const red=R-Math.max(G,B),blue=Math.min(G-R,B-R);
         switch(op){
           case 'material': {
-            a*=match(p.def.rgb,R,G,B);
+            if(!p.def.nomatch)a*=match(p.def.rgb,R,G,B);
+            if(p.def.sat)a*=clamp((Math.max(R,G,B)-Math.min(R,G,B)-p.def.sat)/28);
             const shift=.299*(R-B)+.587*(G-R)+.114*(B-G);
             r=B+shift;g=R+shift;b=G+shift;
             break;
           }
+          case 'ginger': {
+            // v1.0.8: a dark coat (black cat, dark trousers) warms into ginger-brown fur.
+            const light=.3*R+.6*G+.1*B;
+            a*=clamp((104-light)/52);
+            if(p.def.user)a*=match(p.def.rgb,R,G,B);
+            r=44+2.35*light+.35*R;g=24+1.28*light+.22*G;b=12+.6*light+.12*B;
+            break;
+          }
+          case 'tint': {
+            // v1.0.8: wash the region toward a target colour, keeping its shading (paper, sea, roof, cloth).
+            a*=match(p.def.rgb,R,G,B,p.def.tol||80);
+            const light=.3*R+.6*G+.1*B,ml=Math.max(1,.3*p.def.rgb[0]+.6*p.def.rgb[1]+.1*p.def.rgb[2]);
+            const k=light/ml,to=p.def.to||[255,255,255];
+            r=to[0]*k;g=to[1]*k;b=to[2]*k;
+            break;
+          }
           case 'red': case 'peach': case 'petal':
             a*=clamp((red-(op==='peach'?3:6))/(op==='petal'?39:24));
+            if(op==='petal'&&p.def.user)a*=match(p.def.rgb,R,G,B);
             if(op==='petal'){g+=.66*(R-G);b*=.74;}
             else {r=B*.9;g+=.56*red;b=R*.87;}
             break;
+          case 'fabric':
+            if(p.def.user)a*=match(p.def.rgb,R,G,B);
+            r=R*.58;g=G*.92;b=B*1.15+12;break;
           case 'matcha': {
             // Dark coffee to iced matcha. A milk base lifts the dark lower half.
             // Preserve the original ice and specular reflections.
@@ -308,7 +427,6 @@
             break;
           }
           case 'stripe': r=R*.73;g=G*.21;b=B*.25;break;
-          case 'fabric': r=R*.58;g=G*.92;b=B*1.15+12;break;
           case 'lights':case 'parasols':
             a*=clamp((Math.max(R,G,B)-Math.min(R,G,B)-13)/40);
             r=G;g=B;b=R;break;
@@ -334,7 +452,7 @@
     return {canvas:c,x:p.x,y:p.y,cx:sp.x*W,cy:sp.y*H,rr:sp.r*W,start:p.start};
   }
   function needsSource(p){
-    return p.object && ['add','swap','flip','waist','narrow','knob','bend'].includes(p.op);
+    return p.object && ['add','swap','flip','waist','narrow','knob','bend','erase'].includes(p.op);
   }
   function draw(ctx,p,a,read,target){
     let img;

@@ -34,6 +34,8 @@
       'diff.easy': 'Kolay',
       'diff.normal': 'Normal',
       'diff.hard': 'Zor',
+      'diff.veryHard': 'Çok zor',
+      'diff.expert': 'Usta',
       'scene.cafe': 'Deniz manzaralı kafe',
       'scene.beach': 'Okinawa plajı',
       'scene.room': 'Tatami odasında kedi',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'Kolay: 1 yer',
       'create.ruleNormal': 'Normal: 2 yer',
       'create.ruleHard': 'Zor: 3 yer',
+      'create.ruleVeryHard': 'Çok zor: 4 yer',
+      'create.ruleExpert': 'Usta: 5 yer',
       'create.needSpots': 'En az bir noktaya dokun',
       'create.fav': '☆ Favori',
       'create.faved': '★ Kaydedildi',
@@ -308,7 +312,7 @@
       'battle.next': 'Sonraki raunt…',
 
       'settings.title': 'Ayarlar',
-      'settings.language': 'Dil / Language',
+      'settings.language': '🌐 Dil (Language)',
       'settings.textSize': 'Metin boyutu',
       'settings.textStd': 'Standart',
       'settings.textLarge': 'Büyük',
@@ -363,5 +367,7 @@
       <h2>5. İletişim</h2>
       <p>Bu politikayla ilgili sorularınız için: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Yürürlük: Aralık 2026</p>
+      <h2>Ses kredileri</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

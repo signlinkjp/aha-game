@@ -34,6 +34,8 @@
       'diff.easy': 'やさしい',
       'diff.normal': 'ふつう',
       'diff.hard': 'むずかしい',
+      'diff.veryHard': '激ムズ',
+      'diff.expert': '達人',
       'scene.cafe': '海の見えるカフェ',
       'scene.beach': '沖縄のビーチ',
       'scene.room': '和室のねこ',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'やさしい：1カ所',
       'create.ruleNormal': 'ふつう：2カ所',
       'create.ruleHard': 'むずかしい：3カ所',
+      'create.ruleVeryHard': '激ムズ：4カ所',
+      'create.ruleExpert': '達人：5カ所',
       'create.needSpots': '場所を1つ以上タップしてね',
       'create.fav': '☆ お気に入り',
       'create.faved': '★ 保存済み',
@@ -308,7 +312,7 @@
       'battle.next': 'つぎのラウンド…',
 
       'settings.title': '設定',
-      'settings.language': '言語 / Language',
+      'settings.language': '🌐 言語 (Language)',
       'settings.textSize': '文字サイズ',
       'settings.textStd': '標準',
       'settings.textLarge': '大',
@@ -363,5 +367,7 @@
       <h2>5. お問い合わせ</h2>
       <p>本ポリシーに関するご質問は <span class="mail">t.maks.ts@gmail.com</span> までご連絡ください。</p>
       <p class="hint">制定日：2026年12月</p>
+      <h2>音声のクレジット</h2>
+      <p>オープニングの「アハっ！」の声は <b>Kokoro-82M v1.0</b>（hexgrad・Apache License 2.0・話者 jf_alpha）で生成しました。</p>
     `,
 };

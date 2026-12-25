@@ -34,6 +34,8 @@
       'diff.easy': 'आसान',
       'diff.normal': 'सामान्य',
       'diff.hard': 'कठिन',
+      'diff.veryHard': 'बहुत कठिन',
+      'diff.expert': 'विशेषज्ञ',
       'scene.cafe': 'समुद्र के किनारे कैफ़े',
       'scene.beach': 'ओकिनावा समुद्र तट',
       'scene.room': 'तातामी कमरे में बिल्ली',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'आसान: 1 जगह',
       'create.ruleNormal': 'सामान्य: 2 जगह',
       'create.ruleHard': 'कठिन: 3 जगह',
+      'create.ruleVeryHard': 'बहुत कठिन: 4 जगह',
+      'create.ruleExpert': 'विशेषज्ञ: 5 जगह',
       'create.needSpots': 'कम से कम एक जगह टैप करें',
       'create.fav': '☆ पसंदीदा',
       'create.faved': '★ सहेजा गया',
@@ -308,7 +312,7 @@
       'battle.next': 'अगला राउंड…',
 
       'settings.title': 'सेटिंग',
-      'settings.language': 'भाषा / Language',
+      'settings.language': '🌐 भाषा (Language)',
       'settings.textSize': 'टेक्स्ट साइज़',
       'settings.textStd': 'सामान्य',
       'settings.textLarge': 'बड़ा',
@@ -364,5 +368,7 @@
       <h2>5. संपर्क</h2>
       <p>इस नीति से जुड़े सवाल के लिए <span class="mail">t.maks.ts@gmail.com</span> पर संपर्क करें।</p>
       <p class="hint">बनाई गई: दिसंबर 2026</p>
+      <h2>ऑडियो श्रेय</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

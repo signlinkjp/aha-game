@@ -34,6 +34,8 @@
       'diff.easy': 'Fácil',
       'diff.normal': 'Normal',
       'diff.hard': 'Difícil',
+      'diff.veryHard': 'Muy difícil',
+      'diff.expert': 'Experto',
       'scene.cafe': 'Café frente al mar',
       'scene.beach': 'Playa de Okinawa',
       'scene.room': 'Gato en habitación tatami',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'Fácil: 1 punto',
       'create.ruleNormal': 'Normal: 2 puntos',
       'create.ruleHard': 'Difícil: 3 puntos',
+      'create.ruleVeryHard': 'Muy difícil: 4 puntos',
+      'create.ruleExpert': 'Experto: 5 puntos',
       'create.needSpots': 'Toca al menos un punto',
       'create.fav': '☆ Favorito',
       'create.faved': '★ Guardado',
@@ -308,7 +312,7 @@
       'battle.next': 'Siguiente ronda…',
 
       'settings.title': 'Ajustes',
-      'settings.language': 'Idioma / Language',
+      'settings.language': '🌐 Idioma (Language)',
       'settings.textSize': 'Tamaño de texto',
       'settings.textStd': 'Normal',
       'settings.textLarge': 'Grande',
@@ -363,5 +367,7 @@
       <h2>5. Contacto</h2>
       <p>Preguntas: <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">Vigente: diciembre de 2026</p>
+      <h2>Créditos de audio</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

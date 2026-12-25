@@ -15,6 +15,12 @@
   --line:rgba(90,30,70,.08);
   --shadow:0 4px 0 rgba(130,40,95,.10), 0 10px 24px rgba(220,60,130,.16);
   --r:22px;
+  /* v1.0.8: safe-area insets for every orientation/device (Dynamic Island, notch, home bar, iPad, narrow Android).
+     Kept in variables so layout and automated checks can simulate a notch with --sa-l/--sa-r/--sa-b/--sa-t. */
+  --sa-t:env(safe-area-inset-top, 0px);
+  --sa-r:env(safe-area-inset-right, 0px);
+  --sa-b:env(safe-area-inset-bottom, 0px);
+  --sa-l:env(safe-area-inset-left, 0px);
 }
 html{font-size:16px;-webkit-text-size-adjust:100%}
 html[data-size="large"]{font-size:19px}
@@ -32,7 +38,7 @@ body{
   min-height:100dvh; line-height:1.5; font-weight:600;
   overflow-x:hidden;
 }
-#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative;padding-bottom:env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative;padding-bottom:var(--sa-b)}
 button,input,textarea,label{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none;padding:0}
 a{color:inherit}
@@ -43,7 +49,7 @@ a{color:inherit}
 /* ===== Top bar ===== */
 #topbar{
   position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.4rem;
-  padding:.55rem .7rem; padding-top:calc(.55rem + env(safe-area-inset-top));
+  padding:.55rem calc(.7rem + var(--sa-r)) .55rem calc(.7rem + var(--sa-l)); padding-top:calc(.55rem + var(--sa-t));
   background:rgba(255,255,255,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line);
 }
@@ -58,7 +64,7 @@ a{color:inherit}
 
 /* ===== Screens ===== */
 main{flex:1;display:flex;flex-direction:column}
-.screen{display:none;padding:.9rem .9rem 2.2rem;flex:1;animation:fadein .18s ease}
+.screen{display:none;padding:.9rem .9rem 2.2rem;padding-left:calc(.9rem + var(--sa-l));padding-right:calc(.9rem + var(--sa-r));flex:1;animation:fadein .18s ease}
 .screen.active{display:block}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -320,7 +326,7 @@ body.fx-off .burst{animation:none}
 /* ===== Opening ===== */
 #opening{
   position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.85rem;
-  padding:2rem 1.4rem;text-align:center;
+  padding:2rem 1.4rem;padding:calc(2rem + var(--sa-t)) calc(1.4rem + var(--sa-r)) calc(2rem + var(--sa-b)) calc(1.4rem + var(--sa-l));text-align:center;
   background:
     radial-gradient(800px 500px at 15% 0%, #ffd0e4 0%, transparent 60%),
     radial-gradient(700px 500px at 100% 100%, #fff0bd 0%, transparent 58%),
@@ -343,7 +349,7 @@ body.fx-off .burst{animation:none}
 
 /* ===== Toast ===== */
 .toast{
-  position:fixed;left:50%;bottom:calc(1.6rem + env(safe-area-inset-bottom));transform:translateX(-50%);
+  position:fixed;left:50%;bottom:calc(1.6rem + var(--sa-b));transform:translateX(-50%);
   background:var(--ink);color:#fff;padding:.6rem 1.1rem;border-radius:999px;font-size:.86rem;font-weight:800;
   box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:200;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;
 }
@@ -373,7 +379,7 @@ body.fx-off .screen{animation:none}
 .ladder .btn{width:100%;margin-top:.5rem}
 
 /* ===== PRO modal ===== */
-.modal{position:fixed;inset:0;z-index:150;background:rgba(67,32,61,.5);display:flex;align-items:center;justify-content:center;padding:1.1rem;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal{position:fixed;inset:0;z-index:150;background:rgba(67,32,61,.5);display:flex;align-items:center;justify-content:center;padding:1.1rem;padding:calc(1.1rem + var(--sa-t)) calc(1.1rem + var(--sa-r)) calc(1.1rem + var(--sa-b)) calc(1.1rem + var(--sa-l));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .modal-card{background:#fff;border-radius:26px;padding:1.1rem 1.05rem 1rem;max-width:26rem;width:100%;max-height:88dvh;overflow:auto;text-align:center;box-shadow:0 20px 50px rgba(67,32,61,.35);animation:pop .3s cubic-bezier(.2,1.5,.4,1) both;border:3px solid #ffd0e3}
 .modal-card .crown{font-size:2.2rem;line-height:1}
 .modal-card h3{margin:.2rem 0 .3rem;font-size:1.22rem;font-weight:900}
@@ -516,18 +522,18 @@ body.fx-off .hint-dir{animation:none}
 /* ===== Landscape phones: photo-first layout, controls in a side column ===== */
 @media (orientation: landscape) and (max-height: 600px){
   #app{max-width:880px}
-  /* v1.0.7: compact top bar so the puzzle image can take nearly the full height */
-  #topbar{padding:.16rem .5rem;gap:.3rem}
-  #topbar .icon-btn{width:1.85rem;height:1.85rem;font-size:1rem}
+  /* v1.0.8: compact top bar inside the safe area — buttons are 42px, comfortable to press and clear of the camera lens */
+  #topbar{padding:calc(.11rem + var(--sa-t)) calc(.55rem + var(--sa-r)) .11rem calc(.55rem + var(--sa-l));gap:.3rem}
+  #topbar .icon-btn{width:2.625rem;height:2.625rem;font-size:1.15rem}
   #topTitle{font-size:.88rem}
-  .screen{padding:.4rem .5rem 1.2rem}
-  #scr-play.screen{padding:.2rem .35rem .25rem}
+  .screen{padding:.4rem calc(.5rem + var(--sa-r)) 1.2rem calc(.5rem + var(--sa-l))}
+  #scr-play.screen{padding:.2rem calc(.3rem + var(--sa-r)) .25rem calc(.3rem + var(--sa-l))}
   #scr-play.active{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,18vw);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(124px,18.5vw);
     column-gap:.4rem;align-content:start;align-items:start;
   }
-  /* v1.0.7: the image is the hero (nearly full height); the right column is a slim hint/time rail */
-  #scr-play.active .play-wrap{grid-column:1;grid-row:1 / span 12;--cvh:calc(100dvh - 44px);margin-inline:0;justify-content:center}
+  /* v1.0.8: the image is the hero inside the safe area (top bar 47px + screen padding 7px + bottom inset) */
+  #scr-play.active .play-wrap{grid-column:1;grid-row:1 / span 12;--cvh:calc(100dvh - 54px - var(--sa-t) - var(--sa-b));margin-inline:0;justify-content:center}
   #scr-play.active .play-wrap canvas{border-radius:16px}
   #scr-play.active > *:not(.play-wrap){grid-column:2;min-width:0}
   #scr-play.active #answerReview{grid-column:1 / -1}
@@ -550,6 +556,9 @@ body.fx-off .hint-dir{animation:none}
   #scr-play.active #customSecVal{font-size:.62rem;padding:.12rem .4rem}
   #scr-play.active .btn.big{min-height:2.5rem;padding:.45rem .6rem;font-size:.95rem}
   #scr-play.active .btn-row .btn{font-size:.78rem;padding:.42rem .25rem}
+  /* v1.0.8: the hint / reveal pair stacks in the slim rail so「答えを見る」never breaks mid-word */
+  #scr-play.active #playControlsDuring{flex-direction:column;gap:.3rem;margin-top:.3rem}
+  #scr-play.active #playControlsDuring .btn{flex:0 0 auto;width:100%;white-space:nowrap;font-size:.74rem;line-height:1.2;padding:.38rem .3rem;min-height:2.1rem}
   /* v1.0.3: clear / answer screen bottom actions stay in the side column and fit 844x390 */
   #scr-play.active #playResult{order:8;margin-top:.4rem;padding:.45rem .7rem}
   #scr-play.active #playResult h3{font-size:1.02rem;margin:0}
@@ -569,7 +578,7 @@ body.fx-off .hint-dir{animation:none}
     display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,28vw);
     column-gap:.6rem;align-content:start;align-items:start;
   }
-  #scr-create.active #createEditor .canvas-wrap{grid-column:1;grid-row:1 / span 12;--cvh:calc(100dvh - 84px)}
+  #scr-create.active #createEditor .canvas-wrap{grid-column:1;grid-row:1 / span 12;--cvh:calc(100dvh - 94px - var(--sa-t) - var(--sa-b))}
   #scr-create.active #createEditor > *:not(.canvas-wrap){grid-column:2;min-width:0}
   #scr-video.active #videoStage:not(.hidden){
     display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,28vw);
@@ -586,8 +595,8 @@ body.fx-off .hint-dir{animation:none}
 /* ===== PC / wide screens (>= 900px): use the width, photo-first 2-column play like landscape phones ===== */
 @media (min-width: 900px){
   #app{max-width:920px}
-  .screen{padding:1.1rem 1.4rem 2.6rem}
-  #scr-play.screen{padding:1rem 1.4rem 2rem}
+  .screen{padding:1.1rem calc(1.4rem + var(--sa-r)) 2.6rem calc(1.4rem + var(--sa-l))}
+  #scr-play.screen{padding:1rem calc(1.4rem + var(--sa-r)) 2rem calc(1.4rem + var(--sa-l))}
   /* Home: 2-column menu cards, 3-column samples */
   .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
   .scene-grid{grid-template-columns:repeat(3,minmax(0,1fr))}

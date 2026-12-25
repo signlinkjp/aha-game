@@ -34,6 +34,8 @@
       'diff.easy': 'ง่าย',
       'diff.normal': 'ปานกลาง',
       'diff.hard': 'ยาก',
+      'diff.veryHard': 'ยากมาก',
+      'diff.expert': 'มือโปร',
       'scene.cafe': 'คาเฟ่ริมทะเล',
       'scene.beach': 'หาดโอกินาว่า',
       'scene.room': 'แมวในห้องทาทามิ',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'ง่าย: 1 จุด',
       'create.ruleNormal': 'ปกติ: 2 จุด',
       'create.ruleHard': 'ยาก: 3 จุด',
+      'create.ruleVeryHard': 'ยากมาก: 4 จุด',
+      'create.ruleExpert': 'มือโปร: 5 จุด',
       'create.needSpots': 'แตะอย่างน้อย 1 ตำแหน่ง',
       'create.fav': '☆ รายการโปรด',
       'create.faved': '★ บันทึกแล้ว',
@@ -308,7 +312,7 @@
       'battle.next': 'รอบถัดไป…',
 
       'settings.title': 'การตั้งค่า',
-      'settings.language': 'ภาษา / Language',
+      'settings.language': '🌐 ภาษา (Language)',
       'settings.textSize': 'ขนาดตัวอักษร',
       'settings.textStd': 'มาตรฐาน',
       'settings.textLarge': 'ใหญ่',
@@ -365,5 +369,7 @@
       <h2>5. ติดต่อ</h2>
       <p>คำถามเกี่ยวกับนโยบายนี้ กรุณาติดต่อ <span class="mail">t.maks.ts@gmail.com</span></p>
       <p class="hint">ประกาศเมื่อ: ธันวาคม 2026</p>
+      <h2>เครดิตเสียง</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };

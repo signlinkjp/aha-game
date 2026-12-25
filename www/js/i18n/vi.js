@@ -34,6 +34,8 @@
       'diff.easy': 'Dễ',
       'diff.normal': 'Thường',
       'diff.hard': 'Khó',
+      'diff.veryHard': 'Rất khó',
+      'diff.expert': 'Cao thủ',
       'scene.cafe': 'Quán cà phê hướng biển',
       'scene.beach': 'Bãi biển Okinawa',
       'scene.room': 'Mèo trong phòng tatami',
@@ -63,6 +65,8 @@
       'create.ruleEasy': 'Dễ: 1 vị trí',
       'create.ruleNormal': 'Thường: 2 vị trí',
       'create.ruleHard': 'Khó: 3 vị trí',
+      'create.ruleVeryHard': 'Rất khó: 4 vị trí',
+      'create.ruleExpert': 'Cao thủ: 5 vị trí',
       'create.needSpots': 'Chạm ít nhất một vị trí',
       'create.fav': '☆ Yêu thích',
       'create.faved': '★ Đã lưu',
@@ -308,7 +312,7 @@
       'battle.next': 'Hiệp tiếp theo…',
 
       'settings.title': 'Cài đặt',
-      'settings.language': 'Ngôn ngữ / Language',
+      'settings.language': '🌐 Ngôn ngữ (Language)',
       'settings.textSize': 'Cỡ chữ',
       'settings.textStd': 'Chuẩn',
       'settings.textLarge': 'Lớn',
@@ -365,5 +369,7 @@
       <h2>5. Liên hệ</h2>
       <p>Mọi câu hỏi về chính sách này xin gửi đến <span class="mail">t.maks.ts@gmail.com</span>.</p>
       <p class="hint">Ban hành: tháng 12 năm 2026</p>
+      <h2>Ghi công âm thanh</h2>
+      <p>The opening “Aha!” voice was generated with <b>Kokoro-82M v1.0</b> (hexgrad, Apache License 2.0; voice jf_alpha).</p>
     `,
 };
